@@ -22,4 +22,10 @@ describe("browser icons", () => {
     expect(svg).toContain("<svg");
     expect(svg).toContain("#F2B33D");
   });
+  it("ships the landing intro film and poster", () => {
+    const mp4 = read("public/demo/dineloop-intro.mp4");
+    expect(mp4.subarray(4, 8).toString("latin1")).toBe("ftyp");
+    const jpg = read("public/demo/dineloop-intro.jpg");
+    expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  });
 });

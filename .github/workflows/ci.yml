@@ -1,5 +1,5 @@
 # Checks on every push to main and every pull request: install, typecheck, lint, test, build.
-# Never deploys.
+# Production deploys run in deploy.yml after a push to main.
 name: CI
 
 on:

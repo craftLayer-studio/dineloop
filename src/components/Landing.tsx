@@ -19,6 +19,7 @@ import {
   QrCodeIcon,
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
+import { LandingFilm } from "./LandingFilm";
 import { Brand } from "./ui/Brand";
 import { OrderSlip } from "./ui/OrderSlip";
 import styles from "./ui/dl.module.css";
@@ -82,9 +83,9 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                   Every table orders, pays and comes back.
                 </Heading>
                 <Text type="large" className={styles.measure}>
-                  DineLoop is QR table ordering for Indian restaurants and cafes. Guests order and pay by UPI from their
-                  phone, the kitchen gets the slip, and a paid visit can turn into a regular through a consented loyalty
-                  card, a spin of the wheel and WhatsApp offers.
+                  DineLoop is QR ordering for Indian restaurants, cafes and campus cafeterias. Guests order and pay by UPI
+                  from their phone, the kitchen gets the slip, and a paid visit can turn into a regular through a
+                  consented loyalty card, a spin of the wheel and WhatsApp offers.
                 </Text>
                 <VStack gap={2} hAlign="start">
                   {first ? (
@@ -126,6 +127,17 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 </Text>
               </VStack>
             </Grid>
+          </Center>
+        </VStack>
+
+        <VStack as="section" aria-labelledby="film-h" paddingInline={4} paddingBlock={8}>
+          <Center axis="horizontal">
+            <VStack gap={3} width="100%" maxWidth={1200}>
+              <Heading level={2} id="film-h">
+                Watch the demo
+              </Heading>
+              <LandingFilm />
+            </VStack>
           </Center>
         </VStack>
 
@@ -211,14 +223,14 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 />
                 <ListItem
                   label="Kitchen display"
-                  description="Kitchen: tickets by station with timers"
+                  description="Kitchen: tickets by station, item status and timers"
                   startContent={<Icon icon={FireIcon} color="accent" />}
                   endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
                   href="/login?as=kitchen&next=/kitchen"
                 />
                 <ListItem
                   label="Owner: today, menu, customers, campaigns"
-                  description="Loyalty and games, QR sheet, settings, reset demo"
+                  description="Loyalty and games, QR sheet, GST, UPI and reset demo"
                   startContent={<Icon icon={ChartBarIcon} color="accent" />}
                   endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
                   href="/login?as=owner&next=/owner"
@@ -239,10 +251,17 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 />
                 <ListItem
                   label="Institution report"
-                  description="Owner: orders, subsidy spend and outlet mix"
+                  description="Owner: orders, subsidy spend, members and outlet mix"
                   startContent={<Icon icon={ChartBarIcon} color="accent" />}
                   endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
                   href="/login?as=owner&next=/institution"
+                />
+                <ListItem
+                  label="Cafeteria QR sheet"
+                  description="Owner: print counter QR codes for the campus"
+                  startContent={<Icon icon={QrCodeIcon} color="accent" />}
+                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
+                  href="/login?as=owner&next=/cafeteria/qr"
                 />
               </List>
             </Grid>
@@ -278,6 +297,9 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
             <HStack gap={4} wrap="wrap">
               <Link href="mailto:dineloop@craftlayer.store" color="inherit">
                 dineloop@craftlayer.store
+              </Link>
+              <Link href="https://github.com/craftLayer-studio/dineloop" color="inherit">
+                GitHub
               </Link>
               <Link href="https://craftlayer.store" color="inherit">
                 A CraftLayer product

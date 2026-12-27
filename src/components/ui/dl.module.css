@@ -130,6 +130,40 @@
   background: var(--color-background-card);
 }
 
+/* Landing demo film: Meta-style muted autoplay, poster when motion is reduced. */
+.filmCard {
+  overflow: hidden;
+  background: var(--dl-on-turmeric);
+}
+
+.film {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--dl-on-turmeric);
+}
+
+.filmPoster {
+  display: none;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.filmCaption {
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film {
+    display: none;
+  }
+
+  .filmPoster {
+    display: block;
+  }
+}
+
 /* Secondary header links that give way on phones. */
 @media (max-width: 30rem) {
   .wideOnly {

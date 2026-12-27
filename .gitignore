@@ -63,3 +63,7 @@ themes/*/*.html
 
 # generated knowledge graph
 /graphify-out/
+
+# local intro-film captures and HyperFrames cache
+/video/captures/
+/.hyperframes/
