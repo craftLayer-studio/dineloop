@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DEMO_RESTAURANT } from "../seed";
 import {
   addReview,
+  collectCash,
   createRequest,
   getRestaurant,
   guestView,
@@ -133,5 +134,26 @@ describe("store (Postgres via PGlite)", () => {
     await expectStatus(() => setOrderStatus(RID, cooking.id, "served"), 409);
     await expectStatus(() => setOrderStatus("other-restaurant", cooking.id, "ready"), 404);
     await expectStatus(() => prepareBill("t1", sessionId, { tipPercent: 0, splitCount: 1 }), 400);
+  });
+
+  it("lets floor staff collect unpaid shares as cash", async () => {
+    const { id: sessionId } = await joinTable("t6", NOW);
+    const order = await placeOrder("t6", sessionId, [{ itemId: "masala-chai", variantId: "regular", qty: 2 }], NOW);
+    for (const to of ["confirmed", "cooking", "ready", "served"] as const) await setOrderStatus(RID, order.id, to, NOW);
+    const bill = await prepareBill("t6", sessionId, { tipPercent: 0, splitCount: 2 }, NOW);
+    await payShare("t6", sessionId, { partIndex: 0, method: "upi" }, NOW + 1);
+
+    const due = (await staffView(RID, NOW)).floor.find((f) => f.table.id === "t6");
+    expect(due?.billDue).toBe(bill.parts[1].amount);
+    expect(due?.unpaidShares).toEqual([{ index: 1, amount: bill.parts[1].amount }]);
+    expect(await floorState("t6")).toBe("bill_requested");
+
+    await collectCash(RID, "t6", sessionId, 1, NOW + 2, "waiter");
+    expect(await floorState("t6")).toBe("free");
+    expect((await guestView("t6", sessionId, NOW + 3)).bill?.parts.every((p) => p.payment)).toBe(true);
+    expect((await guestView("t6", sessionId, NOW + 3)).bill?.parts[1].payment?.method).toBe("cash");
+
+    await expectStatus(() => collectCash(RID, "t6", sessionId, 1), 409);
+    await expectStatus(() => collectCash("other-restaurant", "t6", sessionId, 0), 404);
   });
 });

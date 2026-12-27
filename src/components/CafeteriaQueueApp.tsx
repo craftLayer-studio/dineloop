@@ -59,9 +59,40 @@ export function CafeteriaQueueApp() {
             <Text>
               {order.lines.map((line) => `${line.qty} × ${line.name}`).join(", ")} · diner pays{" "}
               {formatINR(order.dinerPayablePaise)}
+              {order.dinerPayablePaise === 0
+                ? " · fully subsidised"
+                : order.counterPaidAt
+                  ? " · payment confirmed"
+                  : " · awaiting counter payment"}
             </Text>
-            <HStack gap={2}>
-              {next ? (
+            <HStack gap={2} wrap="wrap">
+              {order.dinerPayablePaise > 0 && !order.counterPaidAt ? (
+                <Button
+                  label={`Confirm ${formatINR(order.dinerPayablePaise)} received`}
+                  variant="secondary"
+                  isDisabled={busy}
+                  onClick={() =>
+                    void run(() => postJson(`/api/cafeteria/orders/${order.id}/pay`, {}), "Counter payment confirmed.")
+                  }
+                />
+              ) : null}
+              {next === "collected" && order.dinerPayablePaise > 0 && !order.counterPaidAt ? (
+                <Button
+                  label={`Confirm ${formatINR(order.dinerPayablePaise)} and collect`}
+                  variant="primary"
+                  isDisabled={busy}
+                  onClick={() =>
+                    void run(
+                      () =>
+                        postJson(`/api/cafeteria/orders/${order.id}/status`, {
+                          to: "collected",
+                          confirmPayment: true,
+                        }),
+                      "Payment confirmed and collected.",
+                    )
+                  }
+                />
+              ) : next ? (
                 <Button
                   label={CAFETERIA_STATUS_LABELS[next]}
                   variant="primary"

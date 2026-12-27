@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export async function signUpWithEmail(_prev: { error: string } | null, formData: FormData) {
@@ -11,7 +11,7 @@ export async function signUpWithEmail(_prev: { error: string } | null, formData:
   if (!email) return { error: "Enter your email address." };
   if (password.length < 8) return { error: "Use a password of at least 8 characters." };
 
-  const { error } = await auth.signUp.email({ email, name, password });
+  const { error } = await getAuth().signUp.email({ email, name, password });
   if (error) return { error: error.message || "Could not create the account." };
   redirect("/account");
 }

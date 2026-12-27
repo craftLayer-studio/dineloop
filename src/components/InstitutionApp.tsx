@@ -32,13 +32,13 @@ export function InstitutionApp() {
       {live.error ? <Banner status="warning" title={live.error} /> : null}
       <Text color="secondary">
         Demo campus report since midnight IST. GMV is food value, not DineLoop revenue. Subsidy is what the institution
-        covers under the meal rules.
+        covers under the meal rules. Confirmed at counter is diner cash staff marked as received, not unpaid payables.
       </Text>
       <Grid columns={{ minWidth: 180 }} gap={3}>
         <Stat label="Orders today" value={String(data?.orders ?? "—")} />
         <Stat label="Food value" value={data ? formatINR(data.gmvPaise) : "—"} />
         <Stat label="Institution subsidy" value={data ? formatINR(data.subsidyPaise) : "—"} />
-        <Stat label="Paid at counter" value={data ? formatINR(data.dinerPaidPaise) : "—"} />
+        <Stat label="Confirmed at counter" value={data ? formatINR(data.dinerPaidPaise) : "—"} />
       </Grid>
       <VStack gap={2}>
         <Heading level={2}>Outlets</Heading>

@@ -29,7 +29,11 @@ export function applySubsidy(params: {
   alreadySubsidisedTodayPaise: Paise;
 }): SubsidySplit {
   assertPaise(params.grossPaise, "gross");
-  assertPaise(params.alreadySubsidisedTodayPaise, "already subsidised today");
+  if (!Number.isInteger(params.alreadySubsidisedTodayPaise)) {
+    throw new Error(`already subsidised today must be a non-negative integer number of paise, got ${params.alreadySubsidisedTodayPaise}`);
+  }
+  // A reversing ledger row can land after a day boundary; treat a negative net as zero used.
+  const alreadySubsidisedTodayPaise = Math.max(0, params.alreadySubsidisedTodayPaise);
   const { group } = params;
   if (!Number.isFinite(group.percentCovered) || group.percentCovered < 0 || group.percentCovered > 100) {
     throw new Error(`percentCovered must be between 0 and 100, got ${group.percentCovered}`);
@@ -42,7 +46,7 @@ export function applySubsidy(params: {
 
   let remainingCapPaise: Paise | null = null;
   if (group.dailyCapPaise !== null) {
-    remainingCapPaise = Math.max(0, group.dailyCapPaise - params.alreadySubsidisedTodayPaise);
+    remainingCapPaise = Math.max(0, group.dailyCapPaise - alreadySubsidisedTodayPaise);
     uncapped = Math.min(uncapped, remainingCapPaise);
   }
 

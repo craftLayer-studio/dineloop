@@ -61,6 +61,12 @@ describe("applySubsidy", () => {
     expect(split.dinerPayablePaise).toBe(9000);
     expect(split.remainingCapPaise).toBeNull();
   });
+
+  it("treats a negative already-subsidised total as zero used", () => {
+    const split = applySubsidy({ grossPaise: 12000, group: staff, alreadySubsidisedTodayPaise: -4000 });
+    expect(split.subsidyPaise).toBe(12000);
+    expect(split.remainingCapPaise).toBe(8000);
+  });
 });
 
 describe("cafeteria cart and tokens", () => {
@@ -78,6 +84,7 @@ describe("cafeteria cart and tokens", () => {
 
   it("formats pickup tokens and allows only the documented status moves", () => {
     expect(nextPickupToken(7)).toBe("C007");
+    expect(nextPickupToken(8)).toBe("C008");
     expect(canCafeteriaTransition("placed", "accepted")).toBe(true);
     expect(canCafeteriaTransition("ready", "cancelled")).toBe(false);
     expect(() => transitionCafeteriaOrder("collected", "ready")).toThrow(/Cannot move/);

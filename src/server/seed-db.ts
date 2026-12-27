@@ -38,9 +38,15 @@ export async function wipe(db: DbOrTx): Promise<void> {
 }
 
 export async function seedIfEmpty(db: Db, now = Date.now()): Promise<boolean> {
-  const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(s.restaurants);
-  if (row.n > 0) return false;
-  await db.transaction((tx) => seedDemo(tx, now));
+  const [restaurants] = await db.select({ n: sql<number>`count(*)::int` }).from(s.restaurants);
+  const [sites] = await db.select({ n: sql<number>`count(*)::int` }).from(s.cafeteriaSites);
+  const needRestaurant = (restaurants?.n ?? 0) === 0;
+  const needCafeteria = (sites?.n ?? 0) === 0;
+  if (!needRestaurant && !needCafeteria) return false;
+  await db.transaction(async (tx) => {
+    if (needCafeteria) await seedCafeteria(tx);
+    if (needRestaurant) await seedRestaurantDemo(tx, now);
+  });
   console.info("[db] Seeded the demo restaurant and cafeteria.");
   return true;
 }
@@ -108,6 +114,11 @@ export async function insertMenu(db: DbOrTx, restaurantId: string, menu: Menu): 
 
 export async function seedDemo(db: DbOrTx, now = Date.now()): Promise<void> {
   await seedCafeteria(db);
+  await seedRestaurantDemo(db, now);
+}
+
+/** Insert the demo restaurant, tables, menu, staff and in-progress visits. */
+async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
   const r = DEMO_RESTAURANT;
   await db.insert(s.restaurants).values({
     id: r.id,

@@ -5,14 +5,14 @@ import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { AuthShell } from "@/components/AuthShell";
 import { signOutAccount } from "@/app/auth/sign-in/actions";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
-  const { data: session } = await auth.getSession();
+  const { data: session } = await getAuth().getSession();
   if (!session?.user) redirect("/auth/sign-in");
   const user = session.user;
   return (

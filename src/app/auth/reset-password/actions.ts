@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export async function resetPassword(_prev: { error: string } | null, formData: FormData) {
@@ -8,7 +8,7 @@ export async function resetPassword(_prev: { error: string } | null, formData: F
   const password = String(formData.get("password") ?? "");
   if (!token) return { error: "This reset link is missing its token. Request a new email." };
   if (password.length < 8) return { error: "Use a password of at least 8 characters." };
-  const { error } = await auth.resetPassword({ newPassword: password, token });
+  const { error } = await getAuth().resetPassword({ newPassword: password, token });
   if (error) return { error: error.message || "Could not reset the password." };
   redirect("/auth/sign-in");
 }

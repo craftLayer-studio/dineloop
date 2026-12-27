@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export async function signInWithEmail(_prev: { error: string } | null, formData: FormData) {
@@ -8,7 +8,7 @@ export async function signInWithEmail(_prev: { error: string } | null, formData:
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
 
-  const { error } = await auth.signIn.email({ email, password });
+  const { error } = await getAuth().signIn.email({ email, password });
   if (error) {
     const code = "code" in error ? String(error.code ?? "") : "";
     if (code === "invalid_credentials" || /invalid/i.test(error.message ?? "")) {
@@ -20,6 +20,6 @@ export async function signInWithEmail(_prev: { error: string } | null, formData:
 }
 
 export async function signOutAccount() {
-  await auth.signOut();
+  await getAuth().signOut();
   redirect("/auth/sign-in");
 }

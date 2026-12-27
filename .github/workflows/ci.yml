@@ -50,3 +50,8 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          # Production builds refuse to start Neon Auth without a 32+ character cookie secret.
+          # These values are CI placeholders only; they are not Worker secrets.
+          NEON_AUTH_BASE_URL: https://example.neonauth.invalid/neondb/auth
+          NEON_AUTH_COOKIE_SECRET: ci-build-placeholder-secret-32chars
+          SESSION_SECRET: ci-build-placeholder-session-secret

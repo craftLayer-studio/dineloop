@@ -2,7 +2,7 @@
  * Cafeteria use cases: outlet QR ordering, pickup tokens, institution subsidy and the day report.
  * Prices and subsidy are always computed on the server. Payment is pay-at-counter in this slice.
  */
-import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import {
   applySubsidy,
   InvalidCafeteriaTransitionError,
@@ -61,6 +61,7 @@ export interface CafeteriaOrderView {
   grossPaise: number;
   subsidyPaise: number;
   dinerPayablePaise: number;
+  counterPaidAt: number | null;
   createdAt: number;
   lines: { name: string; qty: number; unitPricePaise: number }[];
 }
@@ -126,6 +127,7 @@ async function loadOrderView(orderId: string, now: number): Promise<CafeteriaOrd
     grossPaise: order.grossPaise,
     subsidyPaise: order.subsidyPaise,
     dinerPayablePaise: order.dinerPayablePaise,
+    counterPaidAt: order.counterPaidAt ? toMs(order.counterPaidAt) : null,
     createdAt: toMs(order.createdAt),
     lines: lines.map((line) => ({ name: line.nameSnapshot, qty: line.qty, unitPricePaise: line.unitPricePaise })),
   };
@@ -191,7 +193,7 @@ async function subsidisedToday(db: DbOrTx, memberId: string, now: number): Promi
     .select({ n: sql<number>`coalesce(sum(${s.subsidyLedger.amountPaise}), 0)::int` })
     .from(s.subsidyLedger)
     .where(and(eq(s.subsidyLedger.memberId, memberId), gte(s.subsidyLedger.createdAt, toDate(startOfDay(now)))));
-  return row?.n ?? 0;
+  return Math.max(0, row?.n ?? 0);
 }
 
 export async function quoteCafeteriaOrder(
@@ -239,54 +241,104 @@ export async function placeCafeteriaOrder(
   }
   const { member, group } = await memberForCode(db, view.site.id, employeeCode);
 
-  const orderId = await db.transaction(async (tx) => {
-    const used = await subsidisedToday(tx, member.id, now);
-    const split = applySubsidy({
-      grossPaise: priced.grossPaise,
-      group,
-      alreadySubsidisedTodayPaise: used,
-    });
-    const [{ n }] = await tx
-      .select({ n: sql<number>`count(*)::int` })
-      .from(s.cafeteriaOrders)
-      .where(and(eq(s.cafeteriaOrders.siteId, view.site.id), gte(s.cafeteriaOrders.createdAt, toDate(startOfDay(now)))));
-    const id = newId("cord");
-    await tx.insert(s.cafeteriaOrders).values({
-      id,
-      siteId: view.site.id,
-      outletId: view.outlet.id,
-      memberId: member.id,
-      pickupToken: nextPickupToken((n ?? 0) + 1),
-      status: "placed",
-      grossPaise: split.grossPaise,
-      subsidyPaise: split.subsidyPaise,
-      dinerPayablePaise: split.dinerPayablePaise,
-      createdAt: toDate(now),
-    });
-    await tx.insert(s.cafeteriaOrderItems).values(
-      priced.lines.map((line) => ({
-        orderId: id,
-        itemId: line.item.id,
-        nameSnapshot: line.item.name,
-        unitPricePaise: line.item.pricePaise,
-        qty: line.qty,
-      })),
-    );
-    if (split.subsidyPaise > 0) {
-      await tx.insert(s.subsidyLedger).values({
-        id: newId("sub"),
-        siteId: view.site.id,
-        orderId: id,
-        memberId: member.id,
-        groupId: group.id,
-        amountPaise: split.subsidyPaise,
-        createdAt: toDate(now),
-      });
-    }
-    return id;
+  const orderId = await insertCafeteriaOrder(db, {
+    siteId: view.site.id,
+    outletId: view.outlet.id,
+    memberId: member.id,
+    groupId: group.id,
+    group,
+    priced,
+    now,
   });
 
   return loadOrderView(orderId, now);
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current && typeof current === "object" && !seen.has(current)) {
+    seen.add(current);
+    const code = (current as { code?: unknown }).code;
+    if (code === "23505") return true;
+    const message = (current as { message?: unknown }).message;
+    if (typeof message === "string" && /cafeteria_orders_site_token|duplicate key|unique/i.test(message)) return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+async function insertCafeteriaOrder(
+  db: Awaited<ReturnType<typeof getDb>>,
+  input: {
+    siteId: string;
+    outletId: string;
+    memberId: string;
+    groupId: string;
+    group: EntitlementGroup;
+    priced: ReturnType<typeof priceCafeteriaCart>;
+    now: number;
+  },
+): Promise<string> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await db.transaction(async (tx) => {
+        // Serialize token minting per site so two checkouts cannot both read the same sequence.
+        await tx.select({ id: s.cafeteriaSites.id }).from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, input.siteId)).for("update");
+        const used = await subsidisedToday(tx, input.memberId, input.now);
+        const split = applySubsidy({
+          grossPaise: input.priced.grossPaise,
+          group: input.group,
+          alreadySubsidisedTodayPaise: used,
+        });
+        // Site-wide sequence: tokens stay unique across IST days under (site_id, pickup_token).
+        const [{ n }] = await tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(s.cafeteriaOrders)
+          .where(eq(s.cafeteriaOrders.siteId, input.siteId));
+        const id = newId("cord");
+        await tx.insert(s.cafeteriaOrders).values({
+          id,
+          siteId: input.siteId,
+          outletId: input.outletId,
+          memberId: input.memberId,
+          pickupToken: nextPickupToken((n ?? 0) + 1),
+          status: "placed",
+          grossPaise: split.grossPaise,
+          subsidyPaise: split.subsidyPaise,
+          dinerPayablePaise: split.dinerPayablePaise,
+          counterPaidAt: null,
+          createdAt: toDate(input.now),
+        });
+        await tx.insert(s.cafeteriaOrderItems).values(
+          input.priced.lines.map((line) => ({
+            orderId: id,
+            itemId: line.item.id,
+            nameSnapshot: line.item.name,
+            unitPricePaise: line.item.pricePaise,
+            qty: line.qty,
+          })),
+        );
+        if (split.subsidyPaise > 0) {
+          await tx.insert(s.subsidyLedger).values({
+            id: newId("sub"),
+            siteId: input.siteId,
+            orderId: id,
+            memberId: input.memberId,
+            groupId: input.groupId,
+            amountPaise: split.subsidyPaise,
+            createdAt: toDate(input.now),
+          });
+        }
+        return id;
+      });
+    } catch (err) {
+      lastError = err;
+      if (!isUniqueViolation(err) || attempt === 4) throw err;
+    }
+  }
+  throw lastError;
 }
 
 export async function cafeteriaOrderForToken(token: string, orderId: string, now = Date.now()): Promise<CafeteriaOrderView> {
@@ -316,21 +368,61 @@ export async function cafeteriaQueue(outletId: string, now = Date.now()): Promis
   };
 }
 
+function paymentConfirmed(order: typeof s.cafeteriaOrders.$inferSelect): boolean {
+  return order.dinerPayablePaise === 0 || order.counterPaidAt !== null;
+}
+
+export async function confirmCafeteriaCounterPayment(orderId: string, now = Date.now()): Promise<CafeteriaOrderView> {
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    const [order] = await tx.select().from(s.cafeteriaOrders).where(eq(s.cafeteriaOrders.id, orderId)).for("update");
+    if (!order) throw new StoreError(404, "Order not found");
+    if (order.status === "cancelled") throw new StoreError(409, "Cannot confirm payment on a cancelled order");
+    if (order.dinerPayablePaise === 0) return;
+    if (order.counterPaidAt) return;
+    await tx.update(s.cafeteriaOrders).set({ counterPaidAt: toDate(now) }).where(eq(s.cafeteriaOrders.id, orderId));
+  });
+  return loadOrderView(orderId, now);
+}
+
 export async function setCafeteriaOrderStatus(
   orderId: string,
   to: CafeteriaOrderStatus,
   now = Date.now(),
+  opts: { confirmCounterPayment?: boolean } = {},
 ): Promise<CafeteriaOrderView> {
   const db = await getDb();
-  const [order] = await db.select().from(s.cafeteriaOrders).where(eq(s.cafeteriaOrders.id, orderId));
-  if (!order) throw new StoreError(404, "Order not found");
-  try {
-    transitionCafeteriaOrder(order.status as CafeteriaOrderStatus, to);
-  } catch (err) {
-    if (err instanceof InvalidCafeteriaTransitionError) throw new StoreError(409, err.message);
-    throw err;
-  }
-  await db.update(s.cafeteriaOrders).set({ status: to }).where(eq(s.cafeteriaOrders.id, orderId));
+  await db.transaction(async (tx) => {
+    const [order] = await tx.select().from(s.cafeteriaOrders).where(eq(s.cafeteriaOrders.id, orderId)).for("update");
+    if (!order) throw new StoreError(404, "Order not found");
+    try {
+      transitionCafeteriaOrder(order.status as CafeteriaOrderStatus, to);
+    } catch (err) {
+      if (err instanceof InvalidCafeteriaTransitionError) throw new StoreError(409, err.message);
+      throw err;
+    }
+    const patch: { status: CafeteriaOrderStatus; counterPaidAt?: Date } = { status: to };
+    if (to === "collected" && !paymentConfirmed(order)) {
+      if (!opts.confirmCounterPayment) {
+        throw new StoreError(409, "Confirm counter payment before collecting this order");
+      }
+      patch.counterPaidAt = toDate(now);
+    }
+    await tx.update(s.cafeteriaOrders).set(patch).where(eq(s.cafeteriaOrders.id, orderId));
+    if (to === "cancelled" && order.subsidyPaise !== 0) {
+      const [member] = await tx.select().from(s.cafeteriaMembers).where(eq(s.cafeteriaMembers.id, order.memberId));
+      await tx.insert(s.subsidyLedger).values({
+        id: newId("sub"),
+        siteId: order.siteId,
+        orderId: order.id,
+        memberId: order.memberId,
+        groupId: member.groupId,
+        amountPaise: -order.subsidyPaise,
+        // Keep the reverse on the original order day so a next-day cancel cannot make today's cap go negative.
+        createdAt: order.createdAt,
+      });
+    }
+  });
   return loadOrderView(orderId, now);
 }
 
@@ -342,7 +434,8 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
   const orders = await db
     .select()
     .from(s.cafeteriaOrders)
-    .where(and(eq(s.cafeteriaOrders.siteId, site.id), gte(s.cafeteriaOrders.createdAt, dayStart)));
+    .where(and(eq(s.cafeteriaOrders.siteId, site.id), gte(s.cafeteriaOrders.createdAt, dayStart)))
+    .orderBy(desc(s.cafeteriaOrders.createdAt));
   const outlets = await db
     .select()
     .from(s.cafeteriaOutlets)
@@ -358,7 +451,9 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
     orders: live.length,
     gmvPaise: live.reduce((sum, o) => sum + o.grossPaise, 0),
     subsidyPaise: live.reduce((sum, o) => sum + o.subsidyPaise, 0),
-    dinerPaidPaise: live.reduce((sum, o) => sum + o.dinerPayablePaise, 0),
+    dinerPaidPaise: live
+      .filter((o) => o.counterPaidAt !== null)
+      .reduce((sum, o) => sum + o.dinerPayablePaise, 0),
     byOutlet: outlets.map((outlet) => {
       const mine = live.filter((o) => o.outletId === outlet.id);
       return {
@@ -369,7 +464,7 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
         subsidyPaise: mine.reduce((sum, o) => sum + o.subsidyPaise, 0),
       };
     }),
-    recent: await Promise.all(live.slice(-8).reverse().map((o) => loadOrderView(o.id, now))),
+    recent: await Promise.all(live.slice(0, 8).map((o) => loadOrderView(o.id, now))),
     groups: groups.map(toGroup),
     members: members.map((m) => ({
       code: m.employeeCode,

@@ -223,6 +223,27 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                   endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
                   href="/login?as=owner&next=/owner"
                 />
+                <ListItem
+                  label="Cafeteria counter menu"
+                  description="Campus counters, pickup tokens, meal rules, no sign-in"
+                  startContent={<Icon icon={BuildingStorefrontIcon} color="accent" />}
+                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
+                  href="/cafeteria"
+                />
+                <ListItem
+                  label="Cafeteria queue"
+                  description="Kitchen: pickup tokens by counter"
+                  startContent={<Icon icon={FireIcon} color="accent" />}
+                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
+                  href="/login?as=kitchen&next=/cafeteria/queue"
+                />
+                <ListItem
+                  label="Institution report"
+                  description="Owner: orders, subsidy spend and outlet mix"
+                  startContent={<Icon icon={ChartBarIcon} color="accent" />}
+                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
+                  href="/login?as=owner&next=/institution"
+                />
               </List>
             </Grid>
           </Center>

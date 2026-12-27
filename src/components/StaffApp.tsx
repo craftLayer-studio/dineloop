@@ -100,6 +100,33 @@ export function StaffApp() {
                       .filter(Boolean)
                       .join(" · ") || "Ready for guests"}
                   </Text>
+                  {f.billDue && f.sessionId && f.unpaidShares && f.unpaidShares.length > 0 ? (
+                    <VStack gap={1}>
+                      {f.unpaidShares.map((share) => (
+                        <Button
+                          key={share.index}
+                          size="sm"
+                          variant="primary"
+                          isDisabled={busy}
+                          label={
+                            f.unpaidShares!.length === 1
+                              ? `Collect cash · ${formatINR(share.amount)}`
+                              : `Share ${share.index + 1} cash · ${formatINR(share.amount)}`
+                          }
+                          onClick={() =>
+                            run(
+                              () =>
+                                postJson(`/api/staff/tables/${f.table.id}/cash`, {
+                                  sessionId: f.sessionId,
+                                  partIndex: share.index,
+                                }),
+                              `Table ${f.table.label}: cash collected.`,
+                            )
+                          }
+                        />
+                      ))}
+                    </VStack>
+                  ) : null}
                 </VStack>
               </Card>
             ))}

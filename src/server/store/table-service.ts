@@ -308,7 +308,7 @@ export async function prepareBill(
 export async function payShare(
   tableId: string,
   sessionId: string,
-  opts: { partIndex: number; method: PaymentMethod; receiptEmail?: string },
+  opts: { partIndex: number; method: PaymentMethod; receiptEmail?: string; confirmedBy?: string },
   now = Date.now(),
 ): Promise<Bill> {
   return withVisit(tableId, sessionId, async (tx, { table, session }) => {
@@ -325,7 +325,7 @@ export async function payShare(
     } catch (err) {
       throw new StoreError(409, err instanceof Error ? err.message : "Payment failed");
     }
-    await insertPayment(tx, rid, bill, opts.partIndex, opts.method, now);
+    await insertPayment(tx, rid, bill, opts.partIndex, opts.method, now, opts.confirmedBy);
     if (opts.receiptEmail) {
       bill = { ...bill, receiptEmail: opts.receiptEmail };
       await tx.update(s.bills).set({ receiptEmail: opts.receiptEmail }).where(eq(s.bills.id, bill.id));
@@ -340,6 +340,23 @@ export async function payShare(
     }
     return bill;
   });
+}
+
+/**
+ * Staff records cash for one unpaid share. Reuses payShare (visit lock, split lock, close-on-paid).
+ * The table must belong to the signed-in staff member's restaurant.
+ */
+export async function collectCash(
+  restaurantId: string,
+  tableId: string,
+  sessionId: string,
+  partIndex: number,
+  now = Date.now(),
+  actor?: string,
+): Promise<Bill> {
+  const table = await loadTable(await getDb(), tableId);
+  if (table.restaurantId !== restaurantId) throw new StoreError(404, "Unknown table");
+  return payShare(tableId, sessionId, { partIndex, method: "cash", confirmedBy: actor }, now);
 }
 
 export async function addReview(
@@ -396,6 +413,7 @@ export interface FloorTable {
   openedAt?: number;
   activeOrders: number;
   billDue?: number;
+  unpaidShares?: { index: number; amount: number }[];
 }
 
 export interface StaffView {
@@ -435,6 +453,7 @@ export async function staffView(restaurantId: string, now = Date.now()): Promise
       openedAt: session?.openedAt,
       activeOrders: orders.filter((o) => ACTIVE.includes(o.status)).length,
       billDue: bill ? bill.parts.reduce((sum, p) => sum + (p.payment ? 0 : p.amount), 0) : undefined,
+      unpaidShares: bill ? bill.parts.filter((p) => !p.payment).map((p) => ({ index: p.index, amount: p.amount })) : undefined,
     };
   });
   return { restaurant, floor, activeOrders, openRequests: requests, now };

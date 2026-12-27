@@ -5,3 +5,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   workerd: false
+
+# @neon/auth 0.10.0 was published inside pnpm 11's default 24-hour cool-down.
+# Pin the exact version so later releases still wait a day.
+minimumReleaseAgeExclude:
+  - '@neon/auth@0.10.0'
+

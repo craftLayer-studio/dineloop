@@ -1,0 +1,1 @@
+ALTER TABLE "cafeteria_orders" ADD COLUMN "counter_paid_at" timestamp with time zone;

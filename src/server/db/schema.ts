@@ -597,6 +597,8 @@ export const cafeteriaOrders = pgTable(
     grossPaise: integer("gross_paise").notNull(),
     subsidyPaise: integer("subsidy_paise").notNull(),
     dinerPayablePaise: integer("diner_payable_paise").notNull(),
+    /** Staff-confirmed pay-at-counter timestamp. Null until the counter confirms cash/UPI received. */
+    counterPaidAt: ts("counter_paid_at"),
     createdAt: ts("created_at").notNull(),
   },
   (t) => [

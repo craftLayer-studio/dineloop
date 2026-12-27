@@ -24,7 +24,7 @@ import { Table, TableBody, TableCell, TableFooter, TableRow } from "@astryxdesig
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
-import { BellAlertIcon, FireIcon, MinusIcon, PlusIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { BellAlertIcon, FireIcon, MinusIcon, PlusIcon, ReceiptPercentIcon, ShoppingBagIcon } from "@heroicons/react/24/outline";
 import {
   addToCart,
   ALLERGEN_LABELS,
@@ -198,6 +198,7 @@ function GuestScreen({
   };
 
   const waiterCalled = view.openRequests.some((r) => r.kind === "waiter");
+  const billRequested = view.openRequests.some((r) => r.kind === "bill");
   const activeOrders = view.orders.filter((o) => o.status !== "served" && o.status !== "cancelled").length;
   const count = cartCount(cart);
 
@@ -241,25 +242,35 @@ function GuestScreen({
 
       {!closed ? (
         <VStack className={styles.actionBar} paddingInline={4} paddingBlockStart={3}>
-          <HStack gap={2} vAlign="center" className={styles.column}>
-          <Button
-            label={waiterCalled ? "Waiter on the way" : "Call waiter"}
-            variant="secondary"
-            size="lg"
-            icon={<Icon icon={BellAlertIcon} />}
-            isDisabled={busy || waiterCalled}
-            onClick={() => run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "waiter" }), "A waiter is on the way.")}
-          />
-          {count > 0 ? (
+          <HStack gap={2} vAlign="center" wrap="wrap" className={styles.column}>
             <Button
-              label={`View order · ${count} · ${formatINR(cartTotal(view.menu, cart))}`}
-              variant="primary"
+              label={waiterCalled ? "Waiter on the way" : "Call waiter"}
+              variant="secondary"
               size="lg"
-              width="100%"
-              icon={<Icon icon={ShoppingBagIcon} />}
-              onClick={() => setCartOpen(true)}
+              icon={<Icon icon={BellAlertIcon} />}
+              isDisabled={busy || waiterCalled}
+              onClick={() => run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "waiter" }), "A waiter is on the way.")}
             />
-          ) : null}
+            <Button
+              label={billRequested ? "Bill requested" : "Ask for the bill"}
+              variant="secondary"
+              size="lg"
+              icon={<Icon icon={ReceiptPercentIcon} />}
+              isDisabled={busy || billRequested}
+              onClick={() =>
+                run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "bill" }), "Staff know you are ready for the bill.")
+              }
+            />
+            {count > 0 ? (
+              <Button
+                label={`View order · ${count} · ${formatINR(cartTotal(view.menu, cart))}`}
+                variant="primary"
+                size="lg"
+                width="100%"
+                icon={<Icon icon={ShoppingBagIcon} />}
+                onClick={() => setCartOpen(true)}
+              />
+            ) : null}
           </HStack>
         </VStack>
       ) : null}
@@ -796,7 +807,13 @@ function PayCard({ view, bill, busy, run }: { view: GuestView; bill: Bill; busy:
           </VStack>
         ) : null}
         {method === "card" ? <Text color="secondary">Card checkout arrives with the payment gateway. Here it is simulated.</Text> : null}
-        {method === "cash" ? <Text color="secondary">Hand the cash to your waiter. Staff confirm it on their screen.</Text> : null}
+        {method === "cash" ? (
+          <Text color="secondary">
+            {view.restaurant.isDemo
+              ? "Hand the cash to your waiter, then tap I paid cash. This demo records the payment when you tap."
+              : "Hand the cash to your waiter. They will mark it collected on the floor."}
+          </Text>
+        ) : null}
         {method === "bank_transfer" ? <Text color="secondary">Bank details appear here in production. The demo has no real account.</Text> : null}
         <TextInput
           label="Email for the receipt"
@@ -808,7 +825,7 @@ function PayCard({ view, bill, busy, run }: { view: GuestView; bill: Bill; busy:
           value={email}
           onChange={setEmail}
         />
-        {part ? (
+        {part && (method !== "cash" || view.restaurant.isDemo) ? (
           <Button
             label={`${method === "cash" ? "I paid cash" : "Mark paid"} · ${formatINR(part.amount)}`}
             variant="primary"

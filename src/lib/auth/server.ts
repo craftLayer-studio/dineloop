@@ -1,22 +1,39 @@
-import { createNeonAuth } from "@neon/auth/next/server";
+import { createNeonAuth, type NeonAuth } from "@neon/auth/next/server";
 
 const DEV_COOKIE_SECRET = "dineloop-dev-neon-auth-cookie-secret-32b";
+const DEV_AUTH_BASE_URL = "https://example.neonauth.invalid/neondb/auth";
+
+function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
 
 function authBaseUrl(): string {
-  return process.env.NEON_AUTH_BASE_URL || "https://example.neonauth.invalid/neondb/auth";
+  const baseUrl = process.env.NEON_AUTH_BASE_URL?.trim();
+  if (baseUrl) return baseUrl;
+  if (isProduction()) {
+    throw new Error("NEON_AUTH_BASE_URL is required in production.");
+  }
+  return DEV_AUTH_BASE_URL;
 }
 
 function cookieSecret(): string {
   const secret = process.env.NEON_AUTH_COOKIE_SECRET;
   if (secret && secret.length >= 32) return secret;
-  if (process.env.NODE_ENV === "production") {
+  if (isProduction()) {
     throw new Error("NEON_AUTH_COOKIE_SECRET must be at least 32 characters.");
   }
   return DEV_COOKIE_SECRET;
 }
 
+let authInstance: NeonAuth | undefined;
+
 /** Managed Better Auth for this Neon branch. Browser calls go through `/api/auth/*`. */
-export const auth = createNeonAuth({
-  baseUrl: authBaseUrl(),
-  cookies: { secret: cookieSecret() },
-});
+export function getAuth(): NeonAuth {
+  if (!authInstance) {
+    authInstance = createNeonAuth({
+      baseUrl: authBaseUrl(),
+      cookies: { secret: cookieSecret() },
+    });
+  }
+  return authInstance;
+}
