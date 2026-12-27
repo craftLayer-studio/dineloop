@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gte, isNull } from "drizzle-orm";
 import {
   buildOrderItems,
   canRevise,
+  canSetItemKitchenStatus,
   computeBill,
   createBill,
   createOrder,
@@ -13,14 +14,17 @@ import {
   InvalidTransitionError,
   isFullyPaid,
   isValidEmail,
+  kitchenStatusOf,
   MAX_REVIEW_COMMENT,
   payPart,
   routeReview,
   startOfDay,
   summarizeDay,
+  syncOrderStatusFromItems,
   transitionOrder,
   type Bill,
   type Cart,
+  type ItemKitchenStatus,
   type Menu,
   type Order,
   type OrderStatus,
@@ -30,6 +34,7 @@ import {
   type ReviewRoute,
   type ServiceRequest,
   type ServiceRequestKind,
+  type Station,
   type Table,
   type TableSession,
   type TableState,
@@ -50,7 +55,9 @@ import {
   loadTables,
   newId,
   openSessions,
+  saveAllItemKitchenStatus,
   saveBill,
+  saveItemKitchenStatus,
   saveOrderStatus,
   toDate,
   toMs,
@@ -221,6 +228,59 @@ export async function setOrderStatus(
       throw err;
     }
     await saveOrderStatus(tx, next, actor);
+    if (to === "cooking" || to === "ready") {
+      await saveAllItemKitchenStatus(tx, next.id, to);
+      next = { ...next, items: next.items.map((item) => ({ ...item, kitchenStatus: to })) };
+    }
+    return next;
+  });
+}
+
+/**
+ * Mark one kitchen item cooking or ready. The order becomes cooking when any item starts,
+ * and ready when every item is ready. Optional `station` restricts the change to that station's ticket.
+ */
+export async function setOrderItemKitchenStatus(
+  restaurantId: string,
+  orderId: string,
+  itemId: number,
+  to: Exclude<ItemKitchenStatus, "queued">,
+  now = Date.now(),
+  actor = "staff",
+  station?: Station,
+): Promise<Order> {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(s.orders)
+      .where(and(eq(s.orders.id, orderId), eq(s.orders.restaurantId, restaurantId)))
+      .for("update");
+    if (!row) throw new StoreError(404, "Unknown order");
+    const [current] = await loadOrders(tx, restaurantId, { orderId });
+    if (current.status !== "confirmed" && current.status !== "cooking") {
+      throw new StoreError(409, "Kitchen can update items only after the order is sent to the kitchen.");
+    }
+    const item = current.items.find((i) => i.id === itemId);
+    if (!item) throw new StoreError(404, "Unknown order item");
+    if (station && item.station !== station) {
+      throw new StoreError(403, "This item belongs to another station.");
+    }
+    const from = kitchenStatusOf(item);
+    if (!canSetItemKitchenStatus(from, to)) {
+      throw new StoreError(409, `Cannot move an item from ${from} to ${to}`);
+    }
+    if (from !== to) await saveItemKitchenStatus(tx, orderId, itemId, to);
+    const withItem: Order = {
+      ...current,
+      items: current.items.map((i) => (i.id === itemId ? { ...i, kitchenStatus: to } : i)),
+    };
+    const next = syncOrderStatusFromItems(withItem, now);
+    let persisted = current;
+    for (const event of next.events.slice(current.events.length)) {
+      persisted = { ...persisted, status: event.status, events: [...persisted.events, event] };
+      await saveOrderStatus(tx, persisted, actor);
+    }
     return next;
   });
 }

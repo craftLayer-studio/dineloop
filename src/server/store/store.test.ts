@@ -14,6 +14,7 @@ import {
   prepareBill,
   resetDemo,
   resolveRequest,
+  setOrderItemKitchenStatus,
   setOrderStatus,
   staffView,
   StoreError,
@@ -155,5 +156,45 @@ describe("store (Postgres via PGlite)", () => {
 
     await expectStatus(() => collectCash(RID, "t6", sessionId, 1), 409);
     await expectStatus(() => collectCash("other-restaurant", "t6", sessionId, 0), 404);
+  });
+
+  it("tracks kitchen status per item and still accepts whole-order buttons", async () => {
+    const { id: sessionId } = await joinTable("t6", NOW);
+    const placed = await placeOrder(
+      "t6",
+      sessionId,
+      [
+        { itemId: "paneer-tikka", variantId: "half", qty: 1 },
+        { itemId: "dal-makhani", variantId: "full", qty: 1 },
+      ],
+      NOW,
+    );
+    await setOrderStatus(RID, placed.id, "confirmed", NOW + 1);
+    const confirmed = (await staffView(RID, NOW + 2)).activeOrders.find((o) => o.id === placed.id);
+    expect(confirmed?.items.every((i) => i.kitchenStatus === "queued")).toBe(true);
+    const tandoor = confirmed!.items.find((i) => i.station === "tandoor")!;
+    const curry = confirmed!.items.find((i) => i.station === "curry")!;
+
+    const cooking = await setOrderItemKitchenStatus(RID, placed.id, tandoor.id!, "cooking", NOW + 3, "kitchen", "tandoor");
+    expect(cooking.status).toBe("cooking");
+    expect(cooking.items.find((i) => i.id === tandoor.id)?.kitchenStatus).toBe("cooking");
+    expect(cooking.items.find((i) => i.id === curry.id)?.kitchenStatus).toBe("queued");
+
+    await expectStatus(() => setOrderItemKitchenStatus(RID, placed.id, curry.id!, "ready", NOW + 4, "kitchen", "tandoor"), 403);
+
+    const tandoorReady = await setOrderItemKitchenStatus(RID, placed.id, tandoor.id!, "ready", NOW + 5, "kitchen", "tandoor");
+    expect(tandoorReady.status).toBe("cooking");
+    const allReady = await setOrderItemKitchenStatus(RID, placed.id, curry.id!, "ready", NOW + 6, "kitchen", "curry");
+    expect(allReady.status).toBe("ready");
+    expect(allReady.items.every((i) => i.kitchenStatus === "ready")).toBe(true);
+
+    const { id: session2 } = await joinTable("t1", NOW + 10);
+    const second = await placeOrder("t1", session2, [{ itemId: "masala-chai", variantId: "regular", qty: 1 }], NOW + 11);
+    await setOrderStatus(RID, second.id, "confirmed", NOW + 12);
+    const bumped = await setOrderStatus(RID, second.id, "cooking", NOW + 13);
+    expect(bumped.items.every((i) => i.kitchenStatus === "cooking")).toBe(true);
+    const ready = await setOrderStatus(RID, second.id, "ready", NOW + 14);
+    expect(ready.status).toBe("ready");
+    expect(ready.items.every((i) => i.kitchenStatus === "ready")).toBe(true);
   });
 });

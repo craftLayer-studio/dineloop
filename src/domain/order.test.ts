@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  canSetItemKitchenStatus,
   canTransition,
   createOrder,
+  deriveOrderStatusFromItems,
   estimatedReadyAt,
   formatElapsed,
   InvalidTransitionError,
   isTerminal,
   kitchenMinutes,
+  kitchenStatusFromOrderStatus,
   minutesRemaining,
   ORDER_TRANSITIONS,
+  syncOrderStatusFromItems,
   transitionOrder,
   type OrderStatus,
 } from "./order";
@@ -105,5 +109,45 @@ describe("timing", () => {
     expect(formatElapsed(0, 60 * 60_000)).toBe("1 h 0 min");
     expect(formatElapsed(0, (2 * 60 + 5) * 60_000)).toBe("2 h 5 min");
     expect(formatElapsed(0, (4 * 24 + 9) * 3_600_000 + 40_000)).toBe("4 d 9 h");
+  });
+});
+
+describe("item kitchen status", () => {
+  it("treats missing item status as queued and maps order status for seed rows", () => {
+    expect(kitchenStatusFromOrderStatus("placed")).toBe("queued");
+    expect(kitchenStatusFromOrderStatus("confirmed")).toBe("queued");
+    expect(kitchenStatusFromOrderStatus("cooking")).toBe("cooking");
+    expect(kitchenStatusFromOrderStatus("ready")).toBe("ready");
+    expect(kitchenStatusFromOrderStatus("served")).toBe("ready");
+  });
+
+  it("allows queued items to start cooking or go ready", () => {
+    expect(canSetItemKitchenStatus("queued", "cooking")).toBe(true);
+    expect(canSetItemKitchenStatus("queued", "ready")).toBe(true);
+    expect(canSetItemKitchenStatus("cooking", "ready")).toBe(true);
+    expect(canSetItemKitchenStatus("ready", "cooking")).toBe(false);
+  });
+
+  it("moves the order to cooking when any item starts and ready when all items are ready", () => {
+    let order = transitionOrder(makeOrder(0), "confirmed", 1);
+    expect(deriveOrderStatusFromItems(order)).toBe("confirmed");
+    order = { ...order, items: order.items.map((item, i) => (i === 0 ? { ...item, kitchenStatus: "cooking" } : item)) };
+    order = syncOrderStatusFromItems(order, 2);
+    expect(order.status).toBe("cooking");
+    order = { ...order, items: order.items.map((item) => ({ ...item, kitchenStatus: "ready" })) };
+    order = syncOrderStatusFromItems(order, 3);
+    expect(order.status).toBe("ready");
+    expect(order.events.map((e) => e.status)).toEqual(["placed", "confirmed", "cooking", "ready"]);
+  });
+
+  it("walks confirmed to ready when every item is marked ready at once", () => {
+    const confirmed = transitionOrder(makeOrder(0), "confirmed", 1);
+    const allReady = {
+      ...confirmed,
+      items: confirmed.items.map((item) => ({ ...item, kitchenStatus: "ready" as const })),
+    };
+    const next = syncOrderStatusFromItems(allReady, 2);
+    expect(next.status).toBe("ready");
+    expect(next.events.map((e) => e.status)).toEqual(["placed", "confirmed", "cooking", "ready"]);
   });
 });

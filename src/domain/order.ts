@@ -2,6 +2,17 @@ import type { OrderItem } from "./cart";
 
 export type OrderStatus = "placed" | "confirmed" | "cooking" | "ready" | "served" | "cancelled";
 
+/** Per-item kitchen progress. The parent order still uses OrderStatus. */
+export type ItemKitchenStatus = "queued" | "cooking" | "ready";
+
+export const ITEM_KITCHEN_STATUSES: readonly ItemKitchenStatus[] = ["queued", "cooking", "ready"];
+
+export const ITEM_KITCHEN_STATUS_LABELS: Record<ItemKitchenStatus, string> = {
+  queued: "Queued",
+  cooking: "Cooking",
+  ready: "Ready",
+};
+
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   placed: "Waiting for staff",
   confirmed: "Sent to kitchen",
@@ -89,6 +100,54 @@ export function transitionOrder(order: Order, to: OrderStatus, at: number): Orde
 /** When the order entered a status, if it ever did. */
 export function enteredAt(order: Order, status: OrderStatus): number | undefined {
   return order.events.find((e) => e.status === status)?.at;
+}
+
+export function kitchenStatusOf(item: Pick<OrderItem, "kitchenStatus">): ItemKitchenStatus {
+  return item.kitchenStatus ?? "queued";
+}
+
+/** Default item kitchen status from the parent order, used when inserting seed or legacy rows. */
+export function kitchenStatusFromOrderStatus(status: OrderStatus): ItemKitchenStatus {
+  if (status === "cooking") return "cooking";
+  if (status === "ready" || status === "served") return "ready";
+  return "queued";
+}
+
+const ITEM_KITCHEN_TRANSITIONS: Record<ItemKitchenStatus, readonly ItemKitchenStatus[]> = {
+  queued: ["cooking", "ready"],
+  cooking: ["ready"],
+  ready: [],
+};
+
+export function canSetItemKitchenStatus(from: ItemKitchenStatus, to: ItemKitchenStatus): boolean {
+  return from === to || ITEM_KITCHEN_TRANSITIONS[from].includes(to);
+}
+
+/**
+ * Order status implied by item kitchen statuses, or the current status when items do not move it.
+ * Placed, served and cancelled orders are unchanged. Confirmed becomes cooking when any item starts,
+ * and ready when every item is ready.
+ */
+export function deriveOrderStatusFromItems(order: Order): OrderStatus {
+  if (order.status === "placed" || order.status === "served" || order.status === "cancelled") return order.status;
+  if (order.items.length === 0) return order.status;
+  const statuses = order.items.map(kitchenStatusOf);
+  if (statuses.every((s) => s === "ready")) return "ready";
+  if (statuses.some((s) => s === "cooking" || s === "ready")) return "cooking";
+  return order.status === "cooking" ? "cooking" : "confirmed";
+}
+
+/** Apply item-driven order transitions, walking confirmed → cooking → ready when needed. */
+export function syncOrderStatusFromItems(order: Order, at: number): Order {
+  const target = deriveOrderStatusFromItems(order);
+  if (target === order.status) return order;
+  let next = order;
+  if (next.status === "confirmed" && target === "ready") {
+    next = transitionOrder(next, "cooking", at);
+    return transitionOrder(next, "ready", at);
+  }
+  if (!canTransition(next.status, target)) return order;
+  return transitionOrder(next, target, at);
 }
 
 /** Billable orders: everything except cancelled. */

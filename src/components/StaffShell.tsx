@@ -28,6 +28,7 @@ const LINKS: { href: string; label: string; permission: Permission }[] = [
   { href: "/owner/qr", label: "QR codes", permission: "tables:manage" },
   { href: "/owner/settings", label: "Settings", permission: "settings:edit" },
   { href: "/cafeteria/queue", label: "Queue", permission: "kitchen:view" },
+  { href: "/cafeteria/qr", label: "Cafeteria QR", permission: "owner:view" },
   { href: "/institution", label: "Institution", permission: "owner:view" },
 ];
 

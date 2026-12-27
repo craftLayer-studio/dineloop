@@ -6,11 +6,15 @@ import {
   cafeteriaSiteView,
   confirmCafeteriaCounterPayment,
   institutionReport,
+  MAX_DAILY_CAP_PAISE,
   placeCafeteriaOrder,
   quoteCafeteriaOrder,
   resetDemo,
   setCafeteriaOrderStatus,
+  setCafeteriaOutletActive,
   StoreError,
+  updateEntitlementGroup,
+  upsertCafeteriaMember,
 } from ".";
 
 const NOW = Date.UTC(2026, 11, 27, 8, 0);
@@ -222,5 +226,107 @@ describe("cafeteria store", () => {
     const second = await placeCafeteriaOrder(token, "VIS001", cart, NOW + 1_000);
     const report = await institutionReport(NOW + 1_000);
     expect(report.recent.map((o) => o.id)).toEqual([second.id, first.id]);
+  });
+
+  it("toggles an outlet inactive so diners cannot open that counter", async () => {
+    const before = await cafeteriaSiteView(NOW);
+    expect(before.outlets).toHaveLength(3);
+    const outletId = before.outlets[0].id;
+    const token = before.outlets[0].href.replace("/c/", "");
+
+    const paused = await setCafeteriaOutletActive(outletId, false, NOW);
+    expect(paused.byOutlet.find((o) => o.outletId === outletId)?.active).toBe(false);
+
+    const site = await cafeteriaSiteView(NOW);
+    expect(site.outlets.map((o) => o.id)).not.toContain(outletId);
+    await expectStatus(() => cafeteriaOutletView(token, NOW), 404);
+
+    const restored = await setCafeteriaOutletActive(outletId, true, NOW);
+    expect(restored.byOutlet.find((o) => o.outletId === outletId)?.active).toBe(true);
+    expect((await cafeteriaSiteView(NOW)).outlets).toHaveLength(3);
+  });
+
+  it("adds and updates a campus member, including deactivation", async () => {
+    const added = await upsertCafeteriaMember(
+      { employeeCode: "emp099", displayName: "  Neha Demo  ", groupId: "student", active: true },
+      NOW,
+    );
+    const neha = added.members.find((m) => m.code === "EMP099");
+    expect(neha).toEqual({ code: "EMP099", name: "Neha Demo", group: "Student meals", groupId: "student", active: true });
+
+    const site = await cafeteriaSiteView(NOW);
+    const token = site.outlets[0].href.replace("/c/", "");
+    const outlet = await cafeteriaOutletView(token, NOW);
+    const cart = [{ itemId: outlet.menu[0].id, qty: 1 }];
+    const quote = await quoteCafeteriaOrder(token, "EMP099", cart, NOW);
+    expect(quote.member.group).toBe("Student meals");
+    expect(quote.subsidyPaise).toBe(Math.round(quote.grossPaise / 2));
+
+    const updated = await upsertCafeteriaMember(
+      { employeeCode: "EMP099", displayName: "Neha Staff", groupId: "staff", active: true },
+      NOW,
+    );
+    expect(updated.members.find((m) => m.code === "EMP099")?.groupId).toBe("staff");
+    const staffQuote = await quoteCafeteriaOrder(token, "EMP099", cart, NOW);
+    expect(staffQuote.subsidyPaise).toBe(staffQuote.grossPaise);
+
+    await upsertCafeteriaMember(
+      { employeeCode: "EMP099", displayName: "Neha Staff", groupId: "staff", active: false },
+      NOW,
+    );
+    await expectStatus(() => placeCafeteriaOrder(token, "EMP099", cart, NOW), 404);
+  });
+
+  it("rejects a member with an unknown group or a bad employee code", async () => {
+    await expectStatus(
+      () => upsertCafeteriaMember({ employeeCode: "EMP099", displayName: "Neha", groupId: "alumni", active: true }, NOW),
+      400,
+    );
+    await expectStatus(
+      () => upsertCafeteriaMember({ employeeCode: "bad code!", displayName: "Neha", groupId: "staff", active: true }, NOW),
+      400,
+    );
+  });
+
+  it("edits a meal group within safe percent, cap and kind bounds", async () => {
+    const site = await cafeteriaSiteView(NOW);
+    const token = site.outlets[0].href.replace("/c/", "");
+    const outlet = await cafeteriaOutletView(token, NOW);
+    const cart = [{ itemId: outlet.menu[0].id, qty: 1 }];
+
+    const updated = await updateEntitlementGroup(
+      "student",
+      { kind: "part", percentCovered: 25, dailyCapPaise: 5000 },
+      NOW,
+    );
+    expect(updated.groups.find((g) => g.id === "student")).toEqual({
+      id: "student",
+      name: "Student meals",
+      kind: "part",
+      percentCovered: 25,
+      dailyCapPaise: 5000,
+    });
+    const quote = await quoteCafeteriaOrder(token, "STU014", cart, NOW);
+    expect(quote.subsidyPaise).toBe(Math.round(quote.grossPaise * 0.25));
+
+    const full = await updateEntitlementGroup("visitor", { kind: "full", percentCovered: 40, dailyCapPaise: 20000 }, NOW);
+    expect(full.groups.find((g) => g.id === "visitor")?.percentCovered).toBe(100);
+    const visitor = await quoteCafeteriaOrder(token, "VIS001", cart, NOW);
+    expect(visitor.subsidyPaise).toBe(visitor.grossPaise);
+
+    const none = await updateEntitlementGroup("staff", { kind: "none", percentCovered: 80, dailyCapPaise: 9000 }, NOW);
+    expect(none.groups.find((g) => g.id === "staff")).toMatchObject({ kind: "none", percentCovered: 0, dailyCapPaise: null });
+
+    await expectStatus(() => updateEntitlementGroup("student", { kind: "part", percentCovered: 101, dailyCapPaise: 5000 }, NOW), 400);
+    await expectStatus(
+      () => updateEntitlementGroup("student", { kind: "part", percentCovered: 50, dailyCapPaise: MAX_DAILY_CAP_PAISE + 1 }, NOW),
+      400,
+    );
+    await expectStatus(
+      () => updateEntitlementGroup("student", { kind: "part", percentCovered: 50.5, dailyCapPaise: 5000 }, NOW),
+      400,
+    );
+    await expectStatus(() => updateEntitlementGroup("missing", { kind: "part", percentCovered: 50, dailyCapPaise: null }, NOW), 404);
+    await expectStatus(() => setCafeteriaOutletActive("missing", false, NOW), 404);
   });
 });

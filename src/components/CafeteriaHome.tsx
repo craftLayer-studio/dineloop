@@ -51,6 +51,7 @@ export function CafeteriaHome() {
       </VStack>
       <HStack gap={2} wrap="wrap">
         <Button label="Counter queue" variant="secondary" href="/login?as=kitchen&next=/cafeteria/queue" />
+        <Button label="Counter QR sheet" variant="secondary" href="/login?as=owner&next=/cafeteria/qr" />
         <Button label="Institution report" variant="secondary" href="/login?as=owner&next=/institution" />
         <Button label="Restaurant demo" variant="ghost" href="/" />
       </HStack>

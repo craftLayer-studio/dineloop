@@ -39,6 +39,7 @@ describe("cart", () => {
       unitPrice: 32000,
       note: "extra mint",
       station: "tandoor",
+      kitchenStatus: "queued",
     });
     expect(itemsTotal(result.items)).toBe(32000);
   });

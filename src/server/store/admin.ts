@@ -1,9 +1,11 @@
 /**
- * Owner and manager use cases: tables and their QR tokens, and the menu editor.
+ * Owner and manager use cases: tables and their QR tokens, the menu editor, and restaurant settings.
  * Callers check the role first (see src/server/session.ts); every query here is scoped to the restaurant.
  */
 import { and, asc, eq, max, sql } from "drizzle-orm";
 import {
+  isValidHttpsUrl,
+  isValidVpa,
   slugify,
   validateMenuItem,
   type Menu,
@@ -221,4 +223,44 @@ export async function deleteMenuItem(restaurantId: string, itemId: string): Prom
     .where(and(eq(s.menuItems.id, itemId), eq(s.menuItems.restaurantId, restaurantId)))
     .returning({ id: s.menuItems.id });
   if (res.length === 0) throw new StoreError(404, "Unknown dish");
+}
+
+// Restaurant settings ---------------------------------------------------------------------------------
+
+const MAX_TAX_PERCENT = 100;
+
+/** Demo restaurants may save too: the review, GST and UPI fields are how the placeholder kitchen is shown. */
+export async function updateOwnerSettings(
+  restaurantId: string,
+  input: { googleReviewUrl?: string | null; taxPercent?: number; upiVpa?: string },
+): Promise<void> {
+  const patch: { googleReviewUrl?: string | null; taxPercent?: number; upiVpa?: string } = {};
+
+  if (input.googleReviewUrl !== undefined) {
+    const url = input.googleReviewUrl?.trim() || null;
+    if (url && !isValidHttpsUrl(url)) throw new StoreError(400, "The review link must be an https:// address.");
+    patch.googleReviewUrl = url;
+  }
+
+  if (input.taxPercent !== undefined) {
+    if (!Number.isFinite(input.taxPercent) || input.taxPercent < 0 || input.taxPercent > MAX_TAX_PERCENT) {
+      throw new StoreError(400, "GST percent must be a number from 0 to 100");
+    }
+    patch.taxPercent = input.taxPercent;
+  }
+
+  if (input.upiVpa !== undefined) {
+    const vpa = input.upiVpa.trim();
+    if (!isValidVpa(vpa)) throw new StoreError(400, "Enter a valid UPI ID, like name@bank");
+    patch.upiVpa = vpa;
+  }
+
+  if (Object.keys(patch).length === 0) return;
+  const db = await getDb();
+  const res = await db
+    .update(s.restaurants)
+    .set(patch)
+    .where(eq(s.restaurants.id, restaurantId))
+    .returning({ id: s.restaurants.id });
+  if (res.length === 0) throw new StoreError(404, "Unknown restaurant");
 }

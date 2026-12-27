@@ -8,7 +8,17 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { enteredAt, formatElapsed, STATION_LABELS, type Order, type OrderStatus, type Station } from "@/domain";
+import {
+  enteredAt,
+  formatElapsed,
+  ITEM_KITCHEN_STATUS_LABELS,
+  kitchenStatusOf,
+  STATION_LABELS,
+  type Order,
+  type OrderItem,
+  type OrderStatus,
+  type Station,
+} from "@/domain";
 import { postJson, shortId, useLive, useNow } from "@/lib/live";
 import type { StaffView } from "@/server/store";
 import { OrderSlip } from "./ui/OrderSlip";
@@ -22,6 +32,8 @@ export function KitchenApp() {
   const now = useNow(live.clockOffset);
   const { busy, run } = useRun(live.refresh);
   const move = (order: Order, to: OrderStatus, ok: string) => run(() => postJson(`/api/orders/${order.id}/status`, { to }), ok);
+  const moveItem = (order: Order, item: OrderItem, station: Station, to: "cooking" | "ready", ok: string) =>
+    run(() => postJson(`/api/orders/${order.id}/items/${item.id}/status`, { to, station }), ok);
 
   const data = live.data;
   const kitchenOrders = data?.activeOrders.filter((o) => o.status === "confirmed" || o.status === "cooking") ?? [];
@@ -64,21 +76,55 @@ export function KitchenApp() {
               const since = enteredAt(order, "confirmed") ?? order.createdAt;
               const target = Math.max(...items.map((i) => i.prepMinutes)) * 60_000;
               const late = now - since > target;
+              const stationReady = items.every((i) => kitchenStatusOf(i) === "ready");
               return (
                 <OrderSlip
                   key={order.id}
                   size="lg"
                   title={`${labelOf(order.tableId)} · #${shortId(order.id)}`}
                   status={order.status}
-                  tone={late ? <Badge label="Late" variant="error" /> : undefined}
+                  tone={late ? <Badge label="Late" variant="error" /> : stationReady ? <Badge label="Station ready" variant="success" /> : undefined}
                   meta={`${formatElapsed(since, now)} since sent · target ${Math.round(target / 60_000)} min`}
                   lines={items}
                   footer={
-                    order.status === "confirmed" ? (
-                      <Button label="Start cooking" variant="secondary" size="lg" isDisabled={busy} onClick={() => move(order, "cooking", `${labelOf(order.tableId)}: cooking.`)} />
-                    ) : (
-                      <Button label="Bump: ready" variant="primary" size="lg" isDisabled={busy} onClick={() => move(order, "ready", `${labelOf(order.tableId)}: ready to serve.`)} />
-                    )
+                    <VStack gap={2}>
+                      {items.map((item, i) => {
+                        const itemStatus = kitchenStatusOf(item);
+                        const canAct = item.id !== undefined && itemStatus !== "ready";
+                        return (
+                          <HStack key={item.id ?? i} gap={2} vAlign="center" wrap="wrap">
+                            <Text size="sm">
+                              {item.qty}× {item.name}: {ITEM_KITCHEN_STATUS_LABELS[itemStatus]}
+                            </Text>
+                            {canAct && itemStatus === "queued" ? (
+                              <Button
+                                label="Start item"
+                                variant="secondary"
+                                size="sm"
+                                isDisabled={busy}
+                                onClick={() => moveItem(order, item, station, "cooking", `${item.name}: cooking.`)}
+                              />
+                            ) : null}
+                            {canAct ? (
+                              <Button
+                                label="Item ready"
+                                variant="primary"
+                                size="sm"
+                                isDisabled={busy}
+                                onClick={() => moveItem(order, item, station, "ready", `${item.name}: ready.`)}
+                              />
+                            ) : null}
+                          </HStack>
+                        );
+                      })}
+                      <HStack gap={2} wrap="wrap">
+                        {order.status === "confirmed" ? (
+                          <Button label="Start cooking" variant="secondary" size="lg" isDisabled={busy} onClick={() => move(order, "cooking", `${labelOf(order.tableId)}: cooking.`)} />
+                        ) : (
+                          <Button label="Bump: ready" variant="primary" size="lg" isDisabled={busy} onClick={() => move(order, "ready", `${labelOf(order.tableId)}: ready to serve.`)} />
+                        )}
+                      </HStack>
+                    </VStack>
                   }
                 />
               );
@@ -90,7 +136,7 @@ export function KitchenApp() {
         <Text type="supporting">Clear: {quiet.map((s) => STATION_LABELS[s.station]).join(", ")}.</Text>
       ) : null}
       <Text type="supporting">
-        Status is per order, so bumping at one station marks the whole order ready. Per-station item status is planned.
+        Each station can mark its own items cooking or ready. The order starts cooking when any item starts, and is ready when every item is ready. Whole-order Start cooking and Bump still work.
       </Text>
     </VStack>
   );

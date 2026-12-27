@@ -199,6 +199,8 @@ export const orderItems = pgTable(
     note: text("note"),
     station: text("station").notNull(),
     prepMinutes: integer("prep_minutes").notNull(),
+    /** Per-item kitchen progress: queued | cooking | ready. Defaults keep existing tickets valid. */
+    kitchenStatus: text("kitchen_status").$type<"queued" | "cooking" | "ready">().notNull().default("queued"),
   },
   (t) => [index("order_items_order").on(t.orderId)],
 );

@@ -43,6 +43,8 @@ export function cartCount(cart: Cart): number {
 
 /** An order line with name and price frozen at order time, so later menu edits do not change past orders. */
 export interface OrderItem {
+  /** Database row id, present after the order is loaded from the store. */
+  id?: number;
   itemId: string;
   variantId: string;
   name: string;
@@ -52,6 +54,8 @@ export interface OrderItem {
   note?: string;
   station: Station;
   prepMinutes: number;
+  /** Kitchen progress for this line. Missing values are treated as queued. */
+  kitchenStatus?: "queued" | "cooking" | "ready";
 }
 
 export type BuildResult =
@@ -93,6 +97,7 @@ export function buildOrderItems(menu: Menu, cart: Cart): BuildResult {
       note,
       station: item.station,
       prepMinutes: item.prepMinutes,
+      kitchenStatus: "queued",
     });
   });
   return errors.length > 0 ? { ok: false, errors } : { ok: true, items };

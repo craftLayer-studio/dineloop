@@ -4,22 +4,24 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
-import type {
-  Allergen,
-  Bill,
-  BillPart,
-  Menu,
-  MenuItem,
-  Order,
-  OrderStatus,
-  PaymentMethod,
-  Restaurant,
-  ServiceRequest,
-  ServiceRequestKind,
-  SpiceLevel,
-  Station,
-  Table,
-  TableSession,
+import {
+  kitchenStatusFromOrderStatus,
+  type Allergen,
+  type Bill,
+  type BillPart,
+  type ItemKitchenStatus,
+  type Menu,
+  type MenuItem,
+  type Order,
+  type OrderStatus,
+  type PaymentMethod,
+  type Restaurant,
+  type ServiceRequest,
+  type ServiceRequestKind,
+  type SpiceLevel,
+  type Station,
+  type Table,
+  type TableSession,
 } from "@/domain";
 import { schema, type DbOrTx } from "../db/client";
 import { StoreError } from "./errors";
@@ -200,6 +202,7 @@ export async function loadOrders(
       items: items
         .filter((i) => i.orderId === r.id)
         .map((i) => ({
+          id: i.id,
           itemId: i.itemId,
           variantId: i.variantId,
           name: i.nameSnapshot,
@@ -209,6 +212,7 @@ export async function loadOrders(
           note: i.note ?? undefined,
           station: i.station as Station,
           prepMinutes: i.prepMinutes,
+          kitchenStatus: (i.kitchenStatus as ItemKitchenStatus) ?? "queued",
         })),
       events: events
         .filter((e) => e.orderId === r.id)
@@ -239,6 +243,8 @@ export async function insertOrder(db: DbOrTx, order: Order, actor: string): Prom
       note: i.note ?? null,
       station: i.station,
       prepMinutes: i.prepMinutes,
+      kitchenStatus:
+        i.kitchenStatus && i.kitchenStatus !== "queued" ? i.kitchenStatus : kitchenStatusFromOrderStatus(order.status),
     })),
   );
   await db
@@ -254,6 +260,24 @@ export async function saveOrderStatus(db: DbOrTx, order: Order, actor: string): 
     .set({ status: order.status })
     .where(and(eq(s.orders.id, order.id), eq(s.orders.restaurantId, order.restaurantId)));
   await db.insert(s.orderStatusEvents).values({ orderId: order.id, status: last.status, at: toDate(last.at), actor });
+}
+
+/** Write kitchen status for every item on an order (whole-order Start cooking / Bump ready). */
+export async function saveAllItemKitchenStatus(db: DbOrTx, orderId: string, kitchenStatus: ItemKitchenStatus): Promise<void> {
+  await db.update(s.orderItems).set({ kitchenStatus }).where(eq(s.orderItems.orderId, orderId));
+}
+
+/** Write kitchen status for one order item. */
+export async function saveItemKitchenStatus(
+  db: DbOrTx,
+  orderId: string,
+  itemId: number,
+  kitchenStatus: ItemKitchenStatus,
+): Promise<void> {
+  await db
+    .update(s.orderItems)
+    .set({ kitchenStatus })
+    .where(and(eq(s.orderItems.id, itemId), eq(s.orderItems.orderId, orderId)));
 }
 
 type RequestRow = typeof s.serviceRequests.$inferSelect;

@@ -21,10 +21,11 @@ import {
   StoreError,
   tableForToken,
   updateMenuItem,
+  updateOwnerSettings,
   verifyOtp,
   verifySession,
 } from ".";
-import { newToken } from "./repo";
+import { loadRestaurant, newToken } from "./repo";
 
 const NOW = Date.UTC(2026, 10, 19, 8, 0);
 const RID = DEMO_RESTAURANT.id;
@@ -141,6 +142,37 @@ describe("tenancy", () => {
     // A guest at the other restaurant cannot order the demo restaurant's dishes.
     const { id: sessionId } = await joinTable("o-t1", NOW);
     expect(await status(placeOrder("o-t1", sessionId, [{ itemId: "paneer-tikka", variantId: "half", qty: 1 }]))).toBe(400);
+  });
+});
+
+describe("owner settings", () => {
+  beforeEach(() => resetDemo(NOW));
+
+  it("lets the demo restaurant save the review link, GST percent and UPI ID", async () => {
+    await updateOwnerSettings(RID, {
+      googleReviewUrl: "https://g.page/r/demo/review",
+      taxPercent: 18,
+      upiVpa: "juniper.demo@okdemo",
+    });
+    const restaurant = await loadRestaurant(await getDb(), RID);
+    expect(restaurant.isDemo).toBe(true);
+    expect(restaurant.googleReviewUrl).toBe("https://g.page/r/demo/review");
+    expect(restaurant.taxPercent).toBe(18);
+    expect(restaurant.upiVpa).toBe("juniper.demo@okdemo");
+  });
+
+  it("rejects a bad GST percent or UPI ID and leaves the current values", async () => {
+    const before = await loadRestaurant(await getDb(), RID);
+    expect(await status(updateOwnerSettings(RID, { taxPercent: -1 }))).toBe(400);
+    expect(await status(updateOwnerSettings(RID, { taxPercent: 101 }))).toBe(400);
+    expect(await status(updateOwnerSettings(RID, { taxPercent: Number.NaN }))).toBe(400);
+    expect(await status(updateOwnerSettings(RID, { upiVpa: "no-at-sign" }))).toBe(400);
+    expect(await status(updateOwnerSettings(RID, { upiVpa: "  " }))).toBe(400);
+    expect(await status(updateOwnerSettings(RID, { googleReviewUrl: "http://insecure.example" }))).toBe(400);
+    const after = await loadRestaurant(await getDb(), RID);
+    expect(after.taxPercent).toBe(before.taxPercent);
+    expect(after.upiVpa).toBe(before.upiVpa);
+    expect(after.googleReviewUrl).toBe(before.googleReviewUrl);
   });
 });
 

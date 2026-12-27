@@ -14,6 +14,7 @@ import {
   type CafeteriaMenuItem,
   type CafeteriaOrderStatus,
   type EntitlementGroup,
+  type EntitlementKind,
 } from "@/domain";
 import { DEMO_CAFETERIA } from "../cafeteria-seed";
 import { getDb, schema as s, type DbOrTx } from "../db/client";
@@ -80,11 +81,25 @@ export interface InstitutionReport {
   gmvPaise: number;
   subsidyPaise: number;
   dinerPaidPaise: number;
-  byOutlet: { outletId: string; name: string; orders: number; gmvPaise: number; subsidyPaise: number }[];
+  byOutlet: {
+    outletId: string;
+    name: string;
+    vendorName: string;
+    active: boolean;
+    orders: number;
+    gmvPaise: number;
+    subsidyPaise: number;
+  }[];
   recent: CafeteriaOrderView[];
   groups: EntitlementGroup[];
-  members: { code: string; name: string; group: string; active: boolean }[];
+  members: { code: string; name: string; group: string; groupId: string; active: boolean }[];
 }
+
+/** Caps institution daily subsidy at ₹10,000 so a typo cannot wipe the campus budget. */
+export const MAX_DAILY_CAP_PAISE = 1_000_000;
+
+const EMPLOYEE_CODE = /^[A-Z0-9][A-Z0-9_-]{0,19}$/;
+const ENTITLEMENT_KINDS: readonly EntitlementKind[] = ["full", "part", "none"];
 
 function toMenuItem(row: typeof s.cafeteriaMenuItems.$inferSelect): CafeteriaMenuItem {
   return {
@@ -459,6 +474,8 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
       return {
         outletId: outlet.id,
         name: outlet.name,
+        vendorName: outlet.vendorName,
+        active: outlet.active,
         orders: mine.length,
         gmvPaise: mine.reduce((sum, o) => sum + o.grossPaise, 0),
         subsidyPaise: mine.reduce((sum, o) => sum + o.subsidyPaise, 0),
@@ -470,9 +487,112 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
       code: m.employeeCode,
       name: m.displayName,
       group: groupName.get(m.groupId) ?? m.groupId,
+      groupId: m.groupId,
       active: m.active,
     })),
   };
+}
+
+async function requireDemoSite() {
+  const db = await getDb();
+  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, DEMO_CAFETERIA.id));
+  if (!site) throw new StoreError(404, "Cafeteria demo is not seeded");
+  return { db, site };
+}
+
+export async function setCafeteriaOutletActive(outletId: string, active: boolean, now = Date.now()): Promise<InstitutionReport> {
+  if (typeof active !== "boolean") throw new StoreError(400, "active must be true or false");
+  const { db, site } = await requireDemoSite();
+  const [outlet] = await db.select().from(s.cafeteriaOutlets).where(eq(s.cafeteriaOutlets.id, outletId));
+  if (!outlet || outlet.siteId !== site.id) throw new StoreError(404, "Counter not found");
+  await db.update(s.cafeteriaOutlets).set({ active }).where(eq(s.cafeteriaOutlets.id, outlet.id));
+  return institutionReport(now);
+}
+
+function normalizeEmployeeCode(raw: string): string {
+  const code = raw.trim().toUpperCase();
+  if (!EMPLOYEE_CODE.test(code)) throw new StoreError(400, "Employee code must be 1–20 letters, digits, _ or -");
+  return code;
+}
+
+function normalizeDisplayName(raw: string): string {
+  const name = raw.trim();
+  if (name.length < 1 || name.length > 80) throw new StoreError(400, "Name must be 1–80 characters");
+  return name;
+}
+
+export async function upsertCafeteriaMember(
+  input: { employeeCode: string; displayName: string; groupId: string; active: boolean },
+  now = Date.now(),
+): Promise<InstitutionReport> {
+  if (typeof input.active !== "boolean") throw new StoreError(400, "active must be true or false");
+  const code = normalizeEmployeeCode(input.employeeCode);
+  const displayName = normalizeDisplayName(input.displayName);
+  const groupId = input.groupId.trim();
+  if (!groupId) throw new StoreError(400, "groupId is required");
+
+  const { db, site } = await requireDemoSite();
+  const [group] = await db.select().from(s.entitlementGroups).where(eq(s.entitlementGroups.id, groupId));
+  if (!group || group.siteId !== site.id) throw new StoreError(400, "That meal group is not on this campus");
+
+  const [existing] = await db
+    .select()
+    .from(s.cafeteriaMembers)
+    .where(and(eq(s.cafeteriaMembers.siteId, site.id), eq(s.cafeteriaMembers.employeeCode, code)));
+  if (existing) {
+    await db
+      .update(s.cafeteriaMembers)
+      .set({ displayName, groupId: group.id, active: input.active })
+      .where(eq(s.cafeteriaMembers.id, existing.id));
+  } else {
+    await db.insert(s.cafeteriaMembers).values({
+      id: newId("mem"),
+      siteId: site.id,
+      employeeCode: code,
+      displayName,
+      groupId: group.id,
+      active: input.active,
+    });
+  }
+  return institutionReport(now);
+}
+
+function normalizeGroupPatch(input: {
+  kind: string;
+  percentCovered: number;
+  dailyCapPaise: number | null;
+}): { kind: EntitlementKind; percentCovered: number; dailyCapPaise: number | null } {
+  if (!ENTITLEMENT_KINDS.includes(input.kind as EntitlementKind)) {
+    throw new StoreError(400, "kind must be full, part or none");
+  }
+  const kind = input.kind as EntitlementKind;
+  if (!Number.isInteger(input.percentCovered) || input.percentCovered < 0 || input.percentCovered > 100) {
+    throw new StoreError(400, "percentCovered must be a whole number from 0 to 100");
+  }
+  if (input.dailyCapPaise !== null) {
+    if (!Number.isInteger(input.dailyCapPaise) || input.dailyCapPaise < 0 || input.dailyCapPaise > MAX_DAILY_CAP_PAISE) {
+      throw new StoreError(400, `dailyCapPaise must be null or a whole number of paise from 0 to ${MAX_DAILY_CAP_PAISE}`);
+    }
+  }
+  const percentCovered = kind === "full" ? 100 : kind === "none" ? 0 : input.percentCovered;
+  const dailyCapPaise = kind === "none" ? null : input.dailyCapPaise;
+  return { kind, percentCovered, dailyCapPaise };
+}
+
+export async function updateEntitlementGroup(
+  groupId: string,
+  input: { kind: string; percentCovered: number; dailyCapPaise: number | null },
+  now = Date.now(),
+): Promise<InstitutionReport> {
+  const patch = normalizeGroupPatch(input);
+  const { db, site } = await requireDemoSite();
+  const [group] = await db.select().from(s.entitlementGroups).where(eq(s.entitlementGroups.id, groupId));
+  if (!group || group.siteId !== site.id) throw new StoreError(404, "Meal group not found");
+  await db
+    .update(s.entitlementGroups)
+    .set({ kind: patch.kind, percentCovered: patch.percentCovered, dailyCapPaise: patch.dailyCapPaise })
+    .where(eq(s.entitlementGroups.id, group.id));
+  return institutionReport(now);
 }
 
 export { newToken as newCafeteriaToken };

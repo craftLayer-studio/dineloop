@@ -10,7 +10,12 @@ export default async function SettingsPage() {
   const { restaurant, shell } = await staffPage("settings:edit", "/owner/settings");
   return (
     <StaffShell {...shell} title="Settings" description={restaurant.name}>
-      <SettingsForm googleReviewUrl={restaurant.googleReviewUrl ?? ""} isDemo={restaurant.isDemo} />
+      <SettingsForm
+        googleReviewUrl={restaurant.googleReviewUrl ?? ""}
+        taxPercent={restaurant.taxPercent}
+        upiVpa={restaurant.upiVpa}
+        isDemo={restaurant.isDemo}
+      />
     </StaffShell>
   );
 }
