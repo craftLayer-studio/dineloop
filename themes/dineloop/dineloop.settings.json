@@ -1,0 +1,56 @@
+{
+  "name": "dineloop",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "neutral",
+      "value": "#7A706A",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "Hind",
+      "source": "dial",
+      "on": "body"
+    },
+    {
+      "thing": "font",
+      "value": "Khand",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "accent",
+      "value": "#B5470F",
+      "source": "dial"
+    },
+    {
+      "thing": "success",
+      "value": "#2F7A3A",
+      "source": "dial"
+    },
+    {
+      "thing": "danger",
+      "value": "#C0262D",
+      "source": "dial"
+    },
+    {
+      "thing": "info",
+      "value": "#1F6F8B",
+      "source": "dial"
+    },
+    {
+      "thing": "corners",
+      "value": "6px",
+      "source": "dial"
+    },
+    {
+      "thing": "warning",
+      "value": "#B58200",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "f52fada3e2f6b36f0b57c261829e139f1f5794e66977fb27f142894f4e55a408"
+}

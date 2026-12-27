@@ -1,0 +1,58 @@
+{
+  "name": "dineloop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QR-at-the-table ordering, kitchen display, cafeteria mode and pay-at-table for Indian restaurants and campuses.",
+  "scripts": {
+    "dev": "next dev --webpack --port 3101",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/db.ts migrate",
+    "db:seed": "tsx scripts/db.ts seed",
+    "db:reset": "tsx scripts/db.ts reset",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@electric-sql/pglite": "0.6.0",
+    "@fontsource/hind": "5.3.0",
+    "@fontsource/khand": "5.3.0",
+    "@heroicons/react": "2.2.0",
+    "@neon/auth": "0.10.0",
+    "@stylexjs/stylex": "0.19.1",
+    "drizzle-orm": "0.45.4",
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
+    "@opennextjs/cloudflare": "1.20.19",
+    "@types/node": "^20",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.0",
+    "wrangler": "4.168.0"
+  },
+  "packageManager": "pnpm@11.28.6",
+  "engines": {
+    "node": ">=20.9"
+  }
+}

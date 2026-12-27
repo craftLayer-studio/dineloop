@@ -1,0 +1,36 @@
+/* Page-level browser surfaces only. Components are styled by Astryx and the DineLoop theme. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--dl-turmeric);
+  color: var(--dl-on-turmeric);
+}
+
+:focus-visible {
+  outline-color: var(--focus-outline-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  nav,
+  header[role="banner"] {
+    display: none !important;
+  }
+  body {
+    background: var(--color-background-card);
+  }
+}

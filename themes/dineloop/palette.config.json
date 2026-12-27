@@ -1,0 +1,97 @@
+{
+  "recipe": "astryx-oklch-v2",
+  "modeStrategy": "light-and-dark",
+  "families": [
+    {
+      "id": "accent",
+      "name": "Accent",
+      "seed": "#b5470f",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#b5470f",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "seed": "#7a706a",
+      "kind": "neutral",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 50,
+          "color": "#7a706a",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 50,
+          "color": "#7a706a",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "success",
+      "name": "Success",
+      "seed": "#2f7a3a",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#2f7a3a",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "warning",
+      "name": "Warning",
+      "seed": "#b58200",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 60,
+          "color": "#b58200",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 60,
+          "color": "#b58200",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "danger",
+      "name": "Danger",
+      "seed": "#c0262d",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#c0262d",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "name": "Info",
+      "seed": "#1f6f8b",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 45,
+          "color": "#1f6f8b",
+          "policy": "exact"
+        }
+      ]
+    }
+  ]
+}

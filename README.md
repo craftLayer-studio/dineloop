@@ -75,6 +75,22 @@ Part of the [CraftLayer Products](https://github.com/craftLayer-studio/craftlaye
 
 ## Links
 
+## Run locally
+
+Copy `.env.example` to `.env.local`. For Neon, set the pooled `DATABASE_URL`, the direct `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, and a 32+ character `NEON_AUTH_COOKIE_SECRET`. Leave `DATABASE_URL` empty to use the local PGlite file database.
+
+```bash
+pnpm install
+pnpm db:migrate
+pnpm dev
+```
+
+Open http://localhost:3101. The demo restaurant is Juniper Kitchen. Staff screens use phone OTP at `/login`. Email accounts use Managed Better Auth at `/auth/sign-in`.
+
+Cafeteria demo: `/cafeteria`. Institution report and cafeteria queue still use the demo staff sign-in.
+
+## Links
+
 - Website: https://craftlayer.store
-- App: https://dineloop.craftlayer.store (code: https://github.com/craftLayer-studio/tabletap)
+- App: https://dineloop.craftlayer.store
 - Support: dineloop@craftlayer.store

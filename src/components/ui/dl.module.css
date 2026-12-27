@@ -1,0 +1,147 @@
+/* DineLoop surfaces Astryx has no component for: the order slip, the turmeric field, the guest action bar,
+   the QR print sheet. Tokens only. */
+
+/* The order slip (KOT): paper, a tear line under the header, tabular figures. */
+.slip {
+  background: var(--dl-slip);
+  font-variant-numeric: tabular-nums;
+}
+
+.tear {
+  border-block-start: var(--border-width) dashed var(--dl-slip-rule);
+  block-size: 0;
+  inline-size: 100%;
+}
+
+.qty {
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 2.5ch;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Turmeric field: the landing hero and the guest header. */
+.field {
+  background: var(--dl-turmeric);
+  color: var(--dl-on-turmeric);
+}
+
+.field :where(h1, h2, h3, p) {
+  color: var(--dl-on-turmeric);
+}
+
+.fieldSoft {
+  background: var(--dl-turmeric-soft);
+}
+
+/* Table chip: the table number as it is painted on the table tent. */
+.tableChip {
+  background: var(--dl-on-turmeric);
+  color: var(--dl-turmeric);
+  border-radius: var(--radius-element);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-heading-2-size);
+  line-height: 1;
+  padding: var(--spacing-2) var(--spacing-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero {
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  max-inline-size: 14ch;
+}
+
+.measure {
+  max-inline-size: 60ch;
+}
+
+/* Guest action bar pinned to the bottom of the phone. */
+.actionBar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  background: var(--color-background-surface);
+  border-block-start: var(--border-width) solid var(--color-border);
+  padding-block-end: max(var(--spacing-3), env(safe-area-inset-bottom));
+}
+
+.stickyTop {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  background: var(--color-background-body);
+}
+
+.scrollX {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+
+/* Chips in a scrolling row keep their full label instead of shrinking to an ellipsis. */
+.scrollX > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+/* One readable column on wide screens for guest pages. */
+.column {
+  inline-size: 100%;
+  max-inline-size: 45rem;
+  margin-inline: auto;
+}
+
+.anchor {
+  scroll-margin-block-start: var(--spacing-12);
+}
+
+/* The prize wheel: the current slice lights up while it spins. */
+.prize {
+  transition: background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
+}
+
+.prizeOn {
+  background: var(--dl-turmeric);
+  color: var(--dl-on-turmeric);
+}
+
+.code {
+  font-family: var(--font-family-code);
+  font-size: var(--text-heading-2-size);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.waBubble {
+  background: var(--color-background-green);
+  border-radius: var(--radius-container);
+  white-space: pre-wrap;
+}
+
+.qrImage {
+  inline-size: 100%;
+  max-inline-size: 12rem;
+  aspect-ratio: 1;
+  background: var(--color-background-card);
+}
+
+/* Secondary header links that give way on phones. */
+@media (max-width: 30rem) {
+  .wideOnly {
+    display: none;
+  }
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+  .qrCard {
+    break-inside: avoid;
+  }
+}

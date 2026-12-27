@@ -1,0 +1,7 @@
+allowBuilds:
+  '@astryxdesign/core': false
+  '@astryxdesign/cli': false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+  workerd: false

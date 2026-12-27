@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dineloop",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "dineloop"
+    }
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "49347653d65d47a1863b245bfbe81ed0",
+      "localConnectionString": "postgres://postgres:postgres@localhost:5432/dineloop"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "dineloop.craftlayer.store",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "APP_URL": "https://dineloop.craftlayer.store",
+    "NEON_AUTH_BASE_URL": "https://ep-nameless-fire-bsg0h5j7.neonauth.c-7.ap-southeast-1.aws.neon.tech/neondb/auth"
+  },
+  // Secrets, set by the lead with `wrangler secret put`: SESSION_SECRET, NEON_AUTH_COOKIE_SECRET.
+  "observability": {
+    "enabled": true
+  }
+}
