@@ -64,6 +64,16 @@ Cross-check: Petpooja earning ₹101 crore on 100,000+ outlets implies roughly �
 
 Differentiation in one line: **DineLoop is the only India product built to turn dine-in tables into a WhatsApp repeat-customer machine, priced for a single cafe, and it works with the POS the owner already has.**
 
+### Cafeteria / institution peers (expansion ICP)
+
+Accessed 2026-12-27. These are not restaurant-POS competitors. Detail: [08-gokhana-business-model.md](08-gokhana-business-model.md).
+
+| Competitor | What they sell | Public pricing | Reported scale |
+|---|---|---|---|
+| **GoKhana** | Corporate / campus / hospital cafeteria SaaS, managed services, pantry, vending, events | Quote-based; no public rate card ([gokhana.com](https://gokhana.com/)) | Homepage: 1M users, 1,000+ vendors, 2 lakh daily orders (vendor-reported). FY25 revenue ₹84.8 crore ([Inc42](https://inc42.com/company/gokhana/financials/)) |
+| **HungerBox** | Enterprise cafeteria platform; vendor commission on food sales | Not public | FY25 revenue ₹82 crore, GTV ₹885.9 crore ([Entrackr](https://entrackr.com/snippets/hungerbox-posts-rs-82-cr-revenue-in-fy25-10814403)) |
+| **SmartQ** | Corporate cafeteria and managed operations (Compass) | Not public | FY25 revenue ₹268.6 crore ([Inc42](https://inc42.com/company/smartq/financials/)) |
+
 ## Pricing benchmarks (INR per outlet per year, ex-GST)
 
 | Product | Price | Includes |

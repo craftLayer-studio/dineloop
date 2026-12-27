@@ -1,0 +1,337 @@
+{
+  "project": "CanteenOS",
+  "generated_on": "2026-12-23",
+  "file_count": 67,
+  "files": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "bytes": 317,
+      "sha256": "56913ac280a3321bf32f54c981c8c941686d306c477a1a3039c92885d7f72306"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "bytes": 397,
+      "sha256": "75f4d08a49aa94cdbc8b4d36b0d995852c6f382ad38fab2e80a8fafc47c9678d"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 463,
+      "sha256": "e9f2b7a4f6e35b84317c5e30b0b5e415de2e765d32658e8f91c3b339cd0b739e"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 199,
+      "sha256": "176f3186093f5aa1dacbbb871820fa7c4d94c67e73dc7ab35abd0aa2182329a0"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 3315,
+      "sha256": "2f0cacd68eb901c70d0edbb539b99c26a5a813c475a72515050e1caf0c923ca3"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 241,
+      "sha256": "701e55c50bbb3523631b35ee497753f10f0faa1da61545dd22cb88a93963759f"
+    },
+    {
+      "path": "PUBLISH-TO-GITHUB.md",
+      "bytes": 1152,
+      "sha256": "8bd1f5e3c1bf523dc551e5ca78bef379f808825a8ac4fe423c09867ec5cf90a6"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3267,
+      "sha256": "dfb0088da3abb93b66688565990efbee59de62d9262a043fe641fb234c8db9c1"
+    },
+    {
+      "path": "docs/00-START-HERE.md",
+      "bytes": 1751,
+      "sha256": "2fef053a175650ae603a2eb59f14f4e65958c6210480bd89d2c03054250f77c9"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 2688,
+      "sha256": "06496389810391b5bf09c9458aa025991f4facbb393bb488352d6386e2cdac6d"
+    },
+    {
+      "path": "docs/agent/task-prompt.md",
+      "bytes": 735,
+      "sha256": "fa6bea3f003731a932a622d4e6c657c89f1b268ccdbe4f14d166d6598fa3fd9a"
+    },
+    {
+      "path": "docs/decisions/README.md",
+      "bytes": 327,
+      "sha256": "3349aed56af33dd5e19b2e108a4a05337b66428117fa24b2899e1c276be8b610"
+    },
+    {
+      "path": "docs/engineering/api-events.md",
+      "bytes": 1688,
+      "sha256": "e4ddcc293018e7dfe29efae69e563a170e8cf93c200a56367ec2224e0d0afb40"
+    },
+    {
+      "path": "docs/engineering/architecture.md",
+      "bytes": 2035,
+      "sha256": "4b7172313a0841d28569396fa15e62beab63328527c0e0c592c54b810c35b686"
+    },
+    {
+      "path": "docs/engineering/deployment.md",
+      "bytes": 1295,
+      "sha256": "6076fbdc97231789377328e3ac70f7c34d57de3ab854f9b8d3944e12d14eb72b"
+    },
+    {
+      "path": "docs/engineering/domain-model.md",
+      "bytes": 1420,
+      "sha256": "be035f8f88767a1751c592c83d1d8d1992982807b9248bde671c7cb71508a09b"
+    },
+    {
+      "path": "docs/engineering/order-lifecycle.md",
+      "bytes": 1495,
+      "sha256": "60b32711f10a8006a93ddab0766333b2b7191011ce0cd5036486bc0d20de036e"
+    },
+    {
+      "path": "docs/engineering/payments-and-ledger.md",
+      "bytes": 2924,
+      "sha256": "2d98d6608872fc418e122c60ff9a88fcddeee518ef275d48d60abbecba919e13"
+    },
+    {
+      "path": "docs/engineering/reliability.md",
+      "bytes": 1219,
+      "sha256": "491c5ba6a933b415ba757cbdbef9e2a1d7b7cb8e6b1f8f3b3688e04bac0f3682"
+    },
+    {
+      "path": "docs/engineering/security-privacy.md",
+      "bytes": 1443,
+      "sha256": "0df5427729944e85c438d016238f032d240231046fb0b3c12826e02986d44d50"
+    },
+    {
+      "path": "docs/engineering/testing.md",
+      "bytes": 1038,
+      "sha256": "d6567bb625d6d0679e09561d9b59dfd4f3df52f61dad6347fa480ccf6c55fd2f"
+    },
+    {
+      "path": "docs/governance/contribution.md",
+      "bytes": 728,
+      "sha256": "d3103754fe986b0b8db42a85972ee7b65485d40fbd2250b304ec0133c3f002e9"
+    },
+    {
+      "path": "docs/governance/india-compliance-checklist.md",
+      "bytes": 1966,
+      "sha256": "75d7f71009530e660f80d49406c64d81b54a2b06622b9a7afc0f24ade2d3d632"
+    },
+    {
+      "path": "docs/governance/licensing-ip.md",
+      "bytes": 594,
+      "sha256": "4b5903fe5009e0fe5fa801003c9910a370c0a11f6fbfee5e4ef0b4bb00a6861c"
+    },
+    {
+      "path": "docs/gtm/90-day-pilot.md",
+      "bytes": 1599,
+      "sha256": "3d197164856df11edb2d348d60475410fb5be3cf24dc3563ac674be1c916a380"
+    },
+    {
+      "path": "docs/gtm/battlecards.md",
+      "bytes": 1019,
+      "sha256": "0cf1ae271c34a6120d3271f47d3bbd155f0378e95883bd7d9eb510d421cb5b28"
+    },
+    {
+      "path": "docs/gtm/content-community.md",
+      "bytes": 1282,
+      "sha256": "4a8417a339ac46a27df5e01428eb1bb751a35995e846fff532342310dffbce00"
+    },
+    {
+      "path": "docs/gtm/customer-success.md",
+      "bytes": 917,
+      "sha256": "d7120a47f54631760e37d3c641f2fa7cf8efb5709036aa224039dfea1f0248a8"
+    },
+    {
+      "path": "docs/gtm/gtm-strategy.md",
+      "bytes": 1744,
+      "sha256": "d3916959a67675b801e86f08698a6d54f08c4f21d74461121d9eedd8f6f5d2cd"
+    },
+    {
+      "path": "docs/gtm/institution-sales.md",
+      "bytes": 1470,
+      "sha256": "9554f5c98c2d49051c324e67e8a40fed4db8905a1d1baed7768016d0b9f23a0a"
+    },
+    {
+      "path": "docs/gtm/marketing-calendar.md",
+      "bytes": 1933,
+      "sha256": "c382c0f5c8323fd28853913bc0c4aeacbb24862807161d601042f74320f90624"
+    },
+    {
+      "path": "docs/gtm/partnerships-referrals.md",
+      "bytes": 931,
+      "sha256": "b625467d3ecf9e79f04debcbab5091ad09e225e9b4601b71ccd5f08967e98ff9"
+    },
+    {
+      "path": "docs/gtm/vendor-acquisition.md",
+      "bytes": 1249,
+      "sha256": "a29711d01ef8cc23eb7ed24179c0a39c15e5c3eb34284b0b262c49210a8cf87d"
+    },
+    {
+      "path": "docs/metrics/metrics-and-experiments.md",
+      "bytes": 1338,
+      "sha256": "530114234470c51d437b2b482c51a5d4d3cba89895566b691e460041062f9444"
+    },
+    {
+      "path": "docs/operations/data-retention-export.md",
+      "bytes": 926,
+      "sha256": "a86aef74c94e313fe81b5d7ac215ee7099e4ea8cd05a2abf557a220ad6055a1b"
+    },
+    {
+      "path": "docs/operations/food-safety-quality.md",
+      "bytes": 1402,
+      "sha256": "47127f3eae1d8c1795018d0fbab17f9d877c3e7c6a00f8f92f6b9dc111a12330"
+    },
+    {
+      "path": "docs/operations/incident-response.md",
+      "bytes": 1279,
+      "sha256": "49d5edb811131bc4a34ea98ca50a427f06bb78f0ff06f0b8e0b9b06bdac43651"
+    },
+    {
+      "path": "docs/operations/institution-onboarding.md",
+      "bytes": 1974,
+      "sha256": "4d3b0f13dc2fbd3ecd01fdf13a4bb221f7bb3b0f5f1431d44420d0ab2f353947"
+    },
+    {
+      "path": "docs/operations/settlement-reconciliation.md",
+      "bytes": 1421,
+      "sha256": "0a5c72ea5868a06d9c48716c40b6d29cd0a5d3789b743607e3a98d6d822ef221"
+    },
+    {
+      "path": "docs/operations/support-macros.md",
+      "bytes": 1079,
+      "sha256": "8c7d68e92eacf9c60d37a1377b78200eac5794cddf712810bee350264f72516c"
+    },
+    {
+      "path": "docs/operations/support-refunds.md",
+      "bytes": 1489,
+      "sha256": "92106d2c16e92ae8e142c8c03eb5b66e10dbe93595b3eec2361b100b1a92af4b"
+    },
+    {
+      "path": "docs/operations/vendor-commercial-terms.md",
+      "bytes": 1529,
+      "sha256": "9e2ae759f1d7991ee7e8ad07d82cb1e1fc29215ab6f22ef45d9f7ab398aca75a"
+    },
+    {
+      "path": "docs/operations/vendor-onboarding.md",
+      "bytes": 1566,
+      "sha256": "f17341f1e4563bee5a429a6dec30f461704f11714334d2ce6caa3870dd860fdc"
+    },
+    {
+      "path": "docs/product/analytics-events.md",
+      "bytes": 1101,
+      "sha256": "48028d6e3b4eda286faf4751513acaec226889561942b27c66d222ff2c80669b"
+    },
+    {
+      "path": "docs/product/journeys-and-user-stories.md",
+      "bytes": 1439,
+      "sha256": "eaf43cb2f12312abb8c55b4e1153fade11ce69b3f58c41466f92728c59bcaaa7"
+    },
+    {
+      "path": "docs/product/mvp-epics-and-backlog.md",
+      "bytes": 2662,
+      "sha256": "63541da781c5ae2730344adc232ff89fc96ec695a2ae25d047c44c1497d4e820"
+    },
+    {
+      "path": "docs/product/personas-and-jtbd.md",
+      "bytes": 1546,
+      "sha256": "fc3e7f3b5e056a43943ddef9bbf0ce2e76336071edf6353cb057507b59b570a1"
+    },
+    {
+      "path": "docs/product/product-requirements.md",
+      "bytes": 2867,
+      "sha256": "14e605ee4897d087801974d9768d6c2f2c06eb5899bcd24760bfc0cc2689903a"
+    },
+    {
+      "path": "docs/product/roadmap.md",
+      "bytes": 1293,
+      "sha256": "96a1a5a64c0fdbb36a45a84704b09493d7a172924e4a06734b37e0b14d8e3a32"
+    },
+    {
+      "path": "docs/product/ux-and-design-system.md",
+      "bytes": 1602,
+      "sha256": "a2500b0b38854b41a0bcd8013b6b99bf6f7ea837bd2ecba7e8198a4c49bd13cb"
+    },
+    {
+      "path": "docs/research/competitive-landscape.md",
+      "bytes": 2254,
+      "sha256": "5ae8cc4e4a8cad6f24f1dce75500e323f4b1414b300825da3369c4fa9c89c5cb"
+    },
+    {
+      "path": "docs/research/source-register.md",
+      "bytes": 2746,
+      "sha256": "5dbb7190af430e321ee41f9ef2433418450cee24ffe330d44a8276d0fdfa0f99"
+    },
+    {
+      "path": "docs/research/voice-of-customer.md",
+      "bytes": 3515,
+      "sha256": "e7c5cc0e8585a95d029394ea2ead0c3ad62a0c9cf52af33d2abfdbbcbf967122"
+    },
+    {
+      "path": "docs/strategy/business-model.md",
+      "bytes": 3008,
+      "sha256": "22ba0eb191ab86597f3ecc4daf174004b331ed925bd4363228b80893b08572c3"
+    },
+    {
+      "path": "docs/strategy/icp.md",
+      "bytes": 2375,
+      "sha256": "9867c5e7606de6f9179fd0d6ccf11e194303cf296e02c1ea147b1ee429570ed6"
+    },
+    {
+      "path": "docs/strategy/positioning.md",
+      "bytes": 2266,
+      "sha256": "34be0f121c4a7134117bc18fae294a4a85b777fcb24f3f91a6c0baa5dd7e110e"
+    },
+    {
+      "path": "docs/strategy/unit-economics.md",
+      "bytes": 1818,
+      "sha256": "b75d1d0463c8e1f2673650568dee21594d7fd77c24f89af1ee794463f96b5bd4"
+    },
+    {
+      "path": "docs/strategy/vision.md",
+      "bytes": 1765,
+      "sha256": "656ce70c227ac8ddcfb481314b00d46e98db183e49076152575e25c83049f0d8"
+    },
+    {
+      "path": "docs/templates/account-plan.md",
+      "bytes": 419,
+      "sha256": "5c983be95d0f71f69761b69e879657564b618774af18c788cddc604e4dc8cc61"
+    },
+    {
+      "path": "docs/templates/decision-record.md",
+      "bytes": 478,
+      "sha256": "f7935b331095c298c2503a2b2fc09bda51e9024444806ca16aa4b164e15c6a9d"
+    },
+    {
+      "path": "docs/templates/experiment-brief.md",
+      "bytes": 419,
+      "sha256": "25a917a70ae5e61f730f3c831f6baf12fc50915c2cdbb9cf6b7118d88d64147c"
+    },
+    {
+      "path": "docs/templates/incident-postmortem.md",
+      "bytes": 455,
+      "sha256": "3d9c2a97e689fb808e09820a9d2612ef9758d0f409b708752e4b71ee3c3f1da3"
+    },
+    {
+      "path": "docs/templates/institution-discovery.md",
+      "bytes": 497,
+      "sha256": "fa4cc6dd7cb7664f981167117e4f219107c1841404efbe368ced610adac799d5"
+    },
+    {
+      "path": "docs/templates/vendor-interview.md",
+      "bytes": 669,
+      "sha256": "c90ba15c5b9fb2afef2cc4e170e6de64e52a34a93c39755486e02bf925aa1196"
+    },
+    {
+      "path": "docs/templates/weekly-pilot-review.md",
+      "bytes": 472,
+      "sha256": "9ff16905572ef4a14b74806d419fb160944d6141ecd04a4d582dfa633449efc6"
+    },
+    {
+      "path": "scripts/create-and-push.sh",
+      "bytes": 1116,
+      "sha256": "30b5294eeb6902cb5a0c632e85d3ee8bc2195edc2e34309bd956ccc46da7878d"
+    }
+  ]
+}

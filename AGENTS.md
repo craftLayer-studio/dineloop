@@ -10,6 +10,7 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
 4. Money model: subscription (₹999 / ₹2,499 / ₹4,999 per month, or ₹9,999 / ₹24,999 / ₹49,999 per year) + one-time setup + WhatsApp message margin + payment-partner revenue share.
 5. Existing code: the founder's prototype **TableTap** ([github.com/craftLayer-studio/tabletap](https://github.com/craftLayer-studio/tabletap), Next.js + TypeScript, milestone M0, in-memory store, simulated payments) is DineLoop's ordering module: guest `/t/{table}` menu, order, live status, call waiter, GST bill, tip, even split, UPI intent link, review; `/staff` floor map; `/kitchen` station display; `/owner` day summary. Its `PLAN.md` holds the data model, order state machine and milestones M0–M3. Build DineLoop on top of it; do not restart. Coverage map: [docs/01-product-plan.md](docs/01-product-plan.md#existing-codebase-tabletap).
 6. Most shared capability (QR engine, ordering, payments, CRM, WhatsApp, loyalty, games, reviews, staff app, analytics) comes from [`../core/`](https://github.com/craftLayer-studio/craftlayer-core/blob/main/README.md). DineLoop adds restaurant-specific modules: table/section model, KDS, course and modifier handling, KOT printing, GST restaurant billing, recipe costing.
+7. This repository is the main product home. Cafeteria mode (institution, multi-outlet, subsidy) is specified in [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md). The imported playbook lives in [docs/canteenos-playbook/](docs/canteenos-playbook/README.md). Do not treat CanteenOS price bands as published DineLoop list prices. Do not implement pooled wallets or marketplace settlement without PSP, legal and CA approval.
 
 ## Reading order
 
@@ -20,6 +21,10 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
 5. [docs/06-go-to-market-and-onboarding.md](docs/06-go-to-market-and-onboarding.md) — how to sell and onboard.
 6. [docs/04-market-research.md](docs/04-market-research.md) — evidence and sources.
 7. [docs/03-pros-cons-risks.md](docs/03-pros-cons-risks.md) — risks and kill criteria.
+8. [docs/07-repo-comparison.md](docs/07-repo-comparison.md) — DineLoop vs CanteenOS playbook.
+9. [docs/08-gokhana-business-model.md](docs/08-gokhana-business-model.md) — GoKhana monetisation.
+10. [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md) — cafeteria first slice.
+11. [docs/canteenos-playbook/docs/00-START-HERE.md](docs/canteenos-playbook/docs/00-START-HERE.md) — playbook map.
 
 ## Glossary
 
@@ -54,6 +59,9 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
 | D8 | Product name DineLoop kept for the suite | No established brand found in restaurant software; "TableTap" is crowded (see open questions) |
 | D9 | TableTap codebase is the ordering/KDS/pay module of DineLoop | M0 already covers ~60% of the P0 ordering flow with tested domain logic; rewriting wastes 3–4 weeks |
 | D10 | Follow TableTap PLAN.md for data model, state machine, multi-tenancy (RLS), SSE and payment rules | Sound design; extend it with CRM, consent and campaign tables rather than fork it |
+| D11 | DineLoop is the main product repo; CanteenOS playbook is imported as docs, not a second product brand | User asked to compare the repos, add the playbook docs here, and work in DineLoop |
+| D12 | Cafeteria mode copies GoKhana’s institution + subsidy + multi-outlet job, not its managed-services cost base | GoKhana FY25 revenue ₹84.8 crore with a ₹4.7 crore loss; labour-heavy ops are a later choice |
+| D13 | Cafeteria default commission is 0%; institution SaaS bands stay hypotheses until a design partner | Playbook vendor-fee philosophy; GoKhana does not publish a rate card |
 
 ## Open questions
 

@@ -8,6 +8,8 @@ It is not "another POS". It is the **guest-revenue layer**: the part of the stac
 
 **Existing code:** the ordering, KDS and pay module already exists as the TableTap prototype ([github.com/craftLayer-studio/tabletap](https://github.com/craftLayer-studio/tabletap), milestone M0, in-memory, simulated payments). What it covers and what DineLoop still needs: [docs/01-product-plan.md](docs/01-product-plan.md#existing-codebase-tabletap).
 
+**Main repository:** this repo is the product home. Cafeteria / campus / workplace mode is an expansion of DineLoop, informed by GoKhana’s institution model and the CanteenOS playbook. Comparison: [docs/07-repo-comparison.md](docs/07-repo-comparison.md).
+
 ## Who it is for (ICP)
 
 | Segment | Fit | Why |
@@ -17,6 +19,7 @@ It is not "another POS". It is the **guest-revenue layer**: the part of the stac
 | QSR / food courts with token counters | Secondary | Self-ordering cuts queue time; token display |
 | Cloud kitchens | Secondary | Want direct ordering to escape aggregator commission; no tables |
 | Chains of 3–20 outlets | Expansion | Multi-outlet reporting, central menu, CRM across outlets |
+| Campus, workplace and food-court cafeterias | Expansion | Institution admin, multi-outlet ordering, subsidy rules; see docs 08–09 |
 
 ## Top features (P0 = in the 6–8 week MVP)
 
@@ -57,6 +60,10 @@ One-time setup with printed QR standees: ₹4,999 (waived on annual Growth). Wha
 | [docs/04-market-research.md](docs/04-market-research.md) | Market size, competitors, pricing benchmarks, trends, regulation, sources |
 | [docs/05-pricing-and-revenue.md](docs/05-pricing-and-revenue.md) | Tiers, add-ons, revenue streams, unit economics, 12-month scenarios |
 | [docs/06-go-to-market-and-onboarding.md](docs/06-go-to-market-and-onboarding.md) | First 10 customers, sales script, objections, onboarding checklist, retention |
+| [docs/07-repo-comparison.md](docs/07-repo-comparison.md) | DineLoop vs the private CanteenOS playbook |
+| [docs/08-gokhana-business-model.md](docs/08-gokhana-business-model.md) | GoKhana monetisation, revenue streams, what to copy |
+| [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md) | Cafeteria-mode first slice on the DineLoop core |
+| [docs/canteenos-playbook/](docs/canteenos-playbook/README.md) | Imported CanteenOS strategy, product, engineering, ops and GTM handbook |
 
 Shared platform modules: [../core/README.md](https://github.com/craftLayer-studio/craftlayer-core/blob/main/README.md).
 

@@ -19,6 +19,8 @@ North-star metric: **repeat direct orders per outlet per month** (dine-in revisi
 
 Anti-ICP (do not sell in year one): fine-dining with sommelier-led service, dhabas with no smartphone-using guests, chains over 20 outlets that need ERP-grade procurement.
 
+Cafeteria, campus and workplace sites are an **expansion ICP**, not the first restaurant wedge. Their plan lives in [09-cafeteria-integration.md](09-cafeteria-integration.md).
+
 ## Personas
 
 | Persona | Goal | Frustration | What DineLoop gives |
