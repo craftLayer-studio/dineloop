@@ -1,4 +1,6 @@
+import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
+import middleware, { config } from "@/middleware";
 import { isForeignWrite } from "./same-origin";
 
 const APP = "https://dineloop.example";
@@ -23,5 +25,15 @@ describe("isForeignWrite", () => {
     expect(check("POST", { "sec-fetch-site": "same-origin", origin: APP })).toBe(false);
     expect(check("POST", { origin: APP })).toBe(false);
     expect(check("POST", {})).toBe(false);
+  });
+});
+
+describe("middleware", () => {
+  const send = (headers: Record<string, string>) => middleware(new NextRequest("https://dineloop.example/api/demo/reset", { method: "POST", headers }));
+
+  it("guards every API route and answers a foreign write with 403", () => {
+    expect(config.matcher).toEqual(["/api/:path*"]);
+    expect(send({ origin: "https://evil.example" }).status).toBe(403);
+    expect(send({ host: "dineloop.example", origin: "https://dineloop.example" }).status).toBe(200);
   });
 });
