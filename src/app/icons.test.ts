@@ -22,6 +22,9 @@ describe("browser icons", () => {
     expect(svg).toContain("<svg");
     expect(svg).toContain("#F2B33D");
   });
+  it("lets browsers keep hashed build files", () => {
+    expect(read("public/_headers").toString("utf8")).toMatch(/^\/_next\/static\/\*\n\s+Cache-Control: .*immutable$/m);
+  });
   it("ships the landing intro film and poster", () => {
     const mp4 = read("public/demo/dineloop-intro.mp4");
     expect(mp4.subarray(4, 8).toString("latin1")).toBe("ftyp");

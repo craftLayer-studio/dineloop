@@ -18,7 +18,7 @@ Each item has exactly one of these statuses.
 
 **Nothing on this page is Production-ready.** The new version is not live. On 28 December 2026, `https://dineloop.craftlayer.store/demo` and `/api/health` returned 404, which means the older build is still running. The staging site runs the new version: its `/api/health` answered `{"ok":true,"migrations":8}` and `/demo` opened that evening.
 
-**Test run:** 310 tests in 39 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
+**Test run:** 311 tests in 39 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
 
 ## Summary
 
@@ -39,7 +39,7 @@ Each item has exactly one of these statuses.
 | Item | Status | Evidence | Missing |
 | --- | --- | --- | --- |
 | Inspect the repository | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
-| Run the existing checks | Implemented | 310 tests pass | |
+| Run the existing checks | Implemented | 311 tests pass | |
 | Inspect the deployed demo | In progress | Addresses checked by request only | No click-through of the live pages in a browser |
 | Map features to code | Implemented | This page | |
 | Find incomplete and insecure parts | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
