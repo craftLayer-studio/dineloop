@@ -166,6 +166,12 @@ def side(html):
     return f'<div style="position:absolute;left:120px;top:0;height:1080px;width:1000px;display:grid;align-content:center">{html}</div>'
 
 
+def pair(name, title, line, color=INK):
+    """A headline and the line under it as two pictures, so they can arrive one after the other."""
+    both = lambda hidden: side(f'<h2 style="{hidden[0]}">{title}</h2><p style="width:820px;margin-top:38px;{hidden[1]}">{line}</p>')
+    return [page(name, both(("", "visibility:hidden")), color=color), page(name + "b", both(("visibility:hidden", "")), color=color)]
+
+
 def top(html):
     return f'<div style="position:absolute;left:180px;top:76px;width:1560px">{html}</div>'
 
@@ -173,15 +179,12 @@ def top(html):
 def pictures():
     return [
         field("f-ink", INK), field("f-kraft", KRAFT), field("f-mint", MINT), field("f-sky", SKY), field("f-butter", BUTTER), field("f-saffron", SAFFRON),
-        page("t1", side("<h1>One slip runs the whole table.</h1>"), color=PAPER),
-        page("t2", side("<h2>Guests scan and order.</h2>"), color=PAPER),
-        page("t2b", side('<p style="width:820px;margin-top:330px">In the phone\'s browser. No app, no account.</p>'), color=PAPER),
+        page("t1", side('<h1 style="width:800px">One slip runs the whole table.</h1>'), color=PAPER),
+        *pair("t2", "Guests scan and order.", "In the phone's browser. No app, no account.", PAPER),
         page("t3", top("<h2>The kitchen cooks from it.</h2>")),
-        page("t4", side("<h2>The floor sees who needs help.</h2>")),
-        page("t4b", side('<p style="width:820px;margin-top:440px">Orders, calls and bills on one screen.</p>')),
-        page("t5", side("<h2>They pay you, not us.</h2>"), color=PAPER),
-        page("t5b", side('<p style="width:820px;margin-top:330px">UPI, cash or card. No commission.</p>'), color=PAPER),
-        page("t6", top("<h2>You know how the night went.</h2>")),
+        *pair("t4", "The floor sees who needs help.", "Orders, calls and bills on one screen."),
+        *pair("t5", "They pay you,<br>not us.", "UPI, cash or card. No commission.", PAPER),
+        page("t6", top('<h2 style="font-size:112px">You know how the night went.</h2>')),
         page("t7", f'<div style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:34px;text-align:center">{MARK}<h1>DineLoop</h1><p>dineloop.craftlayer.store</p></div>', color=PAPER),
         photo("p-biryani", "veg-biryani", -7), photo("p-chicken", "chicken-65", 5), photo("p-tikka", "paneer-tikka", -3), photo("p-naan", "butter-naan", 6, 640, 560),
         sticker("s-butter", "butter-chicken", 520), sticker("s-tikka", "paneer-tikka", 420), sticker("s-chicken", "chicken-65", 400),
@@ -317,10 +320,10 @@ class Scene:
 def scenes():
     return [
         Scene("s1", 3.6, "ink").rise("t1", 0.15).lay("p-chicken", 0.35, 1640, 300).lay("p-biryani", 0.65, 1290, 560).lay("p-tikka", 0.95, 1660, 800).lay("d-chilli", 1.3, 1180, 210, wobble=0.07).lay("d-chai", 1.55, 1420, 960, wobble=0.07),
-        Scene("s2", 5.2, "kraft").phone("guest", 560, bar_at=2.9).rise("t2", 0.35).rise("t2b", 0.6).lay("s-butter", 1.2, 1040, 890, wobble=0.03).lay("s-tikka", 1.5, 1770, 250, wobble=0.03).lay("d-samosa", 1.8, 1795, 800, wobble=0.07),
+        Scene("s2", 5.2, "kraft").phone("guest", 560, bar_at=2.9).rise("t2", 0.35).rise("t2b", 0.6).lay("s-butter", 1.2, 900, 960, wobble=0.03).lay("s-tikka", 1.5, 1800, 240, wobble=0.03).lay("d-samosa", 1.8, 1795, 800, wobble=0.07),
         Scene("s3", 4.2, "mint").laptop("l-kitchen").rise("t3", 0.3).lay("d-chilli", 1.2, 1760, 190, wobble=0.07),
         Scene("s4", 4.4, "sky").phone("floor", 420).rise("t4", 0.35).rise("t4b", 0.6).lay("s-chicken", 1.3, 1775, 830, wobble=0.03).lay("d-chai", 1.6, 1120, 180, wobble=0.07),
-        Scene("s5", 4.0, "ink").rise("t5", 0.3).rise("t5b", 0.55).rise("receipt", 0.45, 1010, 130, by=900, length=0.8).lay("p-naan", 1.3, 1720, 890).lay("d-samosa", 1.6, 1040, 200, wobble=0.07),
+        Scene("s5", 4.0, "ink").rise("t5", 0.3).rise("t5b", 0.55).rise("receipt", 0.45, 1010, 130, by=900, length=0.8).lay("p-naan", 1.3, 1800, 960).lay("d-samosa", 1.6, 990, 170, wobble=0.07),
         Scene("s6", 4.6, "butter").laptop("l-desk").rise("t6", 0.3),
         Scene("s7", 3.4, "saffron").rise("t7", 0.3).lay("s-butter", 0.7, 330, 760, wobble=0.03).lay("s-tikka", 0.9, 1610, 300, wobble=0.03).lay("d-chai", 1.1, 1560, 830, wobble=0.07).lay("d-samosa", 1.3, 370, 280, wobble=0.07),
     ]
@@ -347,7 +350,7 @@ def join(parts):
     inputs = [arg for part in parts for arg in ("-i", path(part.name + ".mp4"))]
     film = os.path.join(OUT, "dineloop-intro.mp4")
     run("ffmpeg", "-v", "error", "-y", *inputs, "-i", path("edge.png"), "-filter_complex", ";".join(graph), "-map", f"[j{edge - 1}]", "-t", f"{total:.2f}", "-an", "-threads", "8",
-        "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", film)
+        "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", film)
     run("ffmpeg", "-v", "error", "-y", "-ss", "2.6", "-i", film, "-frames:v", "1", "-q:v", "3", os.path.join(OUT, "dineloop-intro.jpg"))
 
 

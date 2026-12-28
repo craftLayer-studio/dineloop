@@ -132,7 +132,7 @@ export function Landing() {
         </HStack>
       </Section>
 
-      <Section id="film" tight title="A visit in twenty seconds">
+      <Section id="film" tight title="A visit in twenty-five seconds">
         <LandingFilm />
       </Section>
 
