@@ -3,7 +3,6 @@
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { byUrgency, isLate, STATION_LABELS, type Order, type OrderItem, type Station, type Ticket } from "@/domain";
@@ -12,6 +11,7 @@ import type { StaffView } from "@/server/store";
 import { KitchenTicket } from "./service/KitchenTicket";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
+import { TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 const STATIONS = Object.keys(STATION_LABELS) as Station[];
@@ -29,7 +29,7 @@ export function KitchenApp() {
         {live.error ? <Banner status="warning" title={live.error} /> : null}
         <Grid columns={{ minWidth: 340 }} gap={5}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} index={i} height={360} radius="rounded" />
+            <TileSkeleton key={i} index={i} height={360} />
           ))}
         </Grid>
       </VStack>

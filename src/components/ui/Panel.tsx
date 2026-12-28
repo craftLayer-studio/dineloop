@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
@@ -14,6 +15,11 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 /** Grid of tiles. Six columns on a desktop, one on a phone. */
 export function Bento({ children }: { children: ReactNode }) {
   return <VStack className={css.bento}>{children}</VStack>;
+}
+
+/** A tile that is still loading, with the corners of the tile that will take its place. */
+export function TileSkeleton({ height, index }: { height: number; index?: number }) {
+  return <Skeleton height={height} index={index} style={{ borderRadius: "1.75rem" }} />;
 }
 
 /** Line icon in a hairline circle, in front of a tile's title. */

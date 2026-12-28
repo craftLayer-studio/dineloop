@@ -130,6 +130,11 @@
   outline-offset: 0.125rem;
 }
 
+/* A filter that is off looks like the button beside it, not like plain text. */
+.filters > button[aria-pressed="false"] {
+  background: var(--color-background-muted);
+}
+
 /* Dishes with a photo, on torn kraft from edge to edge of the phone. */
 .picks {
   display: grid;
@@ -438,7 +443,6 @@
   inset-block-end: 0;
   z-index: 5;
   padding-block: var(--spacing-2) max(var(--spacing-3), env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--color-background-body) 45%);
 }
 
 .bar {

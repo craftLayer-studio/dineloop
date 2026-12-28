@@ -34,8 +34,14 @@ export interface OrderBoard {
   /** With the kitchen, started or not. */
   cooking: number;
   ready: number;
-  /** Part of `cooking`: past the prep time of the slowest dish. */
+  /** Part of `cooking`: past the prep time on at least one station. */
   late: number;
+}
+
+/** Late on any of its stations, which is when the kitchen screen says so. */
+function isOrderLate(order: Order, now: number): boolean {
+  const stations = [...new Set(order.items.map((i) => i.station))];
+  return stations.some((station) => isLate({ order, items: order.items.filter((i) => i.station === station) }, now));
 }
 
 /** Where the open orders are. An order counts as late only while the kitchen has it. */
@@ -48,6 +54,6 @@ export function orderBoard(orders: Order[], now: number): OrderBoard {
     waiting,
     cooking: inKitchen.length,
     ready,
-    late: inKitchen.filter((order) => isLate({ order, items: order.items }, now)).length,
+    late: inKitchen.filter((order) => isOrderLate(order, now)).length,
   };
 }

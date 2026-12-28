@@ -1,7 +1,6 @@
 "use client";
 
 import { Banner } from "@astryxdesign/core/Banner";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
@@ -10,7 +9,7 @@ import type { LoyaltySummary } from "@/server/store";
 import { PlanNotice } from "./service/PlanNotice";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Panel, ShareBar } from "./ui/Panel";
+import { Bento, Figure, Panel, ShareBar, TileSkeleton } from "./ui/Panel";
 
 const SOURCE_LABEL = { game: "Spin wheel", loyalty: "Stamp card", campaign: "Campaigns" } as const;
 const SOURCES = Object.keys(SOURCE_LABEL) as (keyof typeof SOURCE_LABEL)[];
@@ -69,7 +68,7 @@ export function LoyaltyApp({ isPaused, canChangePlan }: { isPaused: boolean; can
     return (
       <VStack gap={4}>
         {live.error ? <Banner status="warning" title={live.error} /> : null}
-        <Skeleton height={320} radius="rounded" />
+        <TileSkeleton height={320} />
       </VStack>
     );
   }

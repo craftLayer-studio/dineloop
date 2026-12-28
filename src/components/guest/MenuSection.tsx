@@ -70,7 +70,7 @@ export function MenuSection({
   return (
     <VStack gap={8}>
       <VStack gap={4}>
-        <HStack gap={2} wrap="wrap">
+        <HStack gap={2} wrap="wrap" className={css.filters}>
           <ToggleButton label="Veg only" icon={<Icon icon={VegSquare} color="success" />} isPressed={vegOnly} onPressedChange={setVegOnly} />
           <Button
             label={avoid.length > 0 ? `Allergens, ${avoid.length} left out` : "Allergens"}

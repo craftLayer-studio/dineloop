@@ -6,7 +6,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { BellAlertIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline";
@@ -19,7 +18,7 @@ import { FloorTiles } from "./service/FloorTiles";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
 import { OrderSlip } from "./ui/OrderSlip";
-import { Bento, Panel } from "./ui/Panel";
+import { Bento, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 type Run = ReturnType<typeof useRun>["run"];
@@ -189,7 +188,7 @@ export function StaffApp({ canCollect, canMove }: { canCollect: boolean; canMove
         {live.error ? <Banner status="warning" title={live.error} /> : null}
         <Grid columns={{ minWidth: 260 }} gap={4}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} index={i} height={180} radius="rounded" />
+            <TileSkeleton key={i} index={i} height={180} />
           ))}
         </Grid>
       </VStack>

@@ -36,6 +36,15 @@ describe("order board", () => {
     expect(orderBoard(orders, NOW)).toEqual({ open: 4, waiting: 1, cooking: 2, ready: 1, late: 1 });
   });
 
+  it("calls an order late as soon as one station is, like the kitchen screen", () => {
+    const base = order("cooking", 9);
+    const items = [
+      { ...base.items[0], station: "tandoor", prepMinutes: 5 },
+      { ...base.items[0], station: "curry", prepMinutes: 16 },
+    ] as unknown as OrderItem[];
+    expect(orderBoard([{ ...base, items }], NOW).late).toBe(1);
+  });
+
   it("leaves out served and cancelled orders", () => {
     expect(orderBoard([order("served", 20), order("cancelled", 20)], NOW)).toEqual({ open: 0, waiting: 0, cooking: 0, ready: 0, late: 0 });
   });

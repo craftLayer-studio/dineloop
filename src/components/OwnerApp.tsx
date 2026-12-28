@@ -6,7 +6,6 @@ import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
@@ -19,7 +18,7 @@ import { FloorStrip } from "./service/FloorTiles";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
 import { Ring } from "./ui/Dials";
-import { ArrowLink, Bento, Figure, Figures, Panel } from "./ui/Panel";
+import { ArrowLink, Bento, Figure, Figures, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 const shortDate = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -204,12 +203,12 @@ export function OwnerApp({ role }: { role: StaffRole }) {
         {live.error ? <Banner status="warning" title={live.error} /> : null}
         <Bento>
           <VStack className={css.span2}>
-            <Skeleton height={640} radius="rounded" />
+            <TileSkeleton height={640} />
           </VStack>
           <VStack className={css.span4} gap={4}>
-            <Skeleton height={88} radius="rounded" index={1} />
-            <Skeleton height={240} radius="rounded" index={2} />
-            <Skeleton height={280} radius="rounded" index={3} />
+            <TileSkeleton height={88} index={1} />
+            <TileSkeleton height={240} index={2} />
+            <TileSkeleton height={280} index={3} />
           </VStack>
         </Bento>
       </VStack>

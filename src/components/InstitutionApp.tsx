@@ -5,7 +5,6 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
@@ -15,7 +14,7 @@ import { useLive } from "@/lib/live";
 import type { InstitutionReport } from "@/server/store";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Figures, Panel } from "./ui/Panel";
+import { Bento, Figure, Figures, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 async function send(method: string, url: string, body: unknown) {
@@ -231,7 +230,7 @@ export function InstitutionApp() {
     return (
       <VStack gap={4}>
         {live.error ? <Banner status="warning" title={live.error} /> : null}
-        <Skeleton height={320} radius="rounded" />
+        <TileSkeleton height={320} />
       </VStack>
     );
   }

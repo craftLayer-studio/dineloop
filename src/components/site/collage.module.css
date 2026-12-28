@@ -6,11 +6,12 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-8);
   inline-size: 100%;
   max-inline-size: 90rem;
   margin-inline: auto;
-  margin-block-start: var(--spacing-3);
+  margin-block-start: var(--spacing-6);
   padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 4.5vw, 4.5rem) 0;
   border-radius: var(--radius-page);
   background-color: var(--dl-ink);
@@ -31,61 +32,61 @@
   aspect-ratio: 1 / 1.08;
 }
 
-.phoneFront,
-.phoneBack,
-.photoA,
-.photoB,
-.stickerA,
-.doodleA,
-.doodleB,
-.doodleC {
+.collage > .phoneFront,
+.collage > .phoneBack,
+.collage > .photoA,
+.collage > .photoB,
+.collage > .stickerA,
+.collage > .doodleA,
+.collage > .doodleB,
+.collage > .doodleC {
   position: absolute;
 }
 
-.phoneFront {
+.collage > .phoneFront {
   inline-size: 47%;
   inset-inline-start: 17%;
   inset-block-start: 9%;
 }
 
-.phoneBack {
+.collage > .phoneBack {
   inline-size: 41%;
   inset-inline-end: 2%;
   inset-block-start: 27%;
   rotate: 5deg;
 }
 
-.photoA {
+.collage > .photoA {
   inline-size: 37%;
   inset-inline-start: -3%;
   inset-block-start: 3%;
 }
 
-.photoB {
+.collage > .photoB {
   inline-size: 36%;
   inset-inline-end: 0;
   inset-block-start: 1%;
 }
 
-.stickerA {
+.collage > .stickerA {
   inline-size: 31%;
   inset-inline-start: -5%;
   inset-block-start: 56%;
 }
 
-.doodleA {
+.collage > .doodleA {
   inline-size: 11%;
   inset-inline-end: -1%;
   inset-block-start: 20%;
 }
 
-.doodleB {
+.collage > .doodleB {
   inline-size: 16%;
   inset-inline-start: 2%;
   inset-block-start: 37%;
 }
 
-.doodleC {
+.collage > .doodleC {
   inline-size: 15%;
   inset-inline-start: 54%;
   inset-block-start: 80%;
@@ -111,8 +112,8 @@
     overflow-clip-margin: 0;
     aspect-ratio: 1 / 1.16;
   }
-  .photoA { inset-inline-start: 0; }
-  .stickerA { inset-inline-start: 0; }
+  .collage > .photoA { inset-inline-start: 0; }
+  .collage > .stickerA { inset-inline-start: 0; }
 }
 
 @media (min-width: 62rem) {

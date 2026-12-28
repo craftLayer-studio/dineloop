@@ -28,6 +28,12 @@
   }
 }
 
+/* Panels carry a column span for the six-column grid further down; here they fill their cell. */
+.side > section,
+.pair > section {
+  grid-column: auto;
+}
+
 /* The dish ------------------------------------------------------------------- */
 .dish {
   position: relative;
@@ -158,13 +164,20 @@
 
 .stat {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-3);
   padding: var(--spacing-4);
   border-radius: 1.5rem;
   background: var(--color-background-card);
   color: var(--color-text-primary);
+}
+
+/* Four in a row are too narrow for the disc and the text side by side. */
+@media (min-width: 64rem) {
+  .stat {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .stat dt {

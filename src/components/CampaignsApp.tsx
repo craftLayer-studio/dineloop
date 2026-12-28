@@ -7,7 +7,6 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
@@ -27,7 +26,7 @@ import type { CampaignResult } from "@/server/store";
 import { PlanNotice } from "./service/PlanNotice";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Figures, Panel } from "./ui/Panel";
+import { Bento, Figure, Figures, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 interface Data {
@@ -322,7 +321,7 @@ export function CampaignsApp({ mode, restaurant, canChangePlan }: { mode: Campai
       {live.error ? <Banner status="warning" title={live.error} /> : null}
       <ModeNotice mode={mode} canChangePlan={canChangePlan} />
       {!data ? (
-        <Skeleton height={320} radius="rounded" />
+        <TileSkeleton height={320} />
       ) : (
         <Bento>
           {canCompose ? <Composer data={data} restaurant={restaurant} busy={busy} run={run} /> : <Reach data={data} />}
