@@ -1,47 +1,136 @@
 # DineLoop design
 
+Last checked against the code: 28 December 2026. This describes the shipped design system.
+
 ## Direction
 
-**The order slip.** Every Indian restaurant runs on the KOT (kitchen order ticket): a narrow paper slip with a table number, quantities in a column and a torn edge. DineLoop uses that slip as its one signature object. The guest sees their order as a slip, the waiter confirms slips, the kitchen bumps slips. One object across three roles makes the system legible: the thing the guest placed is literally the thing the kitchen cooks.
+**The order slip on a paper counter.** Indian kitchens run on the KOT, a narrow paper slip with a table number, quantities and a torn edge. DineLoop uses that slip on every screen. The guest writes it, the waiter confirms it, the kitchen cooks from it and it becomes the bill.
 
-Two registers:
+Around the slip there are three materials:
 
-- **Persuade** (landing page): a charcoal pass with a plated dish, food-photo menu cards, kitchen tickets and owner tiles, big condensed signboard type, one primary action ("Order at table T1") that reaches a working menu in one tap, plus direct links to the kitchen and owner demos.
-- **Operate** (every app screen): calm warm-steel neutrals, burnt-saffron only on actions and the current selection, status carried by badges, dense data in rows. The kitchen display is forced to the dark theme to cut glare and read from a distance.
+- **Paper:** a warm, light canvas with white tiles.
+- **Ink:** near-black panels for the one figure or place that matters most on a page.
+- **Pastel tiles:** butter, sky, mint, blush and lilac. They separate subjects, so a page can be scanned without reading.
+
+**Saffron is for the next action only.** If two things on a screen are saffron, one of them is wrong. The current page in the side menu is ink, not saffron.
 
 ## Theme
 
-Source: `themes/dineloop/` (made with `astryx experimental theme editor`), compiled to `src/themes/dineloop/` and wired in `src/astryx-themes.ts`.
+Source: `themes/dineloop/`. Compiled to `src/themes/dineloop/` and wired in `src/astryx-themes.ts`. Change values with `astryx experimental theme editor set dineloop …`, not in the compiled files. Own tokens are in `themes/dineloop/dineloop.theme.ts`.
 
-| Role | Value | Why |
+### Base colours
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Canvas | `#F6F2EB` | `#15110E` | Page background |
+| Card | `#FFFFFF` | `#1F1915` | White tiles |
+| Muted | `#EFE9DF` | `#15110E` | Quiet fills |
+| Text | `#17120E` | from the base theme | All text |
+
+These six are the seeds of the palette. The theme works out the exact shade for each use.
+
+| Seed | Value | Use |
 | --- | --- | --- |
-| Accent | `#B5470F` burnt saffron | Appetising, warm, reads as "act here"; passes contrast with white text |
-| Neutral | `#7A706A` warm steel | Steel thali and kitchen counters; warmer than grey so food colours do not look cold |
-| Success | `#2F7A3A` banana leaf | Veg mark and "ready" share the same green |
-| Warning | `#B58200` | Waiting for staff; darkened from a brighter amber that failed fill contrast |
-| Danger | `#C0262D` | Needs help, late, destructive |
-| Info | `#1F6F8B` | Sent to kitchen, informational banners |
-| Corners | 6 px | Paper slips and cards, not pills |
-| Body font | Mukta | Indian Type Foundry text face, clear at small sizes, Latin and Devanagari |
-| Heading font | Schibsted Grotesk | Contemporary grotesque for product headlines and kitchen tickets |
+| Accent | `#B5470F` burnt saffron | The next action |
+| Neutral | `#7A706A` warm steel | Lines and quiet text |
+| Success | `#2F7A3A` banana leaf | Ready, paid, veg |
+| Warning | `#B58200` | Waiting for a person |
+| Danger | `#C0262D` | Late, needs help, cannot be undone |
+| Info | `#1F6F8B` | Sent to the kitchen, notes |
 
-Local tokens (in `dineloop.theme.ts`): `--dl-turmeric`, `--dl-on-turmeric`, `--dl-turmeric-soft` (landing field, table chip, loyalty card), `--dl-leaf` and `--dl-nonveg` (FSSAI veg and non-veg marks), `--dl-slip` and `--dl-slip-rule` (slip paper and tear line). Each has a light and a dark value.
+### Own tokens
 
-## Components and rules
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--dl-ink` | `#17120E` | `#0E0B09` | Ink panels, current page in the menu |
+| `--dl-ink-raised` | `#2A231D` | `#241D18` | A raised part on ink |
+| `--dl-on-ink` | `#F8F3EA` | same | Text on ink |
+| `--dl-on-ink-soft` | `#C9BFB2` | same | Second-level text on ink |
+| `--dl-butter` | `#F9E3A0` | `#4A3B14` | Tile |
+| `--dl-sky` | `#CFE1F4` | `#1F3446` | Tile |
+| `--dl-mint` | `#CDE7D5` | `#20392A` | Tile |
+| `--dl-blush` | `#F9D6C6` | `#4B2A1C` | Tile, also when someone is waiting |
+| `--dl-lilac` | `#E3DAF2` | `#352B49` | Tile |
+| `--dl-slip` | `#FFFDF8` | `#221B17` | Slip paper |
+| `--dl-slip-rule` | `#2A1A0C` at 25% | `#F7E2B5` at 25% | Tear line |
+| `--dl-leaf` | `#2F7A3A` | `#85BB89` | Veg mark |
+| `--dl-nonveg` | `#8C2A12` | `#F18D65` | Non-veg mark |
+| `--dl-turmeric` | `#F2B33D` | `#3A2C12` | Highlights |
+| `--dl-turmeric-soft` | `#FBE8BE` | `#2E2414` | Soft highlights |
+| `--dl-on-turmeric` | `#2A1A0C` | `#F7E2B5` | Text on turmeric |
 
-- Astryx components only; no raw `div`/`span` layout, no hex or px in app code. Extra styling lives in `src/components/ui/dl.module.css` and uses tokens only.
-- `OrderSlip` (`src/components/ui/OrderSlip.tsx`): title, status badge, meta line, dashed tear rule, tabular quantity column, footer actions. Size `lg` on the kitchen display.
-- Veg and non-veg marks are authored SVGs (`marks.tsx`), always with a text label for screen readers. No emoji as icons; icons come from Heroicons.
-- Status colours come from `src/components/ui/status.ts` so a state looks the same on every screen.
-- Guest screens: sticky Menu / Orders / Bill tabs at the top, sticky action bar at the bottom (call waiter, view order), cart in a bottom sheet, touch targets at least 44 px.
-- Staff screens: `StaffShell` (Astryx AppShell + SideNav grouped into Service, Restaurant and Campus) with links filtered by role. Destructive or irreversible actions (reset demo, record STOP, delete dish, re-issue a QR code, send a campaign) go through an AlertDialog.
-- Feedback: every action reports through a toast (`useRun`); loading uses Skeletons; empty states say what will appear and how.
-- Numbers use tabular figures (`.num`, `.qty`).
-- Motion: only the spin-the-wheel highlight, and it is skipped under `prefers-reduced-motion`.
-- Consent UI: two separate unticked checkboxes, notice text above them, the notice version and data owner below. Never pre-tick, never make ordering depend on it.
+### Type
 
-## Checks
+- **Schibsted Grotesk** for headings and text. Mukta follows it in the stack for Devanagari.
+- Page titles and large figures are heavy and tightly spaced. Text is regular and never tight.
+- All money and counts use tabular figures (`.num`).
 
-- `pnpm exec astryx doctor` must report 0 failures.
-- Click through the guest, kitchen and owner flows at 390x844 and 1440x900 before shipping a UI change.
-- Contrast: text 4.5:1, large text and UI parts 3:1, in light and dark.
+### Shape
+
+Containers have 20 px corners, dashboard tiles 28 px, buttons are pills. Depth comes from colour, not from shadows.
+
+## Parts
+
+### Signed-in screens: `src/components/ui`
+
+| Part | Use |
+| --- | --- |
+| `Bento` | The grid of a page. Six columns on a laptop, one on a phone. |
+| `Panel` | One tile with a title, a `tone`, a `span` and one optional action |
+| `Figure`, `Figures` | A number with its label. `big` for the one number a tile is about. |
+| `ShareBar` | An amount against the largest in its list, with the amount written out |
+| `WeekBars` | Bars per day |
+| `OrderSlip` | The slip: title, status, lines, tear line, actions |
+| `FoodMark` | Veg or non-veg mark with a text label |
+| `Brand`, `marks` | Logo and drawn marks |
+| `useRun` | Runs an action, blocks double taps, shows the result as a toast |
+| `status.ts` | One colour per order and table state, the same on every screen |
+
+Styles: `app.module.css` for tiles and rows, `dl.module.css` for the slip and shared pieces.
+
+### Public pages: `src/components/site`
+
+`SiteShell` is the frame. `parts.tsx` has `PageIntro`, `Section`, `Tile`, `OpenTile`, `PlanCards`, `Ticks`, `Questions`, `StartButtons` and `ClosingPanel`. Links live in `links.ts`, so the header, the footer and the sitemap agree.
+
+### Guest, service and business
+
+- `src/components/guest`: menu, dish sheet, order bar, orders, bill, payment, thanks.
+- `src/components/service`: kitchen ticket, floor tiles, bill shares, confirm button.
+- `src/components/business`: setup, team, outlets, plan, reports, activity.
+
+## Rules by screen
+
+**Guest.** Tabs for Menu, Orders and Bill at the top. The next action stays at the bottom, in reach of the thumb. One large dish photo leads the menu. A dish with one size is added with one tap. Dishes without a photo get no empty frame.
+
+**Floor.** People first: who is waiting, then money to collect, then orders, then tables. An order that needs a waiter comes before one that is cooking.
+
+**Kitchen.** Always dark. Text is sized to be read from two metres. Late tickets carry a red bar with words, not only a colour.
+
+**Owner.** One ink tile per page for the main figure. The label says what the number means. Charts have the number written beside them.
+
+**Public pages.** Real dish photos from the demo menu. Sample figures are labelled as samples. No customer logos, quotes or growth numbers.
+
+## Rules for every screen
+
+1. Use Astryx components and tokens. No hex values or pixel sizes in components.
+2. Touch targets are at least 44 px high (`.touch`).
+3. A button says what happens: "Send to kitchen", "Confirm ₹500". Never "Submit" or "OK".
+4. Money received, deleting, cancelling and sending go through a dialog that repeats the amount or the name.
+5. Colour never carries a meaning alone. There is always a word.
+6. An empty screen says what will appear and how.
+7. Loading shows the shape of the page. A lost connection says so and keeps the last data.
+8. Consent is two separate, empty boxes with the notice above them. Ordering never depends on them.
+9. Movement is small and stops when the phone asks for reduced motion. The wheel then shows its result at once.
+10. Icons come from Heroicons or are drawn in `marks.tsx`. No emoji.
+
+## Words
+
+Short and plain, in the reader's words: "Tables and codes", not "QR management". Simulated things say "simulated". Missing things say "not connected yet".
+
+## Before a UI change ships
+
+- `pnpm typecheck`, `pnpm lint` and `pnpm test` pass.
+- `pnpm exec astryx doctor` reports no failures.
+- The guest, floor, kitchen and owner screens were opened at 390 × 844 and 1440 × 900.
+- Text has a contrast of at least 4.5:1, and large text and controls 3:1, in light and dark.
+- The page works with a keyboard.

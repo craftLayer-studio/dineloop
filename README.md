@@ -1,71 +1,72 @@
 # DineLoop
 
-**Live demo:** [https://dineloop.craftlayer.store](https://dineloop.craftlayer.store)
+**Live site:** [https://dineloop.craftlayer.store](https://dineloop.craftlayer.store)
 
-DineLoop is CraftLayer’s QR ordering product for Indian restaurants, cafes and campus cafeterias. A guest scans a table or counter QR, orders in the browser, and pays by UPI. The kitchen sees the slip, the waiter or counter staff close the ticket, and a paid visit can become a consented regular through loyalty, a spin of the wheel and WhatsApp offers.
+DineLoop is CraftLayer's QR ordering product for Indian restaurants and cafes. A guest scans the code on the table, orders in the browser and gets the bill there. The waiter confirms the order, the kitchen cooks from the same slip, and staff confirm the payment. Guests who agree can be invited back.
 
-The same app also runs a cafeteria first slice: campus counters, pickup tokens, meal subsidies, staff-confirmed counter pay, institution admin and a printable cafeteria QR sheet.
+Several businesses can use it at the same time, each with its own menu, team, guests and plan. One business cannot read another's data. The same app has a working demo of a campus canteen.
 
-This repository is the product home. Cafeteria mode follows the institution job described in the GoKhana research and the imported CanteenOS playbook. Comparison: [docs/07-repo-comparison.md](docs/07-repo-comparison.md).
+> **Release state, 28 December 2026:** the version described here is on `main` but not live yet. The live site still runs the older build. See [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## What the live demo includes
+## Try the demo
 
-| Surface | URL | Sign-in |
-|---|---|---|
-| Restaurant landing and table QRs | `/` | None |
-| Guest menu, order and bill | `/t/{table}` | None |
-| Cafeteria counters and pickup | `/cafeteria` | None for the menu; member code at checkout |
-| Staff phone OTP | `/login` | Demo OTP is shown on screen |
-| Waiter floor | `/staff` | Waiter |
-| Kitchen display, including per-item station status | `/kitchen` | Kitchen |
-| Cafeteria queue | `/cafeteria/queue` | Kitchen |
-| Owner dashboard, GST/UPI settings, table QR sheet | `/owner` | Owner |
-| Institution report, members, outlets and meal groups | `/institution` | Owner |
-| Cafeteria counter QR sheet | `/cafeteria/qr` | Owner |
-| Email account (Managed Better Auth) | `/auth/sign-in` | Email |
+| Open | What it is | Sign-in |
+| --- | --- | --- |
+| `/demo` | Pick a table of Juniper Kitchen and order | None |
+| `/login` | Choose Owner, Manager, Waiter or Kitchen with one tap | None to type |
+| `/cafeteria` | North Campus Canteen, with campus IDs `EMP001`, `STU014` and `VIS001` | None |
 
-Juniper Kitchen in Pune and North Campus Canteen are made-up demo sites. Payments and WhatsApp messages are simulated.
+Both places are made up. In the demo, payments and WhatsApp messages are simulated. The demo is shared, so do not enter a real phone number.
+
+## Screens
+
+| Address | For |
+| --- | --- |
+| `/`, `/features`, `/solutions`, `/pricing`, `/security`, `/contact` | Visitors |
+| `/t/{code}` | Guests at a table: menu, orders, bill |
+| `/staff` | Floor: calls, orders, bills to collect |
+| `/kitchen` | Kitchen tickets by station |
+| `/owner` and below | Today, reports, menu, table codes, customers, campaigns, loyalty, setup, settings, team, outlets, plan, activity |
+| `/auth/sign-up`, `/app`, `/account` | Own account, businesses and outlets |
+| `/cafeteria`, `/c/{code}`, `/cafeteria/queue`, `/institution` | Campus demo |
+
+## What does not exist yet
+
+Online payment, WhatsApp sending to real guests, plan checkout, POS links, kitchen printing, inventory, dish photo upload, dish add-ons, refunds and Hindi. The full list with evidence is in [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md).
+
+## Prices
+
+| Plan | Month | Year | Adds |
+| --- | --- | --- | --- |
+| Starter | ₹999 | ₹9,999 | Ordering, floor, kitchen, bill, guest list, reports. One outlet. |
+| Growth | ₹2,499 | ₹24,999 | Stamps, the wheel and campaigns. One outlet. |
+| Pro | ₹4,999 per outlet | ₹49,999 per outlet | Several outlets |
+
+Before 18% GST. 14-day trial of Growth, no card, no commission. Source: `src/domain/plans.ts`. More: [docs/PRICING-AND-REVENUE.md](docs/PRICING-AND-REVENUE.md).
 
 ## Stack
 
 - Next.js 16 App Router, React 19, TypeScript
-- Astryx UI, Drizzle ORM
-- Neon Postgres through Cloudflare Hyperdrive; PGlite for a local file database
-- Neon Managed Better Auth for email accounts; staff demo still uses phone OTP
-- OpenNext on a Cloudflare Worker at `dineloop.craftlayer.store`
-- GitHub Actions: CI on every pull request, deploy to the Worker on `main`
+- Astryx UI with the `dineloop` theme
+- Drizzle ORM on Neon Postgres, through Cloudflare Hyperdrive. PGlite for local work and tests.
+- Neon Auth (Better Auth) for email accounts
+- OpenNext on a Cloudflare Worker
+- Vitest, GitHub Actions
 
-## Who it is for
-
-| Segment | Fit | Why |
-|---|---|---|
-| Independent cafes and casual-dining restaurants, 8–40 tables, Tier 1–2 cities | Primary | Waiter shortage, high repeat potential, owner decides alone |
-| Bars, pubs, microbreweries | Primary | High ticket size, repeat-driven, upsell-heavy menus |
-| QSR / food courts with token counters | Secondary | Self-ordering cuts queue time; token display |
-| Cloud kitchens | Secondary | Direct ordering without aggregator commission |
-| Campus, workplace and food-court cafeterias | First expansion | Institution admin, multi-outlet ordering, subsidy rules |
-
-## Pricing summary
-
-| Plan | INR / month (billed yearly) | USD equivalent | For |
-|---|---|---|---|
-| Starter | ₹999 (₹9,999/yr) | ~$11 | QR ordering + KDS + waiter app + basic CRM, 1 outlet |
-| Growth (recommended) | ₹2,499 (₹24,999/yr) | ~$28 | + WhatsApp marketing, games, loyalty, review funnel, direct ordering, GST billing |
-| Pro | ₹4,999 (₹49,999/yr) per outlet | ~$57 | + inventory/recipe costing, multi-outlet, POS/aggregator integrations, staff |
-
-One-time setup with printed QR standees: ₹4,999 (waived on annual Growth). Details: [docs/05-pricing-and-revenue.md](docs/05-pricing-and-revenue.md).
-
-## Run locally
-
-Copy `.env.example` to `.env.local`. For Neon, set the pooled `DATABASE_URL`, the direct `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, and a 32+ character `NEON_AUTH_COOKIE_SECRET`. Leave `DATABASE_URL` empty to use the local PGlite file database.
+## Run it locally
 
 ```bash
 pnpm install
-pnpm db:migrate
-pnpm dev
+DATABASE_URL= pnpm dev
 ```
 
-Open [http://localhost:3101](http://localhost:3101). Staff screens use phone OTP at `/login`. Email accounts use `/auth/sign-in`. Cafeteria demo: `/cafeteria`.
+Open [http://localhost:3101/demo](http://localhost:3101/demo).
+
+With an empty `DATABASE_URL` the app uses a local file database in `./.data/pglite`, creates the tables and fills in the demo. **If `DATABASE_URL` is set, the app connects to that database and runs the migrations on it at the first request.** Never point it at production from your machine.
+
+Email accounts need the Neon Auth settings. Copy `.env.example` to `.env.local` and read [docs/ENVIRONMENT-VARIABLES.md](docs/ENVIRONMENT-VARIABLES.md).
+
+## Check your work
 
 ```bash
 pnpm typecheck
@@ -74,42 +75,69 @@ pnpm test
 pnpm build
 ```
 
-Rebuild the landing intro film with `bash scripts/render-intro.sh`. The files land in `public/demo/`.
+## Release
 
-## Deploy
+| Push to | Runs | Result |
+| --- | --- | --- |
+| `staging` | `.github/workflows/staging.yml` | Worker `dineloop-staging`, with its own database branch and secrets |
+| `main` | `.github/workflows/deploy.yml` | Worker `dineloop`, the live site |
 
-Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) and publish the Worker. The repository needs:
-
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
-
-Runtime secrets stay on the Worker: `SESSION_SECRET` and `NEON_AUTH_COOKIE_SECRET`. Database migrations are applied separately against Neon; the deploy job does not migrate.
-
-Manual deploy from a machine with Wrangler login:
-
-```bash
-pnpm cf:deploy
-```
+Both run the checks, stop if the database lacks a migration of the build, deploy, and then open four pages of the site to check it. Migrations are run by a person, never by the workflow. Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) before the first release.
 
 ## Documents
 
-| File | What is inside |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Context, glossary, decisions, open questions for AI agents |
-| [docs/01-product-plan.md](docs/01-product-plan.md) | Vision, personas, journeys, P0/P1/P2 features, data model |
-| [docs/02-problems-and-benefits.md](docs/02-problems-and-benefits.md) | Problem, solution and benefit per stakeholder |
-| [docs/03-pros-cons-risks.md](docs/03-pros-cons-risks.md) | Pros, cons, risks with mitigations |
-| [docs/04-market-research.md](docs/04-market-research.md) | Market size, competitors, pricing, regulation |
-| [docs/05-pricing-and-revenue.md](docs/05-pricing-and-revenue.md) | Tiers, add-ons, unit economics |
-| [docs/06-go-to-market-and-onboarding.md](docs/06-go-to-market-and-onboarding.md) | First customers, sales script, onboarding |
-| [docs/07-repo-comparison.md](docs/07-repo-comparison.md) | DineLoop vs the CanteenOS playbook |
-| [docs/08-gokhana-business-model.md](docs/08-gokhana-business-model.md) | GoKhana monetisation and what to copy |
-| [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md) | Cafeteria-mode first slice |
-| [docs/canteenos-playbook/](docs/canteenos-playbook/README.md) | Imported CanteenOS handbook |
-| [DESIGN.md](DESIGN.md) | Order-slip visual system |
-| [docs/PITCH.md](docs/PITCH.md) | 12-minute demo script for a live pitch |
+**Start here**
 
-Shared platform modules: [craftlayer-core](https://github.com/craftLayer-studio/craftlayer-core).
+| File | What is inside |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules, commands and map for AI agents and new teammates |
+| [docs/PITCH.md](docs/PITCH.md) | 12-minute pitch script |
+| [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md) | What is built, tested, blocked or missing |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | What changed |
+
+**Product**
+
+| File | What is inside |
+| --- | --- |
+| [docs/SAAS-VISION.md](docs/SAAS-VISION.md) | What DineLoop is and is not |
+| [docs/PRODUCT-REQUIREMENTS.md](docs/PRODUCT-REQUIREMENTS.md) | What each part must do |
+| [docs/PRODUCT-ROADMAP.md](docs/PRODUCT-ROADMAP.md) | Order of work |
+| [docs/PRICING-AND-REVENUE.md](docs/PRICING-AND-REVENUE.md) | Plans, trial, open ideas |
+| [docs/GO-TO-MARKET.md](docs/GO-TO-MARKET.md) | First customers, short version |
+| [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) | Design brief and design system |
+
+**Using it**
+
+| File | What is inside |
+| --- | --- |
+| [docs/RESTAURANT-ONBOARDING.md](docs/RESTAURANT-ONBOARDING.md) | From sign-up to the first paid order |
+| [docs/STAFF-HANDBOOK.md](docs/STAFF-HANDBOOK.md) | Waiter, cashier, kitchen, manager |
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Every screen |
+| [docs/PLATFORM-ADMIN-GUIDE.md](docs/PLATFORM-ADMIN-GUIDE.md) | Tasks of the DineLoop team |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Problems and fixes |
+
+**Engineering**
+
+| File | What is inside |
+| --- | --- |
+| [docs/SAAS-AUDIT.md](docs/SAAS-AUDIT.md) | Findings and what was done |
+| [docs/SYSTEM-ARCHITECTURE.md](docs/SYSTEM-ARCHITECTURE.md), [docs/ADR/](docs/ADR/) | Structure and decisions |
+| [docs/MULTITENANCY.md](docs/MULTITENANCY.md) | How businesses are kept apart |
+| [docs/DATABASE-DESIGN.md](docs/DATABASE-DESIGN.md), [docs/ENTITY-RELATIONSHIP-DIAGRAM.md](docs/ENTITY-RELATIONSHIP-DIAGRAM.md) | Tables |
+| [docs/AUTHENTICATION-AUTHORIZATION.md](docs/AUTHENTICATION-AUTHORIZATION.md), [docs/API-REFERENCE.md](docs/API-REFERENCE.md) | Sign-in, roles, routes |
+| [docs/PRIVACY-SECURITY.md](docs/PRIVACY-SECURITY.md) | Data and protection |
+| [docs/PAYMENT-ARCHITECTURE.md](docs/PAYMENT-ARCHITECTURE.md), [docs/SUBSCRIPTION-BILLING.md](docs/SUBSCRIPTION-BILLING.md), [docs/WHATSAPP-INTEGRATION.md](docs/WHATSAPP-INTEGRATION.md) | Money and messages |
+| [docs/TESTING-STRATEGY.md](docs/TESTING-STRATEGY.md) | Tests |
+
+**Running it**
+
+[DEPLOYMENT](docs/DEPLOYMENT.md), [ENVIRONMENT-VARIABLES](docs/ENVIRONMENT-VARIABLES.md), [BACKUP-RESTORE](docs/BACKUP-RESTORE.md), [MONITORING-OPERATIONS](docs/MONITORING-OPERATIONS.md), [RUNBOOK](docs/RUNBOOK.md)
+
+**Background research, written before the product**
+
+[01 product plan](docs/01-product-plan.md), [02 problems](docs/02-problems-and-benefits.md), [03 risks](docs/03-pros-cons-risks.md), [04 market](docs/04-market-research.md), [05 pricing](docs/05-pricing-and-revenue.md), [06 go to market](docs/06-go-to-market-and-onboarding.md), [07 repo comparison](docs/07-repo-comparison.md), [08 GoKhana](docs/08-gokhana-business-model.md), [09 cafeteria](docs/09-cafeteria-integration.md), [CanteenOS playbook](docs/canteenos-playbook/README.md). Where these differ from the lists above, the lists above are right.
+
+The intro film on the landing page is made with `bash scripts/render-intro.sh`. Shared modules live in [craftlayer-core](https://github.com/craftLayer-studio/craftlayer-core).
 
 ## Licence
 

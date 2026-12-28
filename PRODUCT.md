@@ -1,32 +1,49 @@
 # DineLoop product brief (design input)
 
+Last checked against the code: 28 December 2026. The full requirements are in [docs/PRODUCT-REQUIREMENTS.md](docs/PRODUCT-REQUIREMENTS.md).
+
 ## What it is
 
-QR table ordering for Indian restaurants and cafes, with a guest-return layer on top. A guest scans the code on the table, orders and pays from their phone, and can leave with a loyalty stamp, a spin-the-wheel coupon for the next visit and an opt-in for WhatsApp offers. Staff, kitchen and owner each get a live screen.
+QR table ordering for Indian restaurants and cafes, with a way to bring guests back. A guest scans the code on the table, orders and gets the bill on their phone. Staff confirm the order and the payment. A guest can save a number to collect a stamp, and agree to offers. Staff, kitchen and owner each have a live screen. Many businesses use the same app, each with its own data.
 
 ## Who uses it
 
 | User | Context | What they need from the screen |
 | --- | --- | --- |
-| Guest | One-handed on a mid-range Android phone, at a table, often on slow 4G, sometimes in bright light | Find a dish fast, see the price in rupees, order without an app or account, pay by UPI, never feel tricked into sharing a number |
-| Waiter | Moving between tables with a phone or a shared tablet | Who is waiting, which orders to confirm, what is ready to serve |
-| Kitchen | Wall-mounted screen or tablet near the pass, heat and glare, read from a distance | Big tickets by station, oldest first, a clear late flag, one tap to start and bump |
-| Owner | Laptop or phone after service | Today's numbers, whether guests come back, who to win back, the menu, QR codes |
+| Guest | One hand, a mid-range Android phone, slow 4G, sometimes bright light | Find a dish fast, see the price in rupees, order without an app or account, pay, never feel tricked into sharing a number |
+| Waiter | Walking between tables with a phone or shared tablet | Who is waiting, what to confirm, what to serve, what to collect |
+| Cashier | At the counter | Open bills and how each share was paid |
+| Kitchen | A tablet or wall screen near the pass, heat and glare, read from two metres | Large tickets by station, late ones first, one tap to start and finish |
+| Owner, manager | Laptop or phone after service | Today's figures, whether guests come back, the menu, the team |
+| New owner | Laptop, one evening, no help | One next step at a time until the outlet is open |
+| Visitor | Phone, from a link | Understand it in one screen and try it in one tap |
 
-## Jobs and metrics
+## Jobs and what to measure
 
-- Guest orders and pays at the table (activation: share of seated tables that place an order).
-- Paid visit becomes a returning guest (retention: repeat rate, coupon redemptions, campaign revenue).
-- Owner sees the loop working (revenue: collected, campaign revenue).
+- A guest orders and pays at the table. Measure: share of seated tables that order by phone.
+- A new owner opens the outlet. Measure: days from sign-up to the first paid order.
+- A paid visit becomes a second visit. Measure: repeat rate, coupons used.
+- The owner sees what happened. Measure: how often Today and Reports are opened.
+
+None of these is measured on real restaurants yet.
 
 ## Constraints
 
-- India first: INR with paise precision, GST on the bill, UPI as the default payment.
-- DPDP: phone capture is optional, with a notice and two separate, unticked opt-ins; marketing only to consented customers; one-tap opt-out.
-- Demo honesty: the demo restaurant, people and numbers are made up and labelled; payments and messages are simulated.
-- Platform: Next.js on Cloudflare Workers; Astryx components with the `dineloop` theme.
+- India first: rupees to the paisa, GST on the bill, UPI first. English only today. The fonts cover Devanagari.
+- Consent: the number is optional, with a notice and two separate, unticked boxes. Offers only to guests who agreed. One tap to stop.
+- Payment: a guest's tap never closes a bill at a real restaurant. The screen must say who checks the money.
+- Honesty: the demo's people and figures are labelled as made up. Simulated payments and messages say so on the button or beside it. What is not built is never shown as included.
+- A lapsed plan pauses extras. It never blocks service.
+- Platform: Next.js on Cloudflare Workers, Astryx components, `dineloop` theme.
 
 ## Surfaces
 
-- Persuade: the landing page (`/`). Goal: one tap into a working demo.
-- Operate: guest table page (`/t/{token}`), floor (`/staff`), kitchen (`/kitchen`), owner screens (`/owner/*`), sign-in.
+| Register | Pages | Goal |
+| --- | --- | --- |
+| Persuade | `/`, `/features`, `/solutions`, `/pricing`, `/security`, `/demo`, `/contact` and the legal pages | One tap into a working demo, or a sign-up |
+| Start | `/auth/*`, `/app`, `/app/new`, `/owner/setup`, `/invite/{code}` | One clear next step |
+| Order | `/t/{code}`, `/c/{code}` | Done with one thumb |
+| Serve | `/staff`, `/kitchen`, `/cafeteria/queue` | The next action first, readable at a distance |
+| Manage | `/owner/*`, `/institution`, `/account` | One main figure per tile, words before charts |
+
+The visual system for these is in [DESIGN.md](DESIGN.md).

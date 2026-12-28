@@ -1,31 +1,83 @@
 # AGENTS.md — DineLoop
 
-Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
+Brief for any AI agent or new teammate working on DineLoop. Read this first. Last checked against the code: 28 December 2026.
 
-## Context in six lines
+## Context
 
-1. DineLoop is the flagship CraftLayer vertical: QR table ordering + KDS + waiter app + consented diner CRM + WhatsApp marketing for Indian restaurants, cafes, bars, cloud kitchens and food courts. The live demo is https://dineloop.craftlayer.store. Cafeteria / campus mode is in the same app.
-2. Positioning: the **guest-revenue layer**, not a POS replacement. It sits beside Petpooja/Posist/paper at launch and earns its keep by raising AOV, bringing diners back and shifting orders off aggregators.
-3. Buyer: the owner of a single independent outlet with 8–40 tables in a Tier 1–2 city. Decision in one meeting; pays from the outlet's bank account or UPI AutoPay.
-4. Money model: subscription (₹999 / ₹2,499 / ₹4,999 per month, or ₹9,999 / ₹24,999 / ₹49,999 per year) + one-time setup + WhatsApp message margin + payment-partner revenue share.
-5. Shipped app: this repo is a Next.js App Router product on Neon Postgres and a Cloudflare Worker. Guest `/t/{table}` menu, waiter `/staff`, kitchen `/kitchen` with per-item station status, owner `/owner`, cafeteria `/cafeteria`, institution `/institution`. TableTap remains the historical ordering prototype. Coverage map: [docs/01-product-plan.md](docs/01-product-plan.md#existing-codebase-tabletap). Do not restart the product.
-6. Most shared capability (QR engine, ordering, payments, CRM, WhatsApp, loyalty, games, reviews, staff app, analytics) comes from [`../core/`](https://github.com/craftLayer-studio/craftlayer-core/blob/main/README.md). DineLoop adds restaurant-specific modules: table/section model, KDS, course and modifier handling, KOT printing, GST restaurant billing, recipe costing.
-7. Runtime data is Neon Lakebase Postgres. Account sign-in is Managed Better Auth (`@neon/auth`). Demo staff still sign in with phone OTP. Never commit connection strings or auth cookie secrets.
-8. This repository is the main product home. Cafeteria mode (institution, multi-outlet, subsidy) is specified in [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md). The imported playbook lives in [docs/canteenos-playbook/](docs/canteenos-playbook/README.md). Do not treat CanteenOS price bands as published DineLoop list prices. Do not implement pooled wallets or marketplace settlement without PSP, legal and CA approval.
+1. DineLoop is QR table ordering for Indian restaurants and cafes: guest menu, waiter's floor, kitchen display, bill, guest list with consent, loyalty and campaigns. Many businesses share one app and one database. A campus canteen demo is in the same app.
+2. It works beside a POS. It does not replace one, and it is not linked to one yet.
+3. The buyer is the owner of an independent outlet with 8 to 40 tables.
+4. Published plans: ₹999, ₹2,499 and ₹4,999 a month, or ₹9,999, ₹24,999 and ₹49,999 a year, before GST. Pro is per outlet. 14-day trial. No commission. The source is `src/domain/plans.ts`. Setup fees, message credits and payment revenue in `docs/05` are ideas, not prices.
+5. Real people sign in with an email account (`/auth/sign-in`, Neon Auth). The demo has its own one-tap sign-in at `/login`, which works only for the demo restaurant.
+6. Not built: payment provider, WhatsApp sending, plan checkout, platform admin screens, POS links, printing, inventory. Do not write that they exist. The truth is in [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md).
+7. No pooled wallets, stored value or settlement between vendors without a payment partner, a lawyer and an accountant.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `DATABASE_URL= pnpm dev` | Runs the app on port 3101 with a local file database and demo data |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` | The four checks. All must pass before a push. |
+| `pnpm db:generate` | Writes a migration after a change in `src/server/db/schema.ts` |
+| `pnpm db:migrate` | Runs migrations on the database in the environment |
+| `pnpm db:seed`, `pnpm db:reset` | Fills in or resets the demo restaurant only |
+| `node scripts/check-migrations.mjs BASE_URL` | Compares a running site's database with this build |
+
+If `pnpm` does not start on an old Linux machine, call the tools directly, for example `node_modules/.bin/vitest run`.
+
+**Danger:** if `DATABASE_URL` in `.env.local` points at production, then `pnpm dev`, `db:migrate`, `db:seed` and `db:reset` act on production. Set it empty for local work. Changing the production database needs the user's approval.
+
+## Where things are
+
+```
+src/app/            pages and API routes, kept thin
+src/components/     screens: guest/, service/, business/, site/, ui/
+src/domain/         pure rules and money, no database, no React
+src/server/store/   everything that reads or writes tenant data
+src/server/db/      schema, connection, tenant scope
+src/server/         session, http helpers, rate limits, messaging, log
+drizzle/            migrations
+themes/dineloop/    theme source, compiled to src/themes/dineloop/
+```
+
+## Architecture rules
+
+1. Put rules in `src/domain` as pure functions with a test. Routes and components call them.
+2. Pages and routes never query the database. They call `@/server/store`.
+3. Routes use `handle` for answers and errors, and `limit` or `limitSubject` on writes that guests or signed-out people can reach.
+4. Money is a whole number of paise. The server works out every amount.
+5. Order lines keep the name and price of the moment. Do not join to the menu for old orders.
+6. History tables (consents, stamps, subsidy, activity) are append-only.
+7. Log errors with `logError`. It drops query values, which can hold phone numbers.
+8. Migrations only add. A change that removes something needs a written recovery plan.
+9. Every important staff or owner action writes an audit row in the same transaction.
+10. Messages go through the interface in `src/server/messaging.ts`. Never mark a simulated message as delivered.
+
+## Tenant rules
+
+1. Never trust an organization, outlet or campus ID from the browser. It comes from the signed-in person or from the table code.
+2. Every function that touches tenant data is exported through a wrapper in `src/server/store/index.ts`: `outlet`, `organization`, `atTable`, `campus` or `atCounter`. `isolation.test.ts` fails when a new one is not wrapped or listed there with a reason.
+3. The wrappers call `withTenant`, which sets the tenant for one transaction and switches to a database role that row-level security applies to. Do not use `rootDb` for tenant data.
+4. A new tenant table needs a tenant column, a policy in its migration and a case in `isolation.test.ts`.
+5. Check rights on the server with `requireStaff(...)`, `asStaff`, `asOrganization` or `asCampus`. Hiding a link is not a check.
+6. Use `allows(person, permission)`, not `can(role, permission)`, when the person may be limited to one outlet.
+7. Paid extras are checked on the server with `hasFeature` or `canAddOutlet`.
+8. The demo is shared. Use `refuseInDemo` for anything that one visitor could break for the next.
+
+## UI rules
+
+Read [DESIGN.md](DESIGN.md). In short: Astryx components, theme tokens, `Bento` and `Panel` for signed-in screens, saffron for the next action only, plain words on buttons.
 
 ## Reading order
 
-1. [README.md](README.md) — one-page summary.
-2. [docs/02-problems-and-benefits.md](docs/02-problems-and-benefits.md) — why owners buy.
-3. [docs/01-product-plan.md](docs/01-product-plan.md) — what to build, in what order.
-4. [docs/05-pricing-and-revenue.md](docs/05-pricing-and-revenue.md) — what to charge, unit economics.
-5. [docs/06-go-to-market-and-onboarding.md](docs/06-go-to-market-and-onboarding.md) — how to sell and onboard.
-6. [docs/04-market-research.md](docs/04-market-research.md) — evidence and sources.
-7. [docs/03-pros-cons-risks.md](docs/03-pros-cons-risks.md) — risks and kill criteria.
-8. [docs/07-repo-comparison.md](docs/07-repo-comparison.md) — DineLoop vs CanteenOS playbook.
-9. [docs/08-gokhana-business-model.md](docs/08-gokhana-business-model.md) — GoKhana monetisation.
-10. [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md) — cafeteria first slice.
-11. [docs/canteenos-playbook/docs/00-START-HERE.md](docs/canteenos-playbook/docs/00-START-HERE.md) — playbook map.
+1. [README.md](README.md)
+2. [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md)
+3. [docs/SYSTEM-ARCHITECTURE.md](docs/SYSTEM-ARCHITECTURE.md) and [docs/MULTITENANCY.md](docs/MULTITENANCY.md)
+4. [docs/PRODUCT-REQUIREMENTS.md](docs/PRODUCT-REQUIREMENTS.md) and [docs/PRODUCT-ROADMAP.md](docs/PRODUCT-ROADMAP.md)
+5. [docs/SAAS-AUDIT.md](docs/SAAS-AUDIT.md) for open findings
+6. The topic you work on. The README lists every document.
+
+The numbered files `docs/01` to `docs/09` and the [CanteenOS playbook](docs/canteenos-playbook/README.md) are research from before the product. Use them for background and sources, not for what the app does. The playbook's prices are not DineLoop prices.
 
 ## Glossary
 
@@ -52,10 +104,10 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
 |---|---|---|
 | D1 | Web-based diner flow (PWA), no diner app download | Download kills conversion at the table; all serious QR players work this way |
 | D2 | Integrate with existing POS before replacing it | Owners already paid Petpooja for the year; replacement is a slow, risky sale |
-| D3 | Ship a light GST billing module in Growth | ~Half of small cafes still bill on paper or Excel (estimate); gives a POS-lite path |
+| D3 | GST bill in every plan (first planned for Growth only) | ~Half of small cafes still bill on paper or Excel (estimate); gives a POS-lite path |
 | D4 | No commission on dine-in or direct orders | Our whole pitch is "escape commission"; revenue comes from subscription |
-| D5 | Phone capture by OTP with DPDP notice, never forced to view menu | Forced capture angers diners and breaks consent rules; offer value (bill on WhatsApp, game, points) instead |
-| D6 | WhatsApp billed at cost plus margin, credits prepaid | Meta rates change (marketing rose to ~₹0.86 in 2026); prepaid avoids bad debt |
+| D5 | Phone number is optional, with a notice and two unticked consents. Never needed to see the menu or order. A code to prove the number waits for a message provider. | Forced capture angers diners and breaks consent rules; offer value (bill on WhatsApp, game, points) instead |
+| D6 | Idea, not built and not on the price page: WhatsApp billed at cost plus margin, credits prepaid | Meta rates change (marketing rose to ~₹0.86 in 2026); prepaid avoids bad debt |
 | D7 | Founder-led field sales in one city cluster first | Restaurant owners buy on trust and demos, not ads |
 | D8 | Product name DineLoop kept for the suite | No established brand found in restaurant software; "TableTap" is crowded (see open questions) |
 | D9 | TableTap codebase is the ordering/KDS/pay module of DineLoop | M0 already covers ~60% of the P0 ordering flow with tested domain logic; rewriting wastes 3–4 weeks |
@@ -63,6 +115,10 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
 | D11 | DineLoop is the main product repo; CanteenOS playbook is imported as docs, not a second product brand | User asked to compare the repos, add the playbook docs here, and work in DineLoop |
 | D12 | Cafeteria mode copies GoKhana’s institution + subsidy + multi-outlet job, not its managed-services cost base | GoKhana FY25 revenue ₹84.8 crore with a ₹4.7 crore loss; labour-heavy ops are a later choice |
 | D13 | Cafeteria default commission is 0%; institution SaaS bands stay hypotheses until a design partner | Playbook vendor-fee philosophy; GoKhana does not publish a rate card |
+| D14 | One database for all businesses. Each request runs in a tenant scope, and Postgres row-level security backs it up. | A forgotten filter must not leak another business's data. See [docs/MULTITENANCY.md](docs/MULTITENANCY.md). |
+| D15 | A guest's "I have paid" is a claim. Only staff who collect money can turn it into a payment. | Nobody checks the bank for us yet. The demo restaurant is the one exception and says "simulated". |
+| D16 | When a plan ends, only the extras pause | A restaurant must be able to serve its guests. Nothing is deleted. |
+| D17 | Migrations are run by a person. The deploy stops when the database is behind. | A failed migration must not take the site down by surprise. |
 
 ## Open questions
 
@@ -71,21 +127,24 @@ Brief for any AI agent (or new teammate) working on DineLoop. Read this first.
    - Name conflicts. A search on 2026-11-24 found at least four "TableTap" restaurant-tech uses: Table Tap LLC, a US self-pour/tableside ordering company with its TableTender product ([Loyalty360](https://loyalty360.org/content-gallery/daily-news/table-tap-brings-customer-engagement-to-next-level-with-launch-of-tabletend)); a "TableTap" AI restaurant SaaS with QR ordering, KDS and POS on Product Hunt ([producthunt.com/products/tabletap-2](https://www.producthunt.com/products/tabletap-2)); a "TableTap - Restaurant" iPad management app ([App Store](https://apps.apple.com/us/app/-/id6747565023)); and a QR ordering web demo ([tabletapuq.onrender.com](https://tabletapuq.onrender.com/tabletap/)). That makes trademark, domain, SEO and app-store search hard, and blocks a global launch.
    - Scope. "TableTap" describes the at-table moment only. The money in DineLoop is the loop after the meal: CRM, WhatsApp win-back, loyalty, reviews, direct ordering. Cloud kitchens and delivery have no table.
    - Portfolio fit. CraftLayer names describe the business outcome (RepVault, StayBell). "Loop" signals repeat customers, which is the core pitch.
-   - Cost of switching later is low: no customers and nothing deployed yet.
+   - Cost of switching later is low while there are no customers.
    - Counter-argument: "TableTap" is easier to say and demo, and the repo already uses it. Mitigation: use "Tap to order" as a feature label inside DineLoop ("DineLoop Tap").
 3. Which POS integration first: Petpooja (largest base, 100,000+ restaurants per [Entrackr](https://entrackr.com/news/petpooja-raises-155-mn-series-c-at-over-3x-valuation-premium-10512396)) or Posist? Petpooja has a partner API program; confirm terms.
 4. Payment partner: Razorpay (2% standard platform fee on UPI) vs Cashfree/PhonePe PG with negotiated UPI rate. Need a split-settlement rate under 1% for UPI to keep diner payments attractive.
 5. Do bars need age-gated menus or state excise rules for displaying liquor prices online? Check per state before selling to bars.
 6. Will Meta's charge on service messages from 1 October 2026 change the cost of order-status updates? Recheck the rate card each quarter.
-7. Is a self-serve sign-up flow worth building before 100 customers, or stay sales-led?
+7. Self-service sign-up is built. Is it enough without a visit, or does every pilot need one?
 8. Hardware bundle: sell Android KDS tablets and thermal printers at cost, or partner with a distributor?
 
 ## Rules for agents editing these docs
 
-- Follow [../CONVENTIONS.md](https://github.com/craftLayer-studio/craftlayer-products/blob/main/CONVENTIONS.md). Cite every number with URL + access date, or mark **(estimate)** with reasoning.
-- Do not re-spec core modules; link to `../core/`.
-- Every feature row must name the metric it moves.
-- Any change touching diner phone numbers must keep DPDP notice, opt-in, opt-out and purpose limitation intact.
+- Describe what the code does today. Plans go in the roadmap and are marked as plans.
+- Plain English, short sentences. No invented numbers, customers or quotes.
+- Cite a market number with its URL and access date, or mark it **(estimate)**.
+- When you change a screen, change [docs/USER-GUIDE.md](docs/USER-GUIDE.md), [docs/STAFF-HANDBOOK.md](docs/STAFF-HANDBOOK.md), [docs/PITCH.md](docs/PITCH.md) and [docs/IMPLEMENTATION-STATUS.md](docs/IMPLEMENTATION-STATUS.md) if they name it.
+- A status changes only with evidence: a test, a screen or a check on the live site.
+- Any change that touches guests' phone numbers keeps the notice, the two separate consents and the way out.
+- Portfolio conventions: [CONVENTIONS.md](https://github.com/craftLayer-studio/craftlayer-products/blob/main/CONVENTIONS.md).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
