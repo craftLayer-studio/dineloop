@@ -31,7 +31,7 @@ export const MIGRATIONS_FOLDER = path.join(process.cwd(), "drizzle");
 type Mode = "workers" | "postgres" | "memory" | "file";
 
 /** True inside the Cloudflare Workers runtime. */
-function onWorkers(): boolean {
+export function onWorkers(): boolean {
   return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 }
 

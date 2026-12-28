@@ -43,7 +43,7 @@ export function LandingFilm() {
           poster="/demo/dineloop-intro.jpg"
           aria-label="DineLoop in twenty-five seconds, without sound: a guest's menu on a phone, the kitchen screen, the waiter's floor, the paid bill and the owner's day."
         >
-          <source src="/demo/dineloop-intro.mp4" type="video/mp4" />
+          <source src="/film.mp4" type="video/mp4" />
         </video>
         {/* Shown only when the visitor asked for reduced motion. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

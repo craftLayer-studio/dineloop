@@ -12,7 +12,7 @@ Live since that evening. Production has 8 migrations. The restore point from bef
 - The owner's Today starts with the best-selling dish, four counts, the open orders on four dials, the money with its week in bars, and a gauge of the tables.
 - The guest menu starts with a strip of dish photos that scrolls sideways. A dish opens as a sticker on kraft.
 - Kitchen tickets show the time as a dial.
-- A new film of 25 seconds. It starts by itself when it comes into view, without sound.
+- A new film of 25 seconds. It starts by itself when it comes into view, without sound. Its address is `/film.mp4`, which sends parts of the file when asked, because Safari on iPhone and Mac plays a video only that way.
 - An order counts as late on the owner's screen as soon as one kitchen station is late, like on the kitchen screen.
 
 ### New
