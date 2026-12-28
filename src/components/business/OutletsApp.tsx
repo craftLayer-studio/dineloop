@@ -7,6 +7,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { BuildingStorefrontIcon, PlusIcon } from "@heroicons/react/24/outline";
 import type { BusinessView } from "@/server/store";
 import { Bento, Panel } from "../ui/Panel";
 import app from "../ui/app.module.css";
@@ -43,7 +44,7 @@ export function OutletsApp({
 
   return (
     <Bento>
-      <Panel title={`${outlets.length} ${outlets.length === 1 ? "outlet" : "outlets"}`} span={isReadOnly ? 6 : 4}>
+      <Panel title={`${outlets.length} ${outlets.length === 1 ? "outlet" : "outlets"}`} icon={BuildingStorefrontIcon} span={isReadOnly ? 6 : 4}>
         <VStack as="ul" className={app.rows}>
           {outlets.map((o) => (
             <VStack as="li" key={o.id} className={css.person}>
@@ -64,7 +65,7 @@ export function OutletsApp({
         </VStack>
       </Panel>
       {isReadOnly ? null : (
-        <Panel title="Add an outlet" tone="sky" span={2}>
+        <Panel title="Add an outlet" icon={PlusIcon} tone="sky" span={2}>
           {canAdd ? (
             <VStack
               as="form"

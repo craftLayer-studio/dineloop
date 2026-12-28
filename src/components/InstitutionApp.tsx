@@ -9,6 +9,7 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { AdjustmentsHorizontalIcon, BuildingLibraryIcon, ChartBarIcon, ClockIcon, QrCodeIcon, UserPlusIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { CAFETERIA_STATUS_LABELS, formatINR, parseRupees, type EntitlementKind } from "@/domain";
 import { useLive } from "@/lib/live";
 import type { InstitutionReport } from "@/server/store";
@@ -129,7 +130,7 @@ function MealRule({ group, busy, run }: { group: Group; busy: boolean; run: Run 
 
 function Counters({ data, busy, run }: { data: InstitutionReport; busy: boolean; run: Run }) {
   return (
-    <Panel span={3} title="Counters">
+    <Panel span={3} title="Counters" icon={QrCodeIcon}>
       <VStack as="ul" className={css.rows}>
         {data.byOutlet.map((outlet) => (
           <HStack as="li" key={outlet.outletId} className={css.row}>
@@ -170,7 +171,7 @@ function Members({ data, busy, run }: { data: InstitutionReport; busy: boolean; 
   };
   return (
     <>
-      <Panel span={3} title="Members">
+      <Panel span={3} title="Members" icon={UsersIcon}>
         {data.members.length === 0 ? <Text color="inherit">No members yet.</Text> : null}
         <VStack as="ul" className={css.rows}>
           {data.members.map((m) => (
@@ -196,7 +197,7 @@ function Members({ data, busy, run }: { data: InstitutionReport; busy: boolean; 
           ))}
         </VStack>
       </Panel>
-      <Panel span={3} title={isKnown ? "Update member" : "Add member"}>
+      <Panel span={3} title={isKnown ? "Update member" : "Add member"} icon={UserPlusIcon}>
         <VStack gap={4}>
           <TextInput
             label="Employee code"
@@ -238,11 +239,11 @@ export function InstitutionApp() {
     <VStack gap={4}>
       {live.error ? <Banner status="warning" title={live.error} /> : null}
       <Bento>
-        <Panel tone="ink" span={2} title="Institution pays today">
+        <Panel tone="ink" span={2} title="Institution pays today" icon={BuildingLibraryIcon}>
           <p className={css.figure}>{formatINR(data.subsidyPaise)}</p>
           <Text className={css.soft}>Subsidy under the meal rules below.</Text>
         </Panel>
-        <Panel span={4} title="Served today">
+        <Panel span={4} title="Served today" icon={ChartBarIcon}>
           <Figures>
             <Figure value={String(data.orders)} label={data.orders === 1 ? "order" : "orders"} />
             <Figure value={formatINR(data.gmvPaise)} label="food value" />
@@ -253,7 +254,7 @@ export function InstitutionApp() {
           </Text>
         </Panel>
         <Counters data={data} busy={busy} run={run} />
-        <Panel span={3} title="Latest orders">
+        <Panel span={3} title="Latest orders" icon={ClockIcon}>
           {data.recent.length === 0 ? <Text color="inherit">No orders yet today.</Text> : null}
           <VStack as="ul" className={css.rows}>
             {data.recent.map((order) => (
@@ -273,7 +274,7 @@ export function InstitutionApp() {
             ))}
           </VStack>
         </Panel>
-        <Panel title="Meal rules">
+        <Panel title="Meal rules" icon={AdjustmentsHorizontalIcon}>
           <VStack as="ul" className={service.cards}>
             {data.groups.map((group) => (
               <MealRule key={group.id} group={group} busy={busy} run={run} />

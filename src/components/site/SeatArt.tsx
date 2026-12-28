@@ -1,6 +1,7 @@
 "use client";
 
 import { formatINR } from "@/domain";
+import { Dial } from "../ui/Dials";
 import { DishSticker } from "../ui/Paper";
 import { WeekBars } from "../ui/WeekBars";
 import { DISHES, SAMPLE_WEEK } from "./sample";
@@ -21,8 +22,8 @@ export function GuestArt() {
 }
 
 const TICKETS = [
-  { table: "T2", dish: "2× Butter Naan", time: "4 of 8 min", done: 50 },
-  { table: "T4", dish: "1× Paneer Tikka", time: "12 of 15 min", done: 80 },
+  { table: "T2", dish: "2× Butter Naan", time: "4 of 8 min", done: 0.5 },
+  { table: "T4", dish: "1× Paneer Tikka", time: "12 of 15 min", done: 0.8 },
 ];
 
 export function KitchenArt() {
@@ -33,9 +34,7 @@ export function KitchenArt() {
           <strong>{t.table}</strong>
           <span>{t.dish}</span>
           <span className={css.onInkSoft}>{t.time}</span>
-          <span className={css.seatBar}>
-            <i style={{ inlineSize: `${t.done}%` }} />
-          </span>
+          <Dial share={t.done} tone="butter" />
         </span>
       ))}
     </div>
@@ -64,7 +63,7 @@ export function FloorArt() {
 export function OwnerArt() {
   return (
     <div className={css.seatArt} aria-hidden="true">
-      <WeekBars days={SAMPLE_WEEK} caption="Sample takings for one week" height={72} />
+      <WeekBars days={SAMPLE_WEEK} caption="Sample takings for one week" height={132} />
     </div>
   );
 }

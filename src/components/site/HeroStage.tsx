@@ -37,7 +37,7 @@ export function HeroStage() {
           <TapedPhoto src={`${DISH}/chicken-65-640.webp`} lean={4} tape={-6} className={css.photoB} />
           <Phone src={SCREENS.today} alt="The owner's day: money collected, open orders and tables in use" className={css.phoneBack} eager />
           <Phone src={SCREENS.menu} alt="A guest's menu on a phone with two dishes in the order" className={css.phoneFront} eager />
-          <DishSticker src={`${DISH}/butter-chicken-640.webp`} lean={-8} className={css.stickerA} />
+          <DishSticker src={`${DISH}/paneer-tikka-640.webp`} lean={-8} className={css.stickerA} />
           <Doodle kind="chai" lean={9} className={css.doodleA} />
           <Doodle kind="chilli" lean={-10} className={css.doodleB} />
           <Doodle kind="samosa" lean={8} className={css.doodleC} />

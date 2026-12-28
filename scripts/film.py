@@ -80,7 +80,8 @@ p{{font-size:42px;line-height:1.35;letter-spacing:-.012em}}
 .tape{{position:absolute;left:50%;top:-24px;width:190px;height:50px;margin-left:-95px;background:linear-gradient(90deg,rgb(255 255 255/.18),transparent 22% 74%,rgb(255 255 255/.16)),{token('--dl-tape')};
 clip-path:polygon(3.3% 0,1.3% 14%,.8% 29%,.8% 43%,.7% 57%,.7% 71%,2.2% 86%,3.2% 100%,97.1% 100%,98.3% 86%,97.7% 71%,97.2% 57%,99.7% 43%,97.7% 29%,96.8% 14%,97.3% 0)}}
 .photo{{position:absolute;inset:80px;box-shadow:0 36px 60px -20px rgb(0 0 0/.6);border-radius:34px}}.photo img{{width:100%;height:100%;object-fit:cover;border-radius:34px;display:block}}
-.sticker{{position:absolute;inset:40px;filter:drop-shadow(0 14px 18px rgb(0 0 0/.32))}}.sticker svg{{position:absolute;inset:0;width:100%;height:100%}}.sticker img{{position:absolute;inset:7%;width:86%;height:86%;object-fit:cover;border-radius:50%}}"""
+.sticker{{position:absolute;inset:40px;filter:drop-shadow(0 14px 18px rgb(0 0 0/.32))}}.sticker svg{{position:absolute;inset:0;width:100%;height:100%}}.sticker img{{position:absolute;inset:7%;width:86%;height:86%;object-fit:cover;border-radius:50%}}
+.kraft{{position:absolute;inset:0;background:{token('--dl-grain')} 0 0/224px,{KRAFT}}}"""
 
 
 def page(name, inner, width=1920, height=1080, color=INK, background=None):
@@ -158,7 +159,7 @@ def receipt():
 def torn_edge():
     face, fibre = torn(1920, 92, 120, 1.7), torn(1920, 60, 84, 2.9)
     # Drawn upside down, so the straight side lies under the scene that comes up.
-    return page("edge", f'<div style="position:absolute;inset:0;rotate:180deg"><div style="position:absolute;inset:0;background:{TEAR};clip-path:polygon(0 0,1920px 0,{face})"></div><div style="position:absolute;inset:0;background:{token("--dl-grain")} 0 0/224px,{KRAFT};clip-path:polygon(0 0,1920px 0,{fibre})"></div></div>', 1920, 124)
+    return page("edge", f'<div style="position:absolute;inset:0;rotate:180deg"><div style="position:absolute;inset:0;background:{TEAR};clip-path:polygon(0 0,1920px 0,{face})"></div><div class="kraft" style="clip-path:polygon(0 0,1920px 0,{fibre})"></div></div>', 1920, 124)
 
 
 def side(html):

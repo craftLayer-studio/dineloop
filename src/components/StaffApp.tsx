@@ -30,7 +30,7 @@ const byTurn = (a: Order, b: Order) => (TURN[a.status] ?? 2) - (TURN[b.status] ?
 function Calls({ data, now, busy, run, labelOf }: { data: StaffView; now: number; busy: boolean; run: Run; labelOf: (id: string) => string }) {
   const calls = data.openRequests;
   return (
-    <Panel tone={calls.length > 0 ? "blush" : "white"} span={3} title={calls.length > 0 ? `${calls.length} waiting for you` : "Waiting for you"}>
+    <Panel icon={BellAlertIcon} tone={calls.length > 0 ? "blush" : "white"} span={3} title={calls.length > 0 ? `${calls.length} waiting for you` : "Waiting for you"}>
       {calls.length === 0 ? (
         <Text color="inherit">No one is waiting. Calls from tables appear here within seconds.</Text>
       ) : (
@@ -73,6 +73,7 @@ function Bills({ data, busy, run }: { data: StaffView; busy: boolean; run: Run }
     <Panel
       span={3}
       title="Bills to collect"
+      icon={ReceiptPercentIcon}
       action={
         due.length > 0 ? (
           <Text color="inherit" weight="semibold">

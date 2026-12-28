@@ -172,11 +172,17 @@
   color: var(--color-text-primary);
 }
 
-/* Four in a row are too narrow for the disc and the text side by side. */
+/* Four in a row are too narrow for the disc in front of the text, so it goes to the corner. */
 @media (min-width: 64rem) {
   .stat {
-    flex-direction: column;
+    flex-direction: row-reverse;
+    justify-content: space-between;
     align-items: flex-start;
+    gap: var(--spacing-2);
+  }
+  .stat > span {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
   }
 }
 

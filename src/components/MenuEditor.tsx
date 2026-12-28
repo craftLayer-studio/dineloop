@@ -17,7 +17,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
-import { PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentListIcon, PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import {
   ALLERGEN_LABELS,
   formatINR,
@@ -138,13 +138,13 @@ export function MenuEditor() {
   return (
     <VStack gap={4}>
       <Bento>
-        <Panel title={isEmpty ? "Start with your price list" : "Add many dishes at once"} tone="butter" span={3}>
+        <Panel title={isEmpty ? "Start with your price list" : "Add many dishes at once"} icon={ClipboardDocumentListIcon} tone="butter" span={3}>
           <Text color="inherit">Paste it from a message or a spreadsheet. You see every dish and price before it is saved.</Text>
           <HStack>
             <Button label="Paste a price list" variant={isEmpty ? "primary" : "secondary"} isDisabled={busy} onClick={() => setImporting(true)} />
           </HStack>
         </Panel>
-        <Panel title="Add a category" span={3}>
+        <Panel title="Add a category" icon={PlusIcon} span={3}>
           <HStack
             as="form"
             gap={2}

@@ -8,6 +8,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { PencilSquareIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { postJson } from "@/lib/live";
 import { send } from "./business/send";
 import { Bento, Panel } from "./ui/Panel";
@@ -37,7 +38,7 @@ export function QrTools({ tables, isDemo }: { tables: { id: string; label: strin
 
   return (
     <Bento>
-      <Panel title="Add a table" tone="mint" span={3}>
+      <Panel title="Add a table" icon={PlusIcon} tone="mint" span={3}>
         <HStack
           as="form"
           gap={2}
@@ -54,7 +55,7 @@ export function QrTools({ tables, isDemo }: { tables: { id: string; label: strin
         </HStack>
       </Panel>
       {table ? (
-        <Panel title="Change a table" span={3}>
+        <Panel title="Change a table" icon={PencilSquareIcon} span={3}>
           <Text color="secondary">
             Replace a code if it was copied or lost. The old print stops working at once.
             {isDemo ? " Other visitors are using these tables, so the shared demo keeps them as they are." : ""}

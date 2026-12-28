@@ -22,7 +22,7 @@ import shoot  # noqa: E402  (reads its arguments and the Cloudflare settings whe
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public/demo/screens")
 PHONE = {"width": 390, "height": 780, "deviceScaleFactor": 2}
-DESK = {"width": 1440, "height": 900, "deviceScaleFactor": 1.25}
+DESK = {"width": 1600, "height": 1000, "deviceScaleFactor": 1.125}
 # Two dishes in the order, so the order bar shows. Only the browser that takes the picture sees this order.
 ADD_TWO = """
 const timer = setInterval(() => {
