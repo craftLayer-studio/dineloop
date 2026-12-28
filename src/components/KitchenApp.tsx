@@ -42,7 +42,15 @@ export function KitchenApp() {
     station,
     tickets: kitchenOrders
       .map((o) => ({ order: o, items: o.items.filter((i) => i.station === station) }))
-      .filter((t) => t.items.length > 0),
+      .filter((t) => t.items.length > 0)
+      .sort((a, b) => {
+        const sinceA = enteredAt(a.order, "confirmed") ?? a.order.createdAt;
+        const sinceB = enteredAt(b.order, "confirmed") ?? b.order.createdAt;
+        const lateA = now - sinceA > Math.max(...a.items.map((i) => i.prepMinutes)) * 60_000;
+        const lateB = now - sinceB > Math.max(...b.items.map((i) => i.prepMinutes)) * 60_000;
+        if (lateA !== lateB) return lateA ? -1 : 1;
+        return sinceA - sinceB;
+      }),
   }));
   const busyStations = stations.filter((s) => s.tickets.length > 0);
   const quiet = stations.filter((s) => s.tickets.length === 0);
@@ -81,10 +89,10 @@ export function KitchenApp() {
                 <OrderSlip
                   key={order.id}
                   size="lg"
-                  title={`${labelOf(order.tableId)} · #${shortId(order.id)}`}
+                  title={`${labelOf(order.tableId)}, order ${shortId(order.id)}`}
                   status={order.status}
                   tone={late ? <Badge label="Late" variant="error" /> : stationReady ? <Badge label="Station ready" variant="success" /> : undefined}
-                  meta={`${formatElapsed(since, now)} since sent · target ${Math.round(target / 60_000)} min`}
+                  meta={`${formatElapsed(since, now)} since sent. Target ${Math.round(target / 60_000)} min.`}
                   lines={items}
                   footer={
                     <VStack gap={2}>
@@ -136,7 +144,7 @@ export function KitchenApp() {
         <Text type="supporting">Clear: {quiet.map((s) => STATION_LABELS[s.station]).join(", ")}.</Text>
       ) : null}
       <Text type="supporting">
-        Each station can mark its own items cooking or ready. The order starts cooking when any item starts, and is ready when every item is ready. Whole-order Start cooking and Bump still work.
+        Mark each item cooking or ready. The ticket is ready when every item on it is ready.
       </Text>
     </VStack>
   );

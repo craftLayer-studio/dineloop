@@ -6,7 +6,6 @@ import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -27,15 +26,13 @@ type Dashboard = OwnerView & { growth: GrowthSummary };
 
 export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <Card padding={4}>
-      <VStack gap={1}>
-        <Text type="supporting">{label}</Text>
-        <Text type="large" size="2xl" weight="bold" className={styles.num}>
-          {value}
-        </Text>
-        {note ? <Text type="supporting">{note}</Text> : null}
-      </VStack>
-    </Card>
+    <VStack gap={1} className={styles.quietStat}>
+      <Text type="supporting">{label}</Text>
+      <Text type="large" size="xl" weight="bold" className={styles.num}>
+        {value}
+      </Text>
+      {note ? <Text type="supporting">{note}</Text> : null}
+    </VStack>
   );
 }
 
@@ -80,13 +77,35 @@ export function OwnerApp({ canReset }: { canReset: boolean }) {
         <Heading level={2} id="today-h">
           Service today
         </Heading>
-        <Grid columns={{ minWidth: 150 }} gap={3}>
-          <Stat label="Tables in use" value={`${data.tablesInUse}/${data.tableCount}`} />
-          <Stat label="Orders" value={String(s.orders)} note={s.cancelledOrders > 0 ? `${s.cancelledOrders} cancelled, not counted` : undefined} />
+        <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
+          <VStack gap={1} className={styles.leadStat}>
+            <Text type="supporting">Collected</Text>
+            <Text className={styles.leadValue}>{formatINR(s.collected)}</Text>
+            <Text type="supporting">
+              {s.orders} order{s.orders === 1 ? "" : "s"}
+              {s.cancelledOrders > 0 ? `, ${s.cancelledOrders} cancelled and not counted` : ""}
+            </Text>
+          </VStack>
+          <VStack gap={1} className={styles.leadStat}>
+            <Text type="supporting">Tables in use</Text>
+            <Text className={styles.leadValue}>
+              {data.tablesInUse}/{data.tableCount}
+            </Text>
+            <Text type="supporting">
+              {s.itemsSold} items sold, tips {formatINR(s.tips)}
+              {s.averageRating !== undefined ? `, rating ${s.averageRating}` : ""}
+            </Text>
+          </VStack>
+        </Grid>
+        <Grid columns={{ minWidth: 140 }} gap={3}>
+          <Stat label="Orders" value={String(s.orders)} />
           <Stat label="Items sold" value={String(s.itemsSold)} />
-          <Stat label="Collected" value={formatINR(s.collected)} />
           <Stat label="Tips" value={formatINR(s.tips)} />
-          <Stat label="Rating" value={s.averageRating !== undefined ? `${s.averageRating} ★` : "–"} note={`${s.reviews} review${s.reviews === 1 ? "" : "s"}`} />
+          <Stat
+            label="Rating"
+            value={s.averageRating !== undefined ? `${s.averageRating} / 5` : "–"}
+            note={`${s.reviews} review${s.reviews === 1 ? "" : "s"}`}
+          />
         </Grid>
       </VStack>
 
@@ -103,7 +122,7 @@ export function OwnerApp({ canReset }: { canReset: boolean }) {
           </HStack>
           <Grid columns={{ minWidth: 130 }} gap={3}>
             <Stat label="Repeat rate" value={rate} />
-            <Stat label="Customers" value={String(g.customers)} note={g.capturedToday > 0 ? `+${g.capturedToday} today` : undefined} />
+            <Stat label="Customers" value={String(g.customers)} note={g.capturedToday > 0 ? `${g.capturedToday} new today` : undefined} />
             <Stat label="Offers opt-in" value={String(g.marketingOptIns)} />
             <Stat label="Campaign revenue" value={formatINR(g.campaignRevenue)} note={`${g.campaignRedemptions} redeemed`} />
           </Grid>

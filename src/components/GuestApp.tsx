@@ -208,7 +208,7 @@ function GuestScreen({
         <HStack gap={3} hAlign="between" vAlign="center" className={styles.column}>
           <VStack gap={0}>
             <Text type="supporting" color="inherit">
-              {view.restaurant.isDemo ? "Demo restaurant" : "Welcome to"} · {view.restaurant.city}
+              {view.restaurant.isDemo ? "Demo restaurant" : "Welcome to"}, {view.restaurant.city}
             </Text>
             <Heading level={1}>{view.restaurant.name}</Heading>
           </VStack>
@@ -242,28 +242,10 @@ function GuestScreen({
 
       {!closed ? (
         <VStack className={styles.actionBar} paddingInline={4} paddingBlockStart={3}>
-          <HStack gap={2} vAlign="center" wrap="wrap" className={styles.column}>
-            <Button
-              label={waiterCalled ? "Waiter on the way" : "Call waiter"}
-              variant="secondary"
-              size="lg"
-              icon={<Icon icon={BellAlertIcon} />}
-              isDisabled={busy || waiterCalled}
-              onClick={() => run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "waiter" }), "A waiter is on the way.")}
-            />
-            <Button
-              label={billRequested ? "Bill requested" : "Ask for the bill"}
-              variant="secondary"
-              size="lg"
-              icon={<Icon icon={ReceiptPercentIcon} />}
-              isDisabled={busy || billRequested}
-              onClick={() =>
-                run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "bill" }), "Staff know you are ready for the bill.")
-              }
-            />
+          <VStack gap={2} className={styles.column}>
             {count > 0 ? (
               <Button
-                label={`View order · ${count} · ${formatINR(cartTotal(view.menu, cart))}`}
+                label={`View order, ${count} ${count === 1 ? "item" : "items"}, ${formatINR(cartTotal(view.menu, cart))}`}
                 variant="primary"
                 size="lg"
                 width="100%"
@@ -271,7 +253,27 @@ function GuestScreen({
                 onClick={() => setCartOpen(true)}
               />
             ) : null}
-          </HStack>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Button
+                label={waiterCalled ? "Waiter on the way" : "Call waiter"}
+                variant="secondary"
+                size="lg"
+                icon={<Icon icon={BellAlertIcon} />}
+                isDisabled={busy || waiterCalled}
+                onClick={() => run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "waiter" }), "A waiter is on the way.")}
+              />
+              <Button
+                label={billRequested ? "Bill requested" : "Ask for the bill"}
+                variant="secondary"
+                size="lg"
+                icon={<Icon icon={ReceiptPercentIcon} />}
+                isDisabled={busy || billRequested}
+                onClick={() =>
+                  run(() => postJson(`${base}/requests`, { sessionId: view.session.id, kind: "bill" }), "Staff know you are ready for the bill.")
+                }
+              />
+            </HStack>
+          </VStack>
         </VStack>
       ) : null}
 
@@ -332,7 +334,14 @@ function MenuSection({
   return (
     <VStack gap={5}>
       <VStack gap={3}>
-        <Switch label="Veg only" value={vegOnly} onChange={setVegOnly} />
+        <HStack as="nav" aria-label="Menu categories" gap={1} className={styles.scrollX} paddingBlockEnd={1}>
+          {groups.map(({ category }) => (
+            <Button key={category.id} label={category.name} variant="secondary" size="md" href={`#cat-${category.id}`} />
+          ))}
+        </HStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          <Switch label="Veg only" value={vegOnly} onChange={setVegOnly} />
+        </HStack>
         <VStack gap={1}>
           <Text type="label">Leave out dishes with</Text>
           <HStack className={styles.scrollX} paddingBlockEnd={1}>
@@ -343,11 +352,6 @@ function MenuSection({
             </ToggleButtonGroup>
           </HStack>
         </VStack>
-        <HStack as="nav" aria-label="Menu categories" gap={1} className={styles.scrollX} paddingBlockEnd={1}>
-          {groups.map(({ category }) => (
-            <Button key={category.id} label={category.name} variant="ghost" size="md" href={`#cat-${category.id}`} />
-          ))}
-        </HStack>
       </VStack>
 
       {groups.map(({ category, items }) => {
@@ -563,7 +567,7 @@ function OrdersSection({ orders, clockOffset, onMenu }: { orders: Order[]; clock
             <OrderSlip
               title={`Order #${shortId(order.id)}`}
               status={order.status}
-              meta={`${eta} · ordered ${formatElapsed(order.createdAt, now)} ago`}
+              meta={`${eta}. Ordered ${formatElapsed(order.createdAt, now)} ago.`}
               lines={order.items}
             />
             {order.status !== "cancelled" ? (
@@ -827,7 +831,7 @@ function PayCard({ view, bill, busy, run }: { view: GuestView; bill: Bill; busy:
         />
         {part && (method !== "cash" || view.restaurant.isDemo) ? (
           <Button
-            label={`${method === "cash" ? "I paid cash" : "Mark paid"} · ${formatINR(part.amount)}`}
+            label={`${method === "cash" ? "I paid cash" : "Mark paid"}, ${formatINR(part.amount)}`}
             variant="primary"
             size="lg"
             width="100%"

@@ -2,23 +2,12 @@
 
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import {
-  ArrowRightIcon,
-  BuildingStorefrontIcon,
-  ChartBarIcon,
-  FireIcon,
-  QrCodeIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
 import { LandingFilm } from "./LandingFilm";
 import { Brand } from "./ui/Brand";
 import { OrderSlip } from "./ui/OrderSlip";
@@ -49,7 +38,7 @@ const LOOP = [
   },
   {
     title: "Bring them back",
-    text: "Win-back and weekday offers go on WhatsApp only to guests who ticked “offers”. The dashboard counts who came back and what they spent.",
+    text: "Win-back and weekday offers go on WhatsApp only to guests who ticked offers. The dashboard counts who came back and what they spent.",
   },
 ];
 
@@ -66,9 +55,9 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
               <Badge label="Demo" variant="neutral" />
             </HStack>
             <HStack gap={1} vAlign="center">
-              <Button label="How it works" variant="ghost" size="sm" href="#loop" className={styles.wideOnly} />
-              <Button label="Account" variant="ghost" size="sm" href="/account" />
-              <Button label="Staff sign in" variant="ghost" size="sm" href="/login" />
+              <Button label="How it works" variant="ghost" size="sm" href="#loop" className={`${styles.wideOnly} ${styles.fieldBtn}`} />
+              <Button label="Account" variant="ghost" size="sm" href="/account" className={styles.fieldBtn} />
+              <Button label="Staff sign in" variant="ghost" size="sm" href="/login" className={styles.fieldBtn} />
             </HStack>
           </HStack>
         </Center>
@@ -83,24 +72,27 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                   Every table orders, pays and comes back.
                 </Heading>
                 <Text type="large" className={styles.measure}>
-                  DineLoop is QR ordering for Indian restaurants, cafes and campus cafeterias. Guests order and pay by UPI
-                  from their phone, the kitchen gets the slip, and a paid visit can turn into a regular through a
-                  consented loyalty card, a spin of the wheel and WhatsApp offers.
+                  Scan the table QR, order from the phone, and the kitchen gets the slip. After a paid visit, guests who opt in can come back.
                 </Text>
-                <VStack gap={2} hAlign="start">
+                <VStack gap={3} hAlign="start">
                   {first ? (
                     <Button
                       label={`Try the demo: order at table ${first.label}`}
                       variant="primary"
                       size="lg"
                       href={first.href}
-                      endContent={<Icon icon={ArrowRightIcon} />}
                     />
                   ) : null}
-                  <HStack gap={2} wrap="wrap">
-                    <Button label="Kitchen display" variant="secondary" href="/login?as=kitchen&next=/kitchen" />
-                    <Button label="Owner dashboard" variant="secondary" href="/login?as=owner&next=/owner" />
-                    <Button label="Cafeteria demo" variant="secondary" href="/cafeteria" />
+                  <HStack gap={3} wrap="wrap">
+                    <Link href="/login?as=kitchen&next=/kitchen" color="inherit">
+                      Kitchen display
+                    </Link>
+                    <Link href="/login?as=owner&next=/owner" color="inherit">
+                      Owner dashboard
+                    </Link>
+                    <Link href="/cafeteria" color="inherit">
+                      Cafeteria demo
+                    </Link>
                   </HStack>
                 </VStack>
                 <Text type="supporting" color="inherit">
@@ -110,9 +102,9 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
               </VStack>
               <VStack gap={3} vAlign="center" hAlign="stretch" maxWidth={440}>
                 <OrderSlip
-                  title="Table T3 · #A7F2"
+                  title={`Table T3, order A7F2`}
                   status="cooking"
-                  meta="Sample slip · sent to the kitchen 6 min ago · ready in about 9 min"
+                  meta="Sample slip. Sent to the kitchen 6 min ago, ready in about 9 min."
                   size="lg"
                   tone={<Badge label="Tandoor" variant="neutral" />}
                   lines={[
@@ -130,17 +122,6 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
           </Center>
         </VStack>
 
-        <VStack as="section" aria-labelledby="film-h" paddingInline={4} paddingBlock={8}>
-          <Center axis="horizontal">
-            <VStack gap={3} width="100%" maxWidth={1200}>
-              <Heading level={2} id="film-h">
-                Watch the demo
-              </Heading>
-              <LandingFilm />
-            </VStack>
-          </Center>
-        </VStack>
-
         <VStack as="section" aria-labelledby="tables-h" paddingInline={4} paddingBlock={10}>
           <Center axis="horizontal">
             <VStack gap={4} width="100%" maxWidth={1200}>
@@ -149,24 +130,19 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                   Sit at any table
                 </Heading>
                 <Text color="secondary" className={styles.measure}>
-                  Each button is that table&apos;s QR code. Open one on your phone and another screen on a laptop to watch
+                  Each tent is that table&apos;s QR code. Open one on your phone and another screen on a laptop to watch
                   an order travel from guest to kitchen.
                 </Text>
               </VStack>
               <Grid columns={{ minWidth: 140 }} gap={3}>
                 {tables.map((t) => (
-                  <Card key={t.href} padding={3}>
-                    <VStack gap={2}>
-                      <HStack gap={2} vAlign="center" hAlign="between">
-                        <Text type="large" weight="bold" size="2xl">
-                          {t.label}
-                        </Text>
-                        <Icon icon={QrCodeIcon} color="secondary" />
-                      </HStack>
-                      <Text type="supporting">{t.seats} seats</Text>
-                      <Button label={`Open table ${t.label}`} variant="secondary" size="sm" href={t.href} width="100%" />
-                    </VStack>
-                  </Card>
+                  <VStack key={t.href} gap={2} className={styles.tableTent} hAlign="center">
+                    <Text className={styles.tableChip} aria-hidden>
+                      {t.label}
+                    </Text>
+                    <Text type="supporting">{t.seats} seats</Text>
+                    <Button label={`Open table ${t.label}`} variant="secondary" size="sm" href={t.href} width="100%" />
+                  </VStack>
                 ))}
               </Grid>
             </VStack>
@@ -196,96 +172,69 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
 
         <VStack as="section" aria-labelledby="screens-h" paddingInline={4} paddingBlock={10}>
           <Center axis="horizontal">
-            <Grid columns={{ minWidth: 320, max: 2 }} gap={8} width="100%" maxWidth={1200}>
+            <VStack gap={6} width="100%" maxWidth={1200}>
               <VStack gap={2}>
                 <Heading level={2} id="screens-h">
-                  Every screen in the demo
+                  Open a demo screen
                 </Heading>
-                <Text color="secondary">
-                  Staff screens use phone and a one-time code. In the demo the code is shown on screen, so each link signs
+                <Text color="secondary" className={styles.measure}>
+                  Staff screens use a phone and a one-time code. In the demo the code is shown on screen, so each link signs
                   you in with two taps.
                 </Text>
               </VStack>
-              <List hasDividers density="spacious">
-                <ListItem
-                  label="Guest menu, order and bill"
-                  description={first ? `Table ${first.label}, no sign-in` : "Pick a table above"}
-                  startContent={<Icon icon={QrCodeIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href={first?.href ?? "#tables-h"}
-                />
-                <ListItem
-                  label="Floor map and orders"
-                  description="Waiter: confirm orders, answer calls, mark served"
-                  startContent={<Icon icon={UserGroupIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=waiter&next=/staff"
-                />
-                <ListItem
-                  label="Kitchen display"
-                  description="Kitchen: tickets by station, item status and timers"
-                  startContent={<Icon icon={FireIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=kitchen&next=/kitchen"
-                />
-                <ListItem
-                  label="Owner: today, menu, customers, campaigns"
-                  description="Loyalty and games, QR sheet, GST, UPI and reset demo"
-                  startContent={<Icon icon={ChartBarIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=owner&next=/owner"
-                />
-                <ListItem
-                  label="Cafeteria counter menu"
-                  description="Campus counters, pickup tokens, meal rules, no sign-in"
-                  startContent={<Icon icon={BuildingStorefrontIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/cafeteria"
-                />
-                <ListItem
-                  label="Cafeteria queue"
-                  description="Kitchen: pickup tokens by counter"
-                  startContent={<Icon icon={FireIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=kitchen&next=/cafeteria/queue"
-                />
-                <ListItem
-                  label="Institution report"
-                  description="Owner: orders, subsidy spend, members and outlet mix"
-                  startContent={<Icon icon={ChartBarIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=owner&next=/institution"
-                />
-                <ListItem
-                  label="Cafeteria QR sheet"
-                  description="Owner: print counter QR codes for the campus"
-                  startContent={<Icon icon={QrCodeIcon} color="accent" />}
-                  endContent={<Icon icon={ArrowRightIcon} color="secondary" />}
-                  href="/login?as=owner&next=/cafeteria/qr"
-                />
-              </List>
-            </Grid>
+              <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
+                <VStack gap={3}>
+                  <Heading level={3}>Guest</Heading>
+                  <VStack gap={2} hAlign="start">
+                    <Link href={first?.href ?? "#tables-h"}>Menu, order and bill{first ? ` at table ${first.label}` : ""}</Link>
+                    <Link href="/cafeteria">Campus counter menu</Link>
+                  </VStack>
+                </VStack>
+                <VStack gap={3}>
+                  <Heading level={3}>Floor and kitchen</Heading>
+                  <VStack gap={2} hAlign="start">
+                    <Link href="/login?as=waiter&next=/staff">Waiter floor</Link>
+                    <Link href="/login?as=kitchen&next=/kitchen">Kitchen display</Link>
+                    <Link href="/login?as=kitchen&next=/cafeteria/queue">Cafeteria queue</Link>
+                  </VStack>
+                </VStack>
+                <VStack gap={3}>
+                  <Heading level={3}>Owner</Heading>
+                  <VStack gap={2} hAlign="start">
+                    <Link href="/login?as=owner&next=/owner">Today, menu, customers</Link>
+                    <Link href="/login?as=owner&next=/institution">Institution report</Link>
+                    <Link href="/login?as=owner&next=/cafeteria/qr">Cafeteria QR sheet</Link>
+                  </VStack>
+                </VStack>
+              </Grid>
+            </VStack>
+          </Center>
+        </VStack>
+
+        <VStack as="section" aria-labelledby="film-h" paddingInline={4} paddingBlock={8}>
+          <Center axis="horizontal">
+            <VStack gap={3} width="100%" maxWidth={880}>
+              <Heading level={2} id="film-h">
+                Watch the demo
+              </Heading>
+              <LandingFilm />
+            </VStack>
           </Center>
         </VStack>
 
         <VStack as="section" aria-labelledby="honest-h" paddingInline={4} paddingBlockEnd={10}>
           <Center axis="horizontal">
-            <Card variant="muted" padding={5} width="100%" maxWidth={1200}>
-              <VStack gap={3}>
-                <HStack gap={2} vAlign="center">
-                  <Icon icon={BuildingStorefrontIcon} color="secondary" />
-                  <Heading level={2} id="honest-h">
-                    What is real in this demo
-                  </Heading>
-                </HStack>
-                <Text color="secondary" className={styles.measure}>
-                  Orders, the kitchen display, bills, the customer list, consent records and campaign results are stored in
-                  a real Postgres database. Payments are simulated and nothing is charged; the UPI button opens your UPI
-                  app with a demo ID, so do not complete it. WhatsApp messages go to an outbox you can read on the
-                  Campaigns screen and never reach a phone. Every name and number is invented.
-                </Text>
-              </VStack>
-            </Card>
+            <VStack gap={2} width="100%" maxWidth={1200}>
+              <Heading level={2} id="honest-h">
+                What is real in this demo
+              </Heading>
+              <Text color="secondary" className={styles.measure}>
+                Orders, the kitchen display, bills, the customer list, consent records and campaign results are stored in
+                a real Postgres database. Payments are simulated and nothing is charged; the UPI button opens your UPI
+                app with a demo ID, so do not complete it. WhatsApp messages go to an outbox you can read on the
+                Campaigns screen and never reach a phone. Every name and number is invented.
+              </Text>
+            </VStack>
           </Center>
         </VStack>
       </VStack>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
@@ -11,6 +12,7 @@ import { CAFETERIA_STATUS_LABELS, formatINR, type CafeteriaOrderStatus } from "@
 import { postJson, useLive } from "@/lib/live";
 import type { CafeteriaQueueView, CafeteriaSiteView } from "@/server/store";
 import { useRun } from "./ui/useRun";
+import styles from "./ui/dl.module.css";
 
 const NEXT: Partial<Record<CafeteriaOrderStatus, CafeteriaOrderStatus>> = {
   placed: "accepted",
@@ -48,22 +50,23 @@ export function CafeteriaQueueApp() {
       {(queue.data?.orders ?? []).map((order) => {
         const next = NEXT[order.status];
         return (
-          <VStack key={order.id} gap={2}>
+          <Card key={order.id} padding={4} className={styles.slip}>
+          <VStack gap={2}>
             <HStack gap={2} vAlign="center" wrap="wrap">
-              <Heading level={2}>{order.pickupToken}</Heading>
+              <Text className={styles.pickupToken}>{order.pickupToken}</Text>
               <Badge label={CAFETERIA_STATUS_LABELS[order.status]} />
             </HStack>
             <Text>
-              {order.memberName} · {order.memberCode} · {order.groupName}
+              {order.memberName}, {order.memberCode}, {order.groupName}
             </Text>
             <Text>
-              {order.lines.map((line) => `${line.qty} × ${line.name}`).join(", ")} · diner pays{" "}
+              {order.lines.map((line) => `${line.qty} × ${line.name}`).join(", ")}. Diner pays{" "}
               {formatINR(order.dinerPayablePaise)}
               {order.dinerPayablePaise === 0
-                ? " · fully subsidised"
+                ? ", fully subsidised"
                 : order.counterPaidAt
-                  ? " · payment confirmed"
-                  : " · awaiting counter payment"}
+                  ? ", payment confirmed"
+                  : ", awaiting counter payment"}
             </Text>
             <HStack gap={2} wrap="wrap">
               {order.dinerPayablePaise > 0 && !order.counterPaidAt ? (
@@ -112,6 +115,7 @@ export function CafeteriaQueueApp() {
               ) : null}
             </HStack>
           </VStack>
+          </Card>
         );
       })}
     </VStack>

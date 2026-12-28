@@ -28,8 +28,48 @@
   color: var(--dl-on-turmeric);
 }
 
-.field :where(h1, h2, h3, p) {
+.field :where(h1, h2, h3, p, a) {
   color: var(--dl-on-turmeric);
+}
+
+.fieldBtn {
+  color: var(--dl-on-turmeric);
+}
+
+.tableTent {
+  background: var(--color-background-card);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-container);
+  padding: var(--spacing-3);
+}
+
+.leadStat {
+  background: var(--dl-turmeric-soft);
+  border-radius: var(--radius-container);
+  padding: var(--spacing-5);
+}
+
+.leadValue {
+  font-family: var(--font-family-heading);
+  font-size: var(--text-heading-1-size);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.quietStat {
+  padding-block: var(--spacing-2);
+}
+
+.guestHead {
+  background: var(--dl-turmeric);
+  color: var(--dl-on-turmeric);
+}
+
+.pickupToken {
+  font-family: var(--font-family-heading);
+  font-size: var(--text-heading-1-size);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .fieldSoft {

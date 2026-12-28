@@ -34,7 +34,7 @@ Local tokens (in `dineloop.theme.ts`): `--dl-turmeric`, `--dl-on-turmeric`, `--d
 - Veg and non-veg marks are authored SVGs (`marks.tsx`), always with a text label for screen readers. No emoji as icons; icons come from Heroicons.
 - Status colours come from `src/components/ui/status.ts` so a state looks the same on every screen.
 - Guest screens: sticky Menu / Orders / Bill tabs at the top, sticky action bar at the bottom (call waiter, view order), cart in a bottom sheet, touch targets at least 44 px.
-- Staff screens: `StaffShell` (Astryx AppShell + TopNav) with links filtered by role. Destructive or irreversible actions (reset demo, record STOP, delete dish, re-issue a QR code, send a campaign) go through an AlertDialog.
+- Staff screens: `StaffShell` (Astryx AppShell + SideNav grouped into Service, Restaurant and Campus) with links filtered by role. Destructive or irreversible actions (reset demo, record STOP, delete dish, re-issue a QR code, send a campaign) go through an AlertDialog.
 - Feedback: every action reports through a toast (`useRun`); loading uses Skeletons; empty states say what will appear and how.
 - Numbers use tabular figures (`.num`, `.qty`).
 - Motion: only the spin-the-wheel highlight, and it is skipped under `prefers-reduced-motion`.

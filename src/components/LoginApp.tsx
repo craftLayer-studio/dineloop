@@ -90,13 +90,16 @@ export function LoginApp({
   }, [as, demoAccounts]);
 
   return (
-    <Center role="main" id="main" axis="both" padding={4} minHeight="100dvh" className={styles.fieldSoft}>
-      <VStack gap={4} width="100%" maxWidth={440}>
+    <VStack minHeight="100dvh">
+      <VStack as="header" className={styles.field} paddingInline={4} paddingBlock={3}>
         <HStack hAlign="center">
-          <Link href="/" color="primary">
+          <Link href="/" color="inherit">
             <Brand />
           </Link>
         </HStack>
+      </VStack>
+    <Center role="main" id="main" axis="both" padding={4}>
+      <VStack gap={4} width="100%" maxWidth={440}>
         <Card padding={6} width="100%" elevation="low">
           <VStack gap={4}>
             <VStack gap={1}>
@@ -200,8 +203,8 @@ export function LoginApp({
               {demoAccounts.map((a) => (
                 <ListItem
                   key={a.phone}
-                  label={`${a.role} · ${a.name}`}
-                  description={`${a.phone} · opens ${a.home}`}
+                  label={`${a.role}, ${a.name}`}
+                  description={`${a.phone}, opens ${a.home}`}
                   endContent={
                     <Button
                       label={`Use ${a.role.toLowerCase()}`}
@@ -226,5 +229,6 @@ export function LoginApp({
         </HStack>
       </VStack>
     </Center>
+    </VStack>
   );
 }

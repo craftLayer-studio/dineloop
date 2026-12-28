@@ -83,9 +83,7 @@ export function StaffApp() {
               <Card key={f.table.id} padding={3} variant={f.state === "free" ? "muted" : "default"}>
                 <VStack gap={1}>
                   <HStack gap={2} hAlign="between" vAlign="center">
-                    <Text type="large" weight="bold" size="xl">
-                      {f.table.label}
-                    </Text>
+                    <Text className={styles.tableChip}>{f.table.label}</Text>
                     <Text type="supporting">{f.table.seats} seats</Text>
                   </HStack>
                   <HStack>
@@ -98,7 +96,7 @@ export function StaffApp() {
                       f.billDue ? `${formatINR(f.billDue)} due` : "",
                     ]
                       .filter(Boolean)
-                      .join(" · ") || "Ready for guests"}
+                      .join(", ") || "Ready for guests"}
                   </Text>
                   {f.billDue && f.sessionId && f.unpaidShares && f.unpaidShares.length > 0 ? (
                     <VStack gap={1}>
@@ -110,8 +108,8 @@ export function StaffApp() {
                           isDisabled={busy}
                           label={
                             f.unpaidShares!.length === 1
-                              ? `Collect cash · ${formatINR(share.amount)}`
-                              : `Share ${share.index + 1} cash · ${formatINR(share.amount)}`
+                              ? `Collect cash, ${formatINR(share.amount)}`
+                              : `Share ${share.index + 1} cash, ${formatINR(share.amount)}`
                           }
                           onClick={() =>
                             run(
@@ -148,7 +146,7 @@ export function StaffApp() {
             {data.activeOrders.map((o) => (
               <OrderSlip
                 key={o.id}
-                title={`${labelOf(o.tableId)} · #${shortId(o.id)}`}
+                title={`${labelOf(o.tableId)}, order ${shortId(o.id)}`}
                 status={o.status}
                 meta={`Placed ${formatElapsed(o.createdAt, now)} ago`}
                 lines={o.items}

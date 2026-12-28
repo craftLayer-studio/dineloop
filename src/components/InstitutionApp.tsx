@@ -16,6 +16,7 @@ import { formatINR, parseRupees, type EntitlementKind } from "@/domain";
 import { useLive } from "@/lib/live";
 import type { InstitutionReport } from "@/server/store";
 import { useRun } from "./ui/useRun";
+import styles from "./ui/dl.module.css";
 
 async function send(method: string, url: string, body: unknown) {
   const res = await fetch(url, {
@@ -26,19 +27,6 @@ async function send(method: string, url: string, body: unknown) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : "Request failed");
   return json;
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <Card padding={4}>
-      <VStack gap={1}>
-        <Text type="supporting">{label}</Text>
-        <Text type="large" size="2xl" weight="bold">
-          {value}
-        </Text>
-      </VStack>
-    </Card>
-  );
 }
 
 interface GroupDraft {
@@ -111,11 +99,17 @@ export function InstitutionApp() {
         covers under the meal rules. Confirmed at counter is diner cash staff marked as received, not unpaid payables.
         Day totals stay read-only; owners and managers can pause a counter, edit a meal group, or add a member below.
       </Text>
-      <Grid columns={{ minWidth: 180 }} gap={3}>
-        <Stat label="Orders today" value={String(data?.orders ?? "—")} />
-        <Stat label="Food value" value={data ? formatINR(data.gmvPaise) : "—"} />
-        <Stat label="Institution subsidy" value={data ? formatINR(data.subsidyPaise) : "—"} />
-        <Stat label="Confirmed at counter" value={data ? formatINR(data.dinerPaidPaise) : "—"} />
+      <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
+        <VStack gap={1} className={styles.leadStat}>
+          <Text type="supporting">Institution subsidy today</Text>
+          <Text className={styles.leadValue}>{data ? formatINR(data.subsidyPaise) : "—"}</Text>
+          <Text type="supporting">{data ? `${data.orders} orders` : "Loading"}</Text>
+        </VStack>
+        <VStack gap={1} className={styles.leadStat}>
+          <Text type="supporting">Food value</Text>
+          <Text className={styles.leadValue}>{data ? formatINR(data.gmvPaise) : "—"}</Text>
+          <Text type="supporting">Confirmed at counter {data ? formatINR(data.dinerPaidPaise) : "—"}</Text>
+        </VStack>
       </Grid>
       <VStack gap={2}>
         <Heading level={2}>Outlets</Heading>
@@ -124,7 +118,7 @@ export function InstitutionApp() {
             <ListItem
               key={outlet.outletId}
               label={outlet.name}
-              description={`${outlet.orders} orders · ${formatINR(outlet.gmvPaise)} · subsidy ${formatINR(outlet.subsidyPaise)}${outlet.active ? "" : " · paused"}`}
+              description={`${outlet.orders} orders, ${formatINR(outlet.gmvPaise)}, subsidy ${formatINR(outlet.subsidyPaise)}${outlet.active ? "" : ", paused"}`}
               endContent={
                 <Switch
                   label={outlet.active ? "Open" : "Paused"}
@@ -216,7 +210,7 @@ export function InstitutionApp() {
           {(data?.members ?? []).map((row) => (
             <ListItem
               key={row.code}
-              label={`${row.code} · ${row.name}${row.active ? "" : " · inactive"}`}
+              label={`${row.code}, ${row.name}${row.active ? "" : ", inactive"}`}
               description={row.group}
               endContent={
                 <Button
@@ -295,8 +289,8 @@ export function InstitutionApp() {
           {(data?.recent ?? []).map((order) => (
             <ListItem
               key={order.id}
-              label={`${order.pickupToken} · ${order.outletName}`}
-              description={`${order.memberCode} · subsidy ${formatINR(order.subsidyPaise)} · ${order.status}`}
+              label={`${order.pickupToken}, ${order.outletName}`}
+              description={`${order.memberCode}, subsidy ${formatINR(order.subsidyPaise)}, ${order.status}`}
             />
           ))}
         </List>

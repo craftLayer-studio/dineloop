@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function OwnerPage() {
   const { staff, restaurant, shell } = await staffPage("owner:view", "/owner");
   return (
-    <StaffShell {...shell} title="Today" description={`${restaurant.name} · since midnight IST · refreshes every few seconds`}>
+    <StaffShell {...shell} title="Today" description={`${restaurant.name}, since midnight IST. Refreshes every few seconds.`}>
       <OwnerApp canReset={staff.role === "owner"} />
     </StaffShell>
   );
