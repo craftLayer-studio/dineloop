@@ -20,7 +20,7 @@ Tests never use a real database. `dbMode()` picks an in-memory PGlite whenever V
 
 ## What is covered
 
-Result of a full run on 2026-12-28: **300 tests in 38 files, all passed.**
+Result of a full run on 2026-12-28: **310 tests in 39 files, all passed.**
 
 | Area | Tests | What they prove |
 |---|---|---|
@@ -33,7 +33,7 @@ Result of a full run on 2026-12-28: **300 tests in 38 files, all passed.**
 
 The store tests run every migration and row-level security, so they test the SQL that production runs. Three files matter most:
 
-- `isolation.test.ts` (14 tests): two businesses work at the same time. The tests try to cross over with a foreign id, with raw SQL that forgets a filter, and with parallel requests. One test fails when a new table lacks row-level security. Another fails when a store function is exported without a tenant scope.
+- `isolation.test.ts` (15 tests): two businesses work at the same time. The tests try to cross over with a foreign id, with raw SQL that forgets a filter, and with parallel requests. One test fails when a new table lacks row-level security. Another fails when a store function is exported without a tenant scope.
 - `payments.test.ts` (11 tests): a guest's tap is never a payment at a real outlet, two staff taps settle a share once, a changed amount is refused, and freeing a table records no payment.
 - `organizations.test.ts` (17 tests): invitations, roles, the last owner, and what a lapsed trial locks.
 

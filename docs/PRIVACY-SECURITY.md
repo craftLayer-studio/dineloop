@@ -87,7 +87,7 @@ There is no written notification process and no alarm that detects a leak. The f
 | Tenant separation | Filters in code, and row-level security in the database | [MULTITENANCY.md](MULTITENANCY.md) |
 | Permission check on every route | Role and outlet are read from the database each time | `src/server/session.ts` |
 | Signed cookies | `HttpOnly`, `SameSite=Lax`, `Secure` in production | `src/server/session.ts` |
-| Writes from other websites refused | `Sec-Fetch-Site`, then `Origin` | `proxy.ts`, `src/server/same-origin.ts` |
+| Writes from other websites refused | `Sec-Fetch-Site`, then `Origin` | `src/middleware.ts`, `src/server/same-origin.ts` |
 | Input checks | Size limit, type checks, then the business rules | `src/server/http.ts`, `src/server/parse.ts`, `src/domain` |
 | SQL injection | Values are always sent as parameters | Drizzle |
 | Script injection | React escapes text. A content security policy limits where scripts come from. | `next.config.ts` |

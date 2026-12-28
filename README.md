@@ -137,7 +137,7 @@ Both run the checks, stop if the database lacks a migration of the build, deploy
 
 [01 product plan](docs/01-product-plan.md), [02 problems](docs/02-problems-and-benefits.md), [03 risks](docs/03-pros-cons-risks.md), [04 market](docs/04-market-research.md), [05 pricing](docs/05-pricing-and-revenue.md), [06 go to market](docs/06-go-to-market-and-onboarding.md), [07 repo comparison](docs/07-repo-comparison.md), [08 GoKhana](docs/08-gokhana-business-model.md), [09 cafeteria](docs/09-cafeteria-integration.md), [CanteenOS playbook](docs/canteenos-playbook/README.md). Where these differ from the lists above, the lists above are right.
 
-The intro film on the landing page is made with `bash scripts/render-intro.sh`. Shared modules live in [craftlayer-core](https://github.com/craftLayer-studio/craftlayer-core).
+The intro film on the landing page is made with `python3 scripts/film.py WORK_DIR BASE_URL`. Shared modules live in [craftlayer-core](https://github.com/craftLayer-studio/craftlayer-core).
 
 ## Licence
 

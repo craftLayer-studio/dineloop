@@ -6,7 +6,7 @@ Every variable the code, scripts and workflows read. Names only: no secret value
 
 | Variable | Secret | Read in | What it does | When it is missing |
 |---|---|---|---|---|
-| `APP_URL` | No | `src/server/app-url.ts`, `src/server/session.ts`, `proxy.ts`, `src/app/{layout,sitemap,robots}.ts(x)`, `src/app/demo/[table]/route.ts` | Public address for QR codes, invitation and reset links, search metadata, and the check that refuses writes from other sites. An address that starts with `http://` turns off the `Secure` flag on cookies | QR codes use the address of the request. Search metadata uses the production address |
+| `APP_URL` | No | `src/server/app-url.ts`, `src/server/session.ts`, `src/middleware.ts`, `src/app/{layout,sitemap,robots}.ts(x)`, `src/app/demo/[table]/route.ts` | Public address for QR codes, invitation and reset links, search metadata, and the check that refuses writes from other sites. An address that starts with `http://` turns off the `Secure` flag on cookies | QR codes use the address of the request. Search metadata uses the production address |
 | `SESSION_SECRET` | **Yes** | `src/server/store/auth.ts` | Signs the demo staff cookie and hashes demo sign-in codes. At least 16 characters | Production refuses to sign in. Development uses a fixed insecure value and logs a warning |
 | `NEON_AUTH_BASE_URL` | No | `src/lib/auth/server.ts` | Address of the sign-in service of this database branch, including `/neondb/auth` | Production throws an error. Development uses an address that does not exist, so email sign-in fails |
 | `NEON_AUTH_COOKIE_SECRET` | **Yes** | `src/lib/auth/server.ts` | Signs the cached email session cookie. At least 32 characters | Production throws an error. Development uses a fixed value |
@@ -18,7 +18,7 @@ Every variable the code, scripts and workflows read. Names only: no secret value
 | `NODE_ENV`, `VITEST` | No | Several files | Set by Next.js and Vitest. Do not set them yourself | |
 | `NEXT_PRIVATE_STANDALONE` | No | `next.config.ts` | Set by OpenNext. Keeps PGlite out of the Worker | |
 
-> **Warning.** With `DATABASE_URL` set, the app applies pending migrations when it first uses the database. Do not run `pnpm dev` with the production address in `.env.local`.
+> **Warning.** With `DATABASE_URL` set, `pnpm dev` reads and writes that database. It does not migrate or seed it. Do not run `pnpm dev` with the production address in `.env.local`.
 
 `VITE_NEON_AUTH_URL` and `NEON_AUTH_JWKS_URL` are in `.env.example` because the Neon setup writes them. No code reads them.
 
@@ -69,6 +69,7 @@ GitHub holds no database address. That is why a deploy cannot migrate.
 | `E2E_DATABASE_URL` | `scripts/e2e.mjs` | **Secret.** Database address of the site under test. Used only to read the email code of an invited person. Without it, that part is skipped |
 | `E2E_SESSION_FILE` | `scripts/e2e.mjs` | A path where the script keeps the first owner's sign-in, for screenshots. Delete the file afterwards |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | `scripts/db.ts` | The database for `pnpm db:migrate`, `db:seed` and `db:reset` |
+| `DINELOOP_MIGRATE` | `src/server/db/client.ts` | `scripts/db.ts` sets it to `1`. Only then may the app migrate or seed a real Postgres. Do not set it yourself |
 
 Put a Neon URL in quotes. It contains `&`, and a shell cuts an unquoted one short.
 

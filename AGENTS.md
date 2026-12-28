@@ -25,7 +25,7 @@ Brief for any AI agent or new teammate working on DineLoop. Read this first. Las
 
 If `pnpm` does not start on an old Linux machine, call the tools directly, for example `node_modules/.bin/vitest run`.
 
-**Danger:** if `DATABASE_URL` in `.env.local` points at production, then `pnpm dev`, `db:migrate`, `db:seed` and `db:reset` act on production. Set it empty for local work. Changing the production database needs the user's approval.
+**Danger:** if `DATABASE_URL` in `.env.local` points at production, then `pnpm dev`, `db:migrate`, `db:seed` and `db:reset` act on production data. Only the `db:` commands may change a schema (`DINELOOP_MIGRATE`). Set the URL empty for local work. Changing the production database needs the user's approval.
 
 ## Where things are
 

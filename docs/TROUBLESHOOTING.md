@@ -38,7 +38,7 @@ Common problems and what to do. For an outage, go to [RUNBOOK.md](RUNBOOK.md).
 |---|---|---|
 | `pnpm db:migrate` says it is done, but Neon did not change | The URL was not in quotes. A shell cuts it at `&`, `DATABASE_URL` stays empty, and the local file was migrated | Quote the URL |
 | The dev server and a script block each other | A PGlite file can be opened by one process only | Stop the dev server first |
-| `pnpm dev` shows live data | `.env.local` holds a real `DATABASE_URL` | Empty it. With it set, `pnpm dev` also migrates that database |
+| `pnpm dev` shows live data | `.env.local` holds a real `DATABASE_URL` | Empty it |
 | `[auth] SESSION_SECRET is not set` in the log | A fixed development secret is used | Fine on your computer. Production refuses to work without one |
 | `pnpm` does not start | pnpm needs a newer Node.js or system library than the computer has | Call the tools directly: `./node_modules/.bin/vitest run` |
 | `next build` is very slow | The fast native compiler cannot load on old Linux, so the slow one is used | Let CI build |

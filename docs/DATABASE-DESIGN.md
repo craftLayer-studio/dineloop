@@ -125,8 +125,9 @@ Links kept as plain text, without a foreign key: `table_sessions.coupon_id`, `co
 | `0004_plain_dagger` | Kitchen status for each order line, filled in for old orders |
 | `0005_tenancy` | Organizations, brands, people, members, invitations, plans, activity log, rate limits, new outlet columns |
 | `0006_row_level_security` | Gives every existing outlet an organization, then the role, policies and grants |
+| `0007_keep_businesses` | Refuses `truncate` on the outlets, so an old build cannot empty them |
 
-`0005` and `0006` only add things. The build before them keeps working on the new schema, so the order at a release is: migrate first, deploy second. The reasons are in [ADR 0006](ADR/0006-migrations-by-hand-before-a-release.md) and the steps in [DEPLOYMENT.md](DEPLOYMENT.md).
+`0005` to `0007` only add things. The build before them keeps working on the new schema, so the order at a release is: migrate first, deploy second. The reasons are in [ADR 0006](ADR/0006-migrations-by-hand-before-a-release.md) and the steps in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To change the schema:
 
@@ -140,7 +141,7 @@ There are no "down" migrations. Going back means restoring the database: see [BA
 
 ## Known limits
 
-- Report sums are cast to a 32-bit integer, so one report cannot add up to more than ₹2,14,74,836.
+- One amount cannot be above ₹2,14,74,836, the limit of an `integer` in paise. Report sums have no such limit.
 - Reports are worked out from the order rows each time. There are no summary tables.
 - Orders, events and messages grow without an archive.
 - There is one tax rate for each outlet. There is no invoice number series and no tax invoice.

@@ -17,7 +17,7 @@ There is no hosted preview for a pull request. A pull request only runs the chec
 
 Staging and production share one Cloudflare account and one Neon project (`old-salad-02387366`). Everything else is separate: Worker, Hyperdrive config, database branch, sign-in service, session secrets and address. The staging branch was copied from production on 2026-12-28, when production held only the made-up demo data. Do not copy production to staging again once real guests are in it.
 
-> **Warning.** Outside Workers, the app applies pending migrations and seeds an empty database on its first query. If `.env.local` holds the production `DATABASE_URL`, then `pnpm dev` or `pnpm start` changes the production schema. Keep `DATABASE_URL` empty in `.env.local` unless you mean to do exactly that.
+> **Warning.** If `.env.local` holds the production `DATABASE_URL`, then `pnpm dev` and `pnpm start` read and write production data. They never migrate or seed a real database: only `pnpm db:migrate`, `db:seed` and `db:reset` do. Keep `DATABASE_URL` empty in `.env.local` for local work.
 
 ## What runs on a push
 
@@ -76,7 +76,7 @@ select (select count(*) from drizzle.__drizzle_migrations) as migrations,
          where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity) as tables_without_rls;
 ```
 
-Expect 7 migrations and 0 in the other two columns. The number of migrations grows with each new file in `drizzle/`.
+Expect 8 migrations and 0 in the other two columns. The number of migrations grows with each new file in `drizzle/`.
 
 **5. Check that Hyperdrive caching is off.** Sign-in and access checks need current rows. With caching on, a removed person can keep access for a while.
 
@@ -91,7 +91,7 @@ On 2026-12-28 caching was still on for production and off for staging. Switch it
 
 **7. Smoke test.** Wait for the green `Deploy` run. Then check by hand:
 
-- `curl -s https://dineloop.craftlayer.store/api/health` answers `{"ok":true,"migrations":7}`.
+- `curl -s https://dineloop.craftlayer.store/api/health` answers `{"ok":true,"migrations":8}`.
 - `/demo` opens a table, an order from the phone shows up in `/kitchen`, and the bill can be marked paid.
 - `/auth/sign-in` opens and an account can sign in.
 
@@ -112,28 +112,21 @@ Add `--env staging` for staging. Afterwards revert the commit on `main`, or the 
 
 **The database.** Migrations are written to be additive, so the previous version runs on the new schema and the database can stay as it is. Only restore the database when data was damaged, because a restore also drops every order made since. The steps are in [BACKUP-RESTORE.md](BACKUP-RESTORE.md).
 
-### Migrations 0005 and 0006 and the version before them
+### Migrations 0005 to 0007 and the version before them
 
 `0005_tenancy.sql` adds 8 tables, 9 columns and some indexes. `0006_row_level_security.sql` gives each existing restaurant a business and switches on row-level security. Neither drops a table, a column or a row. A rehearsal on 2026-12-28 migrated a copy of the staging branch as it was before the migration. All 34 old tables kept their row counts, 3 rows were added (one business, one brand, one subscription), and the command took 12 seconds.
 
 The version before them (commit `0d900d9`) keeps reading and writing on the new schema. It logs in as the owner of the tables, and row-level security does not apply to an owner. There is one serious exception.
 
 > **Danger: the demo reset of the old version deletes every business.** Its "Reset demo" button runs `truncate table restaurants, otp_challenges, cafeteria_sites cascade`. Anyone can sign in to the demo as its owner and press it. On the new schema this also empties the team and invitation tables. The new version deletes only the demo rows.
+>
+> `0007_keep_businesses.sql` makes Postgres refuse this. After it, the reset button of the old version fails and nothing is deleted. A test in `isolation.test.ts` proves it.
 
 What follows from that:
 
-- Between step 3 and step 6, a reset on the old version leaves the demo restaurant without a business. The query in step 4 shows it as an outlet without a business. To repair it, sign in to the demo as owner on the new version and press "Reset demo".
-- Once a real business has signed up, never roll back to `0d900d9` or older without the guard below. Prefer a fix that goes forward.
-
-The guard makes Postgres refuse the old reset. The current version does not use `truncate`, so the guard does not affect it. This is a production database change, so it needs the owner's approval.
-
-```sql
-create function refuse_truncate() returns trigger language plpgsql as
-$$ begin raise exception 'truncate is not allowed on %', tg_table_name; end $$;
-
-create trigger restaurants_no_truncate before truncate on restaurants
-  for each statement execute function refuse_truncate();
-```
+- Run `0005`, `0006` and `0007` together. `pnpm db:migrate` does so in one transaction.
+- Between step 3 and step 6, "Reset demo" on the old version shows an error. That is the guard at work.
+- Do not remove the trigger `restaurants_no_truncate`. It is what makes a rollback to `0d900d9` safe for real businesses.
 
 ## Writing a migration
 

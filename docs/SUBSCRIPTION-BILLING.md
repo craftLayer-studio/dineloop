@@ -32,12 +32,13 @@ Every new business starts with 14 days of Growth. No card is asked for. The tria
 |---|---|---|---|
 | `trialing` | `trial_ends_at` in the future | Free trial, with the days left | On |
 | `trialing` | `trial_ends_at` has passed | Trial ended | Off |
-| `active` | Any | Active | On |
+| `active` | `current_period_end` in the future, or none | Active | On |
+| `active` | `current_period_end` has passed | Payment due | On |
 | `past_due` | Any | Payment due | On |
 | `cancelled` | `current_period_end` in the future | Active | On until that date |
 | `cancelled` | No date, or it has passed | Cancelled | Off |
 
-> **An `active` plan does not end by itself.** The app does not compare `current_period_end` with today for an active plan. Whoever switches a plan on must also note when it runs out, and change it by hand if nobody pays again.
+> **An unpaid plan keeps its features.** After `current_period_end` the owner sees "Payment due", but nothing locks until someone sets the plan to `cancelled` by hand. A plan without an end date stays active.
 
 ## What locks when a plan lapses
 

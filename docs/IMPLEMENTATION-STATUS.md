@@ -16,17 +16,17 @@ Each item has exactly one of these statuses.
 | Blocked by external credentials | Cannot be finished without an outside account |
 | Requires legal/accounting review | Works in code, but a professional must check it before real use |
 
-**Nothing on this page is Production-ready.** The new version is not live. On 28 December 2026, `https://dineloop.craftlayer.store/demo` and `/api/health` returned 404, which means the older build is still running. The staging site runs the new version: its `/api/health` answered `{"ok":true,"migrations":7}` and `/demo` opened that evening.
+**Nothing on this page is Production-ready.** The new version is not live. On 28 December 2026, `https://dineloop.craftlayer.store/demo` and `/api/health` returned 404, which means the older build is still running. The staging site runs the new version: its `/api/health` answered `{"ok":true,"migrations":8}` and `/demo` opened that evening.
 
-**Test run:** 300 tests in 38 files passed on 28 December 2026. That run has no browser test. Test paths below are inside `src/`.
+**Test run:** 310 tests in 39 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
 
 ## Summary
 
 | Phase | Accepted? | Why |
 | --- | --- | --- |
 | 0 Audit | Yes | The audit is written |
-| 1 Foundation | In tests only | Two businesses work side by side in the tests. The same check on staging is written as `scripts/e2e.mjs`. This page has no result of it yet. |
-| 2 Operations | In tests only | A full visit runs in the tests. Modifiers are missing. |
+| 1 Foundation | Met on staging | `scripts/e2e.mjs` signs up two businesses, runs both at the same time and tries to cross over 18 ways in each direction. All 95 checks passed on staging on 28 December 2026. |
+| 2 Operations | Met on staging, without modifiers | The same script runs a full visit in both businesses, from sign-up to a paid bill. Modifiers are missing. |
 | 3 Payments | In part | A bill closes only when staff confirm. There is no payment provider. |
 | 4 Guests and growth | No | No message can be sent for real |
 | 5 Plans | In part | The server enforces plans. Nobody can buy one on the site. |
@@ -39,7 +39,7 @@ Each item has exactly one of these statuses.
 | Item | Status | Evidence | Missing |
 | --- | --- | --- | --- |
 | Inspect the repository | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
-| Run the existing checks | Implemented | 300 tests pass | |
+| Run the existing checks | Implemented | 310 tests pass | |
 | Inspect the deployed demo | In progress | Addresses checked by request only | No click-through of the live pages in a browser |
 | Map features to code | Implemented | This page | |
 | Find incomplete and insecure parts | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
@@ -80,7 +80,7 @@ Each item has exactly one of these statuses.
 | Real-time updates | In progress | `lib/live.ts` asks every 2.5 seconds | A push connection. The two-second goal has not been measured. |
 | Operational reports | Tested | `/owner`, `/owner/reports`; `server/store/reports.test.ts`, `domain/report.test.ts`, `server/report-csv.test.ts` | Table turnover, kitchen speed. Very large totals can fail, see the audit. |
 
-**Acceptance:** a simulated service from onboarding to closing. The parts pass in separate tests: onboarding in `organizations.test.ts`, the visit in `store.test.ts`, closing in `payments.test.ts`. One run from start to end on staging still has to be recorded here.
+**Acceptance:** a simulated service from onboarding to closing. The parts pass in separate tests: onboarding in `organizations.test.ts`, the visit in `store.test.ts`, closing in `payments.test.ts`. `scripts/e2e.mjs` also runs it from start to end on staging: sign-up, setup, order, kitchen, bill, confirmed payment (28 December 2026, all checks passed).
 
 ## Phase 3: payments and finance
 

@@ -67,7 +67,7 @@ Store modules:
 
 A staff member marks an order as ready:
 
-1. `proxy.ts` refuses the request if it was sent by another website.
+1. `src/middleware.ts` refuses the request if it was sent by another website.
 2. The route calls `requireStaff("floor:view", "kitchen:view")`. This reads the cookie, then reads the person's role and outlet from the database.
 3. The route checks that the role may set this status.
 4. The store function opens a transaction for the person's outlet. From here the database itself hides every other outlet. See [MULTITENANCY.md](MULTITENANCY.md).

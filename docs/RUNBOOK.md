@@ -63,7 +63,7 @@ curl -s https://dineloop.craftlayer.store/api/health
 ```
 
 - The database stays as it is. Migrations only add, so the previous version works with it.
-- **Never roll back to commit `0d900d9` or older once a real business has signed up**, unless the guard is in place. The demo reset of those versions deletes every business. See [DEPLOYMENT.md](DEPLOYMENT.md#migrations-0005-and-0006-and-the-version-before-them). Those versions also have no `/api/health`.
+- **Before a rollback to commit `0d900d9` or older, check that migration `0007_keep_businesses` is applied.** Without it, the demo reset of those versions deletes every business. See [DEPLOYMENT.md](DEPLOYMENT.md#migrations-0005-to-0007-and-the-version-before-them). Those versions also have no `/api/health`.
 - Then run `git revert` for the commit and push it, or the next push brings the fault back.
 - If the workflow failed before "Deploy Worker", nothing changed for visitors, and there is nothing to roll back.
 

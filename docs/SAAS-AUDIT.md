@@ -42,7 +42,7 @@ What a paid product needed and did not have:
 | 6 | High | If `SESSION_SECRET` was missing in production, the app used a secret that is in the source code. | `src/server/store/auth.ts` | The app refuses to sign or read sessions in production without a secret of at least 16 characters. |
 | 7 | High | Tenant separation depended only on every query having the right filter. | all of `src/server/store/` | Migration `0006` turns on row-level security for every table. See [MULTITENANCY.md](MULTITENANCY.md). |
 | 8 | Medium | Rate limits were counted in the memory of one process. On Workers each instance counted separately. | `src/server/rate-limit.ts` | Counters are in Postgres and shared. Keys are hashed. |
-| 9 | Medium | No check for writes sent from another website, no security headers, no way to end sessions, no audit log. | whole app | `proxy.ts` refuses foreign writes. `next.config.ts` sets the headers. `session_epoch` and "sign out everywhere" end sessions. `audit_logs` records changes. |
+| 9 | Medium | No check for writes sent from another website, no security headers, no way to end sessions, no audit log. | whole app | `src/middleware.ts` refuses foreign writes. `next.config.ts` sets the headers. `session_epoch` and "sign out everywhere" end sessions. `audit_logs` records changes. |
 | 10 | Medium | Hyperdrive cached query results, so a screen could show old rows. A `freshRead` workaround covered some reads. | `src/server/db/client.ts` | The workaround is gone. This build needs query caching to be **off** on the Hyperdrive configuration. That is a setting outside the code: see [DEPLOYMENT.md](DEPLOYMENT.md). |
 | 11 | Low | The Worker ran near the visitor, far from the database, so each query crossed the distance. | `wrangler.jsonc` | `placement.region` runs it next to the database in Singapore. |
 | 12 | Medium | No health check, no staging copy, no check after a deploy. | `.github/workflows/` | `GET /api/health`, a staging Worker with its own database branch, a check of the live site after a deploy, and a stop when the database lacks a migration. |
@@ -90,26 +90,28 @@ Not covered by this review: an audit of third-party packages, and the rate limit
 
 ## Found while writing this documentation
 
-These were read in the code and not run. Check them against the code before you rely on this list.
+These were read in the code and not run.
 
 | Severity | Finding | Where |
 | --- | --- | --- |
-| Medium | Report sums are cast to a 32-bit integer in paise. A total above ₹2,14,74,836 in one report fails with a 500. | `src/server/store/reports.ts` |
+| High | `proxy.ts` in the project root never ran, because the app lives in `src/`. Writes sent from another website reached the routes, where only the sign-in check stopped them. | `src/middleware.ts`. **Fixed**, and answered with 403 on staging. |
+| High | The demo reset of the build before this one empties the outlets table, so a rollback could delete every business. | `drizzle/0007_keep_businesses.sql`. **Fixed.** Postgres refuses it. |
+| High | A dev server with a real `DATABASE_URL` migrated that database on its first query. | `src/server/db/client.ts`. **Fixed.** Only `pnpm db:migrate` does. |
+| Medium | A plan that was switched on never ended. | `src/domain/plans.ts`. **Fixed.** After the paid period it shows "Payment due". |
+| Medium | Report sums are cast to a 32-bit integer in paise. A total above ₹2,14,74,836 in one report fails with a 500. | `src/server/store/reports.ts`. **Fixed.** |
 | Medium | When a bill is made again, its old shares are deleted, and refused payment claims go with them. Only the activity log keeps a trace. | `saveBill` in `src/server/store/repo.ts` |
-| Medium | `POST /api/staff/tables/[tableId]/cash` records a payment without an audit row and without checking the amount. No screen uses it. | `src/app/api/staff/tables/[tableId]/cash/route.ts` |
+| Medium | `POST /api/staff/tables/[tableId]/cash` records a payment without an audit row and without checking the amount. No screen uses it. | **Fixed.** The route is removed. |
 | Medium | Campus changes (members, groups, counters, counter payments) are not written to the activity log. | `asCampus` in `src/server/session.ts` |
 | Medium | The campus queue loads every order the counter ever had. The dashboard loads all customers, visits and consents on each refresh. Both get slower with history. | `src/server/store/cafeteria.ts`, `src/server/store/crm.ts` |
-| Low | One paid visit gives a stamp to every phone number that was typed into it. | `src/server/store/growth.ts` |
+| Low | One paid visit gives a stamp to every phone number that was typed into it. | `src/server/store/growth.ts`. **Fixed.** A visit takes no more numbers than the table has seats. |
 | Low | `GET /api/cafeteria` is public and returns the member codes and names of the demo campus, including names typed by visitors. | `src/app/api/cafeteria/route.ts` |
 
 ## Open items, in order
 
 1. Prove who is ordering before a real campus goes live (security 8).
-2. Fix the report sums before an outlet can reach the limit.
-3. Write campus changes to the activity log.
-4. Remove the unused cash route, or give it the same checks as the payments route.
-5. Prove a guest's phone number with a code (security 4). This needs a message provider.
-6. Load less history in the campus queue and the dashboard.
+2. Write campus changes to the activity log.
+3. Prove a guest's phone number with a code (security 4). This needs a message provider.
+4. Load less history in the campus queue and the dashboard.
 
 Not built, and not to be described as built: a payment gateway, real WhatsApp messages, plan checkout, a platform admin screen, creating a campus in the app, SMS sign-in and two-step sign-in.
 

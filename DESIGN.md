@@ -63,7 +63,7 @@ These six are the seeds of the palette. The theme works out the exact shade for 
 
 - **Schibsted Grotesk** for headings and text. Mukta follows it in the stack for Devanagari.
 - Page titles and large figures are heavy and tightly spaced. Text is regular and never tight.
-- All money and counts use tabular figures (`.num`).
+- Tabular figures stay off. In this font they also widen commas, dots and colons, so "₹2,499" falls apart (`globals.css`).
 
 ### Shape
 

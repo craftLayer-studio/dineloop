@@ -105,7 +105,6 @@ The code in the address picks the table. Nobody signs in. `sessionId` comes from
 | `POST /api/requests/[requestId]/resolve` | `requests:resolve` | | The call | |
 | `POST /api/staff/tables/[tableId]/bill` | `payments:collect` | `sessionId` | The bill | 409 an order is not confirmed yet |
 | `POST /api/staff/tables/[tableId]/payments` | `payments:collect` | `action`: `confirm` or `reject`; `sessionId`, `partIndex`. For `confirm` also `method` and `amount`. | The bill | 409 the bill has changed, or there is no claim to refuse |
-| `POST /api/staff/tables/[tableId]/cash` | `payments:collect` | `sessionId`, `partIndex` | The bill | 409 already paid. No screen uses this route. It writes no activity log row. |
 | `POST /api/staff/tables/[tableId]/close` | `payments:collect` | `sessionId` | `{ label, unpaid }` | 409 open orders, or a claim is waiting |
 
 `close` frees the table and never records a payment.

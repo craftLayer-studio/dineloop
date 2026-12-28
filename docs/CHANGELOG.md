@@ -42,9 +42,9 @@ On `main` locally and on the `staging` branch since 2026-12-28. Production still
 
 ### For operators
 
-- Migrations `0005_tenancy` and `0006_row_level_security`. They only add. Run them before the code goes live.
+- Migrations `0005_tenancy`, `0006_row_level_security` and `0007_keep_businesses`. They only add. Run them before the code goes live.
 - Switch Hyperdrive caching off on production in the same release.
-- Read the warning about older versions before any rollback: [DEPLOYMENT.md](DEPLOYMENT.md#migrations-0005-and-0006-and-the-version-before-them).
+- Read the warning about older versions before any rollback: [DEPLOYMENT.md](DEPLOYMENT.md#migrations-0005-to-0007-and-the-version-before-them).
 - A deploy stops when the database lacks a migration of the build.
 
 ## 2026-12-28

@@ -17,10 +17,10 @@ Whichever site you choose, do one full run of this script on it tonight, with th
 
 ## 30 minutes before
 
-Do these in order. The order matters, because step 2 changes every table link.
+Do these in order.
 
 1. On the laptop open `/login` and tap **Owner** (Ananya Rao). No phone number and no code is asked.
-2. On **Today**, press **Reset demo** and confirm. This clears what other visitors typed, brings today's figures back and signs you out. Do this once, before the pitch. Never press it during the pitch.
+2. On **Today**, scroll to the end, press **Reset demo** and confirm. This clears what other visitors typed, brings today's figures back and signs you out. Table links stay the same. Do this once, before the pitch. Never press it during the pitch, because it ends every open visit. (The demo also starts over by itself when nobody has used it for three hours and someone opens it.)
 3. On the laptop open three tabs:
    - Tab 1: `/login?as=waiter&next=/staff` (the waiter's floor)
    - Tab 2: `/` (the landing page)
@@ -293,11 +293,11 @@ Keep the empty `DATABASE_URL=` in front. It makes the app use a local file with 
 | What you see | What to do |
 | --- | --- |
 | "The demo is not answering." | Wait ten seconds, tap **Try again** once, then open the test site from Plan B. |
-| "This table could not be opened" | The demo was reset and the link is old. Open `/demo` again. |
+| "This table could not be opened" | Open `/demo` again and pick a table. |
 | "This visit has ended" | Tap **Start a new visit**. |
 | "Too many requests" | Wait for the seconds it shows. Keep talking. |
 | The staff screen belongs to the wrong role | Open the right link from your note. |
-| The owner's figures are zero | The demo was not reset today. Say "a new day starts at zero" and open **Reports**. |
+| The owner's figures are zero | The demo was not reset today. Say "a new day starts at zero" and open **Reports**, which shows the week. |
 | A strange order or name appears | The demo is shared, so other visitors use it too. Say so and go on. |
 
 ## What to leave behind
