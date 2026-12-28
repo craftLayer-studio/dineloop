@@ -1,5 +1,6 @@
 import { StoreError } from "./store/errors";
-import { GUEST_LIMITS, RateLimiter } from "./rate-limit";
+import { logError } from "./log";
+import { hitLimit, LIMITS } from "./rate-limit";
 
 /** Run a store call and turn the result or a StoreError into a JSON response. */
 export async function handle(fn: () => unknown): Promise<Response> {
@@ -9,7 +10,7 @@ export async function handle(fn: () => unknown): Promise<Response> {
     if (err instanceof StoreError || err instanceof BadRequest) {
       return Response.json({ error: err.message }, { status: err.status });
     }
-    console.error(err);
+    logError("request failed", err);
     return Response.json({ error: "Something went wrong" }, { status: 500 });
   }
 }
@@ -20,9 +21,9 @@ export class BadRequest extends Error {
 
 const MAX_BODY_BYTES = 16_000;
 
-export async function readBody(request: Request): Promise<Record<string, unknown>> {
+export async function readBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<Record<string, unknown>> {
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) throw new BadRequest("Request too large");
+  if (text.length > maxBytes) throw new BadRequest("Request too large");
   let value: unknown;
   try {
     value = text ? JSON.parse(text) : {};
@@ -58,18 +59,25 @@ export function oneOf<T extends string>(body: Record<string, unknown>, key: stri
   return v as T;
 }
 
-const g = globalThis as unknown as { __tabletapLimiter?: RateLimiter };
-const limiter = (g.__tabletapLimiter ??= new RateLimiter());
-
+/** Cloudflare sets cf-connecting-ip itself; x-forwarded-for can be sent by the caller, so it is only a dev fallback. */
 export function clientIp(request: Request): string {
-  const fwd = request.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+  const forwarded = request.headers.get("x-forwarded-for");
+  return request.headers.get("cf-connecting-ip") || forwarded?.split(",")[0]?.trim() || "local";
 }
 
-/** Rate-limit a public write per client IP and scope (usually the table token). Throws a 429. */
-export function limit(request: Request, kind: keyof typeof GUEST_LIMITS, scope = ""): void {
-  const result = limiter.hit(`${kind}:${clientIp(request)}:${scope}`, GUEST_LIMITS[kind]);
-  if (!result.ok) throw new StoreError(429, `Too many requests. Try again in ${result.retryAfterSeconds} s.`);
+async function enforce(key: string, kind: keyof typeof LIMITS): Promise<void> {
+  const wait = await hitLimit(key, LIMITS[kind]);
+  if (wait !== undefined) throw new StoreError(429, `Too many requests. Try again in ${wait} s.`);
+}
+
+/** Rate-limit a write per client IP and scope (usually the table token). Throws a 429. */
+export function limit(request: Request, kind: keyof typeof LIMITS, scope = ""): Promise<void> {
+  return enforce(`${kind}:${clientIp(request)}:${scope}`, kind);
+}
+
+/** Rate-limit by subject only (a phone number, an account), whatever address the requests come from. */
+export function limitSubject(kind: keyof typeof LIMITS, subject: string): Promise<void> {
+  return enforce(`${kind}:subject:${subject}`, kind);
 }
 
 export function bool(body: Record<string, unknown>, key: string): boolean {

@@ -2,7 +2,7 @@
  * Writes the demo restaurant into the database: restaurant, tables with random QR tokens, menu, and a few
  * visits in progress so the staff, kitchen and owner screens have something to show.
  */
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import {
   buildOrderItems,
   CAMPAIGN_TEMPLATES,
@@ -22,7 +22,16 @@ import {
 } from "@/domain";
 import { schema as s, type Db, type DbOrTx } from "./db/client";
 import { insertMenuItem, insertOrder, insertPayment, newId, newToken, saveBill, toDate } from "./store/repo";
-import { DEMO_CUSTOMERS, DEMO_GOOGLE_REVIEW_URL, DEMO_MENU, DEMO_RESTAURANT, DEMO_STAFF, DEMO_TABLES } from "./seed";
+import {
+  DEMO_BRAND_ID,
+  DEMO_CUSTOMERS,
+  DEMO_GOOGLE_REVIEW_URL,
+  DEMO_MENU,
+  DEMO_ORGANIZATION_ID,
+  DEMO_RESTAURANT,
+  DEMO_STAFF,
+  DEMO_TABLES,
+} from "./seed";
 import {
   DEMO_CAFETERIA,
   DEMO_CAFETERIA_GROUPS,
@@ -32,9 +41,33 @@ import {
 
 const MIN = 60_000;
 
-/** Remove all data. Tests and the "reset demo" button use this before seeding again. */
-export async function wipe(db: DbOrTx): Promise<void> {
-  await db.execute(sql`truncate table restaurants, otp_challenges, cafeteria_sites cascade`);
+/**
+ * Remove the demo restaurant, its organization and the demo campus, and nothing else. Real organizations share
+ * these tables, so there is no "delete everything" helper on purpose.
+ */
+export async function wipeDemo(db: DbOrTx): Promise<void> {
+  const site = DEMO_CAFETERIA.id;
+  const rid = DEMO_RESTAURANT.id;
+  // Children that do not cascade from their parent go first.
+  await db.delete(s.subsidyLedger).where(eq(s.subsidyLedger.siteId, site));
+  await db.delete(s.cafeteriaOrders).where(eq(s.cafeteriaOrders.siteId, site));
+  await db.delete(s.cafeteriaMembers).where(eq(s.cafeteriaMembers.siteId, site));
+  await db.delete(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, site));
+  await db.delete(s.menuItems).where(eq(s.menuItems.restaurantId, rid));
+  await db.delete(s.restaurants).where(eq(s.restaurants.id, rid));
+  await db.delete(s.organizations).where(eq(s.organizations.id, DEMO_ORGANIZATION_ID));
+  await db.delete(s.otpChallenges).where(inArray(s.otpChallenges.phone, DEMO_STAFF.map((u) => u.phone)));
+}
+
+/** The organization that owns the demo restaurant and campus. Always on Pro so every screen can be shown. */
+async function ensureDemoOrganization(db: DbOrTx): Promise<void> {
+  const id = DEMO_ORGANIZATION_ID;
+  await db.insert(s.organizations).values({ id, name: DEMO_RESTAURANT.name, isDemo: true }).onConflictDoNothing();
+  await db.insert(s.brands).values({ id: DEMO_BRAND_ID, organizationId: id, name: DEMO_RESTAURANT.name }).onConflictDoNothing();
+  await db
+    .insert(s.subscriptions)
+    .values({ id: `sub-${id}`, organizationId: id, plan: "pro", status: "active" })
+    .onConflictDoNothing();
 }
 
 export async function seedIfEmpty(db: Db, now = Date.now()): Promise<boolean> {
@@ -53,8 +86,10 @@ export async function seedIfEmpty(db: Db, now = Date.now()): Promise<boolean> {
 
 export async function seedCafeteria(db: DbOrTx): Promise<void> {
   const site = DEMO_CAFETERIA;
+  await ensureDemoOrganization(db);
   await db.insert(s.cafeteriaSites).values({
     id: site.id,
+    organizationId: DEMO_ORGANIZATION_ID,
     name: site.name,
     city: site.city,
     isDemo: site.isDemo,
@@ -120,8 +155,11 @@ export async function seedDemo(db: DbOrTx, now = Date.now()): Promise<void> {
 /** Insert the demo restaurant, tables, menu, staff and in-progress visits. */
 async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
   const r = DEMO_RESTAURANT;
+  await ensureDemoOrganization(db);
   await db.insert(s.restaurants).values({
     id: r.id,
+    organizationId: DEMO_ORGANIZATION_ID,
+    brandId: DEMO_BRAND_ID,
     name: r.name,
     slug: r.id,
     city: r.city,

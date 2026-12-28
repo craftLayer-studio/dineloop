@@ -1,12 +1,14 @@
 import path from "node:path";
 import type { PgliteDatabase } from "drizzle-orm/pglite";
 import * as schema from "./schema";
+import { scopedDb, withScope, type Scope } from "./scope";
 
 /**
  * Database connection. Four modes:
  * - Cloudflare Workers: node-postgres through the `HYPERDRIVE` binding, a new pool per request
  *   (Hyperdrive does the pooling; a client is never shared across requests). No migrations or seeding
  *   at runtime there: run `pnpm db:migrate` and `pnpm db:seed` against the database before deploying.
+ *   Query caching must stay off on the Hyperdrive config: sign-in and access checks need current rows.
  * - `DATABASE_URL` set: node-postgres pool against a real Postgres.
  * - tests (`VITEST`): in-memory PGlite, fresh per test worker.
  * - otherwise (dev, demo): PGlite file database at `./.data/pglite`.
@@ -105,8 +107,11 @@ interface Holder {
 const holder = globalThis as unknown as { __tabletapDb?: Holder };
 holder.__tabletapDb ??= {};
 
-/** The database: per request on Workers; elsewhere shared, connected, migrated and (if empty) seeded on first call. */
-export async function getDb(): Promise<Db> {
+/**
+ * The unscoped connection: per request on Workers; elsewhere shared, connected, migrated and (if empty) seeded
+ * on first call. It is not limited to a tenant, so only sign-in, token lookups and provisioning may use it.
+ */
+export async function rootDb(): Promise<Db> {
   const mode = dbMode();
   if (mode === "workers") return workersDb();
   const h = holder.__tabletapDb!;
@@ -126,24 +131,14 @@ export async function getDb(): Promise<Db> {
   return (await h.promise).db;
 }
 
-/**
- * Run a read for a live screen so it sees the latest writes. On Workers, Hyperdrive caches plain read
- * queries for up to a minute, so a polling screen kept showing old orders after a write. Queries inside a
- * transaction are never cached, so on Workers the read runs in one; elsewhere it runs as is.
- */
-export async function freshRead<T>(fn: () => Promise<T>): Promise<T> {
-  if (dbMode() !== "workers") return fn();
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  const { ctx } = await getCloudflareContext({ async: true });
-  const db = await workersDb();
-  return db.transaction(async (tx) => {
-    perRequest.set(ctx, Promise.resolve(tx as unknown as Db));
-    try {
-      return await fn();
-    } finally {
-      perRequest.set(ctx, Promise.resolve(db));
-    }
-  });
+/** The running tenant's transaction, or the unscoped connection when no scope is open. */
+export async function getDb(): Promise<Db> {
+  return scopedDb() ?? rootDb();
+}
+
+/** Run `fn` with row-level security limiting every query to one outlet, organization or campus. */
+export function withTenant<T>(scope: Scope, fn: () => Promise<T>): Promise<T> {
+  return withScope(rootDb, scope, fn);
 }
 
 /** Close the shared connection (scripts and tests). */

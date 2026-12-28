@@ -3,6 +3,7 @@
 
 Usage: python3 scripts/shoot.py OUT_DIR [BASE_URL]
 Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Staff pages sign in with the demo OTP.
+ONLY=home,pricing limits it to those pages; every name is in `pages` below.
 """
 import json
 import os
@@ -65,10 +66,13 @@ def staff_cookie(phone):
     raise RuntimeError("no tt_staff cookie")
 
 
-def first_table_path():
-    req = urllib.request.Request(BASE + "/", headers={"User-Agent": UA})
-    html = retry(lambda: urllib.request.urlopen(req, timeout=40).read()).decode("utf-8", "replace")
-    m = re.search(r'/t/[A-Za-z0-9_-]{10,}', html)
+def demo_table_path():
+    """/demo/T1 redirects to the table's current token, whatever it is."""
+    req = urllib.request.Request(BASE + "/demo/T1", headers={"User-Agent": UA})
+    def go():
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return r.geturl()
+    m = re.search(r"/t/[A-Za-z0-9_-]{10,}", retry(go))
     return m.group(0) if m else None
 
 
@@ -97,11 +101,12 @@ def shoot(name, path, viewport, cookie=None, full=True):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    table = first_table_path()
-    cookies = {role: staff_cookie(phone) for role, phone in STAFF.items()}
+    only = set(os.environ.get("ONLY", "").split(",")) - {""}
+    public = ["features", "solutions", "pricing", "demo", "security", "contact", "privacy", "terms", "refunds"]
     pages = [
         ("home", "/", None),
-        ("table", table, None),
+        *[(name, f"/{name}", None) for name in public],
+        ("table", demo_table_path() if not only or "table" in only else None, None),
         ("cafeteria", "/cafeteria", None),
         ("login", "/login", None),
         ("signin", "/auth/sign-in", None),
@@ -114,7 +119,9 @@ def main():
         ("institution", "/institution", "owner"),
         ("cafqueue", "/cafeteria/queue", "kitchen"),
     ]
-    only = set(os.environ.get("ONLY", "").split(",")) - {""}
+    # Sign in only as the roles the chosen pages need.
+    roles = {role for name, _, role in pages if role and (not only or name in only)}
+    cookies = {role: staff_cookie(STAFF[role]) for role in roles}
     jobs = []
     for name, path, role in pages:
         if not path or (only and name not in only):

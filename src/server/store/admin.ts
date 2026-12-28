@@ -2,19 +2,20 @@
  * Owner and manager use cases: tables and their QR tokens, the menu editor, and restaurant settings.
  * Callers check the role first (see src/server/session.ts); every query here is scoped to the restaurant.
  */
-import { and, asc, eq, max, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, max, sql } from "drizzle-orm";
 import {
   isValidHttpsUrl,
   isValidVpa,
+  parseMenuImport,
   slugify,
   validateMenuItem,
   type Menu,
   type MenuItem,
   type MenuItemInput,
 } from "@/domain";
-import { getDb, schema as s, type DbOrTx } from "../db/client";
+import { getDb, rootDb, schema as s, type DbOrTx } from "../db/client";
 import { StoreError } from "./errors";
-import { insertMenuItem, loadMenu, newToken } from "./repo";
+import { insertMenuItem, loadMenu, newToken, loadRestaurant } from "./repo";
 
 export interface TableWithToken {
   id: string;
@@ -23,16 +24,32 @@ export interface TableWithToken {
   qrToken: string;
 }
 
+export interface TokenTable {
+  tableId: string;
+  restaurantId: string;
+  label: string;
+  /** False while the outlet is a draft or the business is suspended: only its own staff may preview it. */
+  open: boolean;
+}
+
 /** The table a QR token points at. Unknown or rotated tokens are a 404. */
-export async function tableForToken(token: string): Promise<{ tableId: string; restaurantId: string; label: string }> {
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) throw new StoreError(404, "This QR code is not valid any more. Ask staff for help.");
-  const db = await getDb();
+export async function tableForToken(token: string): Promise<TokenTable> {
+  const invalid = new StoreError(404, "This QR code is not valid any more. Ask staff for help.");
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) throw invalid;
+  const db = await rootDb();
   const [row] = await db
-    .select({ id: s.tables.id, restaurantId: s.tables.restaurantId, label: s.tables.label })
+    .select({ table: s.tables, status: s.restaurants.status, organization: s.organizations.status })
     .from(s.tables)
+    .innerJoin(s.restaurants, eq(s.restaurants.id, s.tables.restaurantId))
+    .leftJoin(s.organizations, eq(s.organizations.id, s.restaurants.organizationId))
     .where(and(eq(s.tables.qrToken, token), eq(s.tables.active, true)));
-  if (!row) throw new StoreError(404, "This QR code is not valid any more. Ask staff for help.");
-  return { tableId: row.id, restaurantId: row.restaurantId, label: row.label };
+  if (!row) throw invalid;
+  return {
+    tableId: row.table.id,
+    restaurantId: row.table.restaurantId,
+    label: row.table.label,
+    open: row.status === "published" && row.organization !== "suspended",
+  };
 }
 
 export async function listTablesWithTokens(restaurantId: string): Promise<TableWithToken[]> {
@@ -80,6 +97,10 @@ export async function addTable(restaurantId: string, input: { label: string; sea
 export async function ownerMenu(restaurantId: string): Promise<Menu> {
   return loadMenu(await getDb(), restaurantId);
 }
+
+const MAX_IMPORT_ERRORS_SHOWN = 5;
+/** Pasted lists have no prep time, so new dishes start with a middle-of-the-road estimate the owner can edit. */
+const IMPORT_PREP_MINUTES = 15;
 
 const uniqueId = (base: string) => `${base}-${newToken().slice(0, 6).toLowerCase().replace(/[^a-z0-9]/g, "x")}`;
 
@@ -225,6 +246,63 @@ export async function deleteMenuItem(restaurantId: string, itemId: string): Prom
   if (res.length === 0) throw new StoreError(404, "Unknown dish");
 }
 
+/** Add a pasted price list in one go. Categories are matched by name; nothing is saved if any line is wrong. */
+export async function importMenu(restaurantId: string, text: string): Promise<{ dishes: number; categories: number }> {
+  const { dishes, errors } = parseMenuImport(text);
+  if (errors.length) throw new StoreError(400, errors.slice(0, MAX_IMPORT_ERRORS_SHOWN).join(" "));
+  if (dishes.length === 0) throw new StoreError(400, "Paste at least one dish.");
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const menu = await loadMenu(tx, restaurantId);
+    const byName = new Map(menu.categories.map((c) => [c.name.toLowerCase(), c.id]));
+    const taken = new Set(menu.items.map((i) => `${i.categoryId}|${i.name.toLowerCase()}`));
+    const known = byName.size;
+    let sortOrder = menu.items.length;
+    for (const dish of dishes) {
+      const key = dish.category.toLowerCase();
+      const categoryId = byName.get(key) ?? uniqueId(slugify(dish.category));
+      if (!byName.has(key)) {
+        await tx.insert(s.menuCategories).values({ id: categoryId, restaurantId, name: dish.category, sortOrder: byName.size + 1 });
+        byName.set(key, categoryId);
+      }
+      if (taken.has(`${categoryId}|${dish.name.toLowerCase()}`)) {
+        throw new StoreError(409, `${dish.name} is already on the menu in ${dish.category}. Remove that line and try again.`);
+      }
+      const item = toItem(uniqueId(slugify(dish.name)), {
+        categoryId,
+        name: dish.name,
+        description: "",
+        veg: dish.veg,
+        spice: 0,
+        station: dish.station,
+        prepMinutes: IMPORT_PREP_MINUTES,
+        allergens: [],
+        variants: [{ name: "Regular", price: dish.price }],
+        available: true,
+      });
+      await insertMenuItem(tx, restaurantId, item, ++sortOrder);
+    }
+    return { dishes: dishes.length, categories: byName.size - known };
+  });
+}
+
+/** Take a table off the floor. Its history stays; its QR code stops working. */
+export async function removeTable(restaurantId: string, tableId: string): Promise<{ label: string }> {
+  const db = await getDb();
+  const [open] = await db
+    .select({ id: s.tableSessions.id })
+    .from(s.tableSessions)
+    .where(and(eq(s.tableSessions.tableId, tableId), isNull(s.tableSessions.closedAt)));
+  if (open) throw new StoreError(409, "Guests are sitting at that table. Close their bill first.");
+  const [row] = await db
+    .update(s.tables)
+    .set({ active: false, qrToken: newToken() })
+    .where(and(eq(s.tables.id, tableId), eq(s.tables.restaurantId, restaurantId), eq(s.tables.active, true)))
+    .returning({ label: s.tables.label });
+  if (!row) throw new StoreError(404, "Unknown table");
+  return row;
+}
+
 // Restaurant settings ---------------------------------------------------------------------------------
 
 const MAX_TAX_PERCENT = 100;
@@ -249,14 +327,16 @@ export async function updateOwnerSettings(
     patch.taxPercent = input.taxPercent;
   }
 
+  const db = await getDb();
   if (input.upiVpa !== undefined) {
     const vpa = input.upiVpa.trim();
-    if (!isValidVpa(vpa)) throw new StoreError(400, "Enter a valid UPI ID, like name@bank");
+    // A real outlet may leave it empty to take no UPI from the guest page. The demo always shows its placeholder.
+    const mayBeEmpty = !(await loadRestaurant(db, restaurantId)).isDemo;
+    if (!(vpa === "" && mayBeEmpty) && !isValidVpa(vpa)) throw new StoreError(400, "Enter a valid UPI ID, like name@bank");
     patch.upiVpa = vpa;
   }
 
   if (Object.keys(patch).length === 0) return;
-  const db = await getDb();
   const res = await db
     .update(s.restaurants)
     .set(patch)

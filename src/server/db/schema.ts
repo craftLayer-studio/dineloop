@@ -3,6 +3,7 @@
  * and every query in the store filters by it. Money is integer paise; times are UTC timestamptz.
  */
 import { sql } from "drizzle-orm";
+import type { BillingCycle, BusinessCategory, OutletStatus, PlanId, StaffRole, SubscriptionStatus } from "@/domain";
 import {
   boolean,
   doublePrecision,
@@ -19,6 +20,43 @@ import {
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 
+// Organizations, people and access -------------------------------------------------------------------
+
+/** Someone with an email account. `id` is the Neon Auth user id; name and email are copied at sign-in. */
+export const appUsers = pgTable("app_users", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+/** The paying business. Everything a customer owns hangs off one organization. */
+export const organizations = pgTable("organizations", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  legalName: text("legal_name"),
+  category: text("category").$type<BusinessCategory>().notNull().default("restaurant"),
+  gstin: text("gstin"),
+  phone: text("phone"),
+  status: text("status").$type<"active" | "suspended">().notNull().default("active"),
+  isDemo: boolean("is_demo").notNull().default(false),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const brands = pgTable(
+  "brands",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("brands_organization").on(t.organizationId)],
+);
+
+/** An outlet. The table keeps its original name because every tenant row already points at `restaurant_id`. */
 export const restaurants = pgTable("restaurants", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -29,8 +67,107 @@ export const restaurants = pgTable("restaurants", {
   upiVpa: text("upi_vpa").notNull(),
   isDemo: boolean("is_demo").notNull().default(false),
   googleReviewUrl: text("google_review_url"),
+  organizationId: text("organization_id").references(() => organizations.id, { onDelete: "restrict" }),
+  brandId: text("brand_id").references(() => brands.id, { onDelete: "set null" }),
+  /** Guests can order only at a published outlet. */
+  status: text("status").$type<OutletStatus>().notNull().default("published"),
+  phone: text("phone"),
+  address: text("address"),
+  pinCode: text("pin_code"),
+  fssaiLicense: text("fssai_license"),
   createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [index("restaurants_organization").on(t.organizationId)]);
+
+/** Who belongs to an organization and as what. The only source of tenant access for email accounts. */
+export const organizationMembers = pgTable(
+  "organization_members",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => appUsers.id, { onDelete: "cascade" }),
+    role: text("role").$type<StaffRole>().notNull(),
+    /** One outlet only, or null for every outlet of the organization. */
+    restaurantId: text("restaurant_id").references(() => restaurants.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("organization_members_org_user").on(t.organizationId, t.userId),
+    index("organization_members_user").on(t.userId),
+  ],
+);
+
+/** An emailed or shared invitation. Only the hash of the token is stored. */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role").$type<StaffRole>().notNull(),
+    restaurantId: text("restaurant_id").references(() => restaurants.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    acceptedAt: ts("accepted_at"),
+    revokedAt: ts("revoked_at"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("invitations_organization").on(t.organizationId)],
+);
+
+/** What the organization pays DineLoop. Never mixed with guest payments. */
+export const subscriptions = pgTable("subscriptions", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id")
+    .notNull()
+    .unique()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  plan: text("plan").$type<PlanId>().notNull(),
+  cycle: text("cycle").$type<BillingCycle>().notNull().default("monthly"),
+  status: text("status").$type<SubscriptionStatus>().notNull(),
+  trialEndsAt: ts("trial_ends_at"),
+  currentPeriodEnd: ts("current_period_end"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
 });
+
+/** Append-only record of who changed what. The application role can insert and read, never edit. */
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id"),
+    actorId: text("actor_id").notNull(),
+    actorName: text("actor_name").notNull(),
+    action: text("action").notNull(),
+    target: text("target"),
+    detail: jsonb("detail").$type<Record<string, string | number | boolean | null>>(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("audit_logs_organization_created").on(t.organizationId, t.createdAt)],
+);
+
+/** Fixed-window counters shared by every Worker instance. */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    resetAt: ts("reset_at").notNull(),
+  },
+  (t) => [index("rate_limits_reset").on(t.resetAt)],
+);
+
+// Restaurant staff, tables and menu --------------------------------------------------------------------
 
 export const staffUsers = pgTable(
   "staff_users",
@@ -41,8 +178,10 @@ export const staffUsers = pgTable(
       .references(() => restaurants.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     phone: text("phone").notNull(),
-    role: text("role").$type<"owner" | "manager" | "waiter" | "kitchen">().notNull(),
+    role: text("role").$type<StaffRole>().notNull(),
     active: boolean("active").notNull().default(true),
+    /** Raised by "sign out everywhere"; a session cookie from an older epoch stops working. */
+    sessionEpoch: integer("session_epoch").notNull().default(0),
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [uniqueIndex("staff_users_restaurant_phone").on(t.restaurantId, t.phone)],
@@ -304,8 +443,9 @@ export const payments = pgTable(
     createdAt: ts("created_at").notNull(),
   },
   (t) => [
-    // At most one successful payment per share.
+    // At most one successful payment per share, and at most one waiting for staff to check.
     uniqueIndex("payments_one_success").on(t.billShareId).where(sql`${t.status} = 'succeeded'`),
+    uniqueIndex("payments_one_pending").on(t.billShareId).where(sql`${t.status} = 'pending'`),
   ],
 );
 
@@ -508,6 +648,7 @@ export const outbox = pgTable(
 /** Cafeteria / campus / workplace site. Separate tenant from restaurant tables. */
 export const cafeteriaSites = pgTable("cafeteria_sites", {
   id: text("id").primaryKey(),
+  organizationId: text("organization_id").references(() => organizations.id, { onDelete: "restrict" }),
   name: text("name").notNull(),
   city: text("city").notNull(),
   isDemo: boolean("is_demo").notNull().default(false),

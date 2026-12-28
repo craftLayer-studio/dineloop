@@ -4,6 +4,7 @@ import {
   cafeteriaOutletView,
   cafeteriaQueue,
   cafeteriaSiteView,
+  campusCounters,
   confirmCafeteriaCounterPayment,
   institutionReport,
   MAX_DAILY_CAP_PAISE,
@@ -239,7 +240,9 @@ describe("cafeteria store", () => {
 
     const site = await cafeteriaSiteView(NOW);
     expect(site.outlets.map((o) => o.id)).not.toContain(outletId);
-    await expectStatus(() => cafeteriaOutletView(token, NOW), 404);
+    await expectStatus(() => cafeteriaOutletView(token, NOW), 409);
+    // Staff still see it, so they can finish the orders it already has.
+    expect((await campusCounters()).find((o) => o.id === outletId)).toMatchObject({ active: false });
 
     const restored = await setCafeteriaOutletActive(outletId, true, NOW);
     expect(restored.byOutlet.find((o) => o.outletId === outletId)?.active).toBe(true);

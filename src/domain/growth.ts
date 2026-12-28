@@ -208,7 +208,10 @@ export function prizeChances(prizes: readonly WheelPrize[] = WHEEL_PRIZES): { id
 
 export type ReviewRoute = "google" | "owner" | "none";
 
-/** 4-5 stars: invite to post on Google (if the owner set a link). 1-3 stars: private alert to the owner. */
+/**
+ * What a review sets off on our side: 1-3 stars alert the owner, 4-5 stars do not. Every guest gets the same Google
+ * link whatever they rated, because Google does not allow asking only happy guests.
+ */
 export function routeReview(rating: number, googleReviewUrl?: string | null): ReviewRoute {
   if (rating <= 3) return "owner";
   return googleReviewUrl ? "google" : "none";

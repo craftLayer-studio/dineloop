@@ -1,22 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { RateLimiter } from "./rate-limit";
+import { rootDb, schema } from "./db/client";
+import { hitLimit } from "./rate-limit";
 
-describe("RateLimiter", () => {
-  it("allows up to max hits per window, then blocks until the window slides", () => {
-    const rl = new RateLimiter();
-    const limit = { max: 3, windowMs: 1000 };
-    expect(rl.hit("k", limit, 0).ok).toBe(true);
-    expect(rl.hit("k", limit, 100).ok).toBe(true);
-    expect(rl.hit("k", limit, 200).ok).toBe(true);
-    const blocked = rl.hit("k", limit, 300);
-    expect(blocked).toEqual({ ok: false, retryAfterSeconds: 1 });
-    expect(rl.hit("other", limit, 300).ok).toBe(true);
-    expect(rl.hit("k", limit, 1001).ok).toBe(true);
+const LIMIT = { max: 3, windowMs: 1000 };
+const T = Date.UTC(2026, 11, 28);
+
+describe("hitLimit", () => {
+  it("allows up to max hits per window, then blocks until the window resets", async () => {
+    for (const ms of [0, 100, 200]) expect(await hitLimit("a", LIMIT, T + ms)).toBeUndefined();
+    expect(await hitLimit("a", LIMIT, T + 300)).toBe(1);
+    expect(await hitLimit("b", LIMIT, T + 300)).toBeUndefined();
+    expect(await hitLimit("a", LIMIT, T + 1001)).toBeUndefined();
   });
 
-  it("caps memory by pruning old keys", () => {
-    const rl = new RateLimiter(5);
-    for (let i = 0; i < 20; i++) rl.hit(`k${i}`, { max: 1, windowMs: 10 }, i * 100);
-    expect(rl.hit("k19", { max: 1, windowMs: 10 }, 1900).ok).toBe(false);
+  it("counts parallel hits exactly", async () => {
+    const results = await Promise.all(Array.from({ length: 10 }, () => hitLimit("burst", LIMIT, T)));
+    expect(results.filter((r) => r === undefined)).toHaveLength(LIMIT.max);
+  });
+
+  it("stores hashed keys only", async () => {
+    await hitLimit("otp:203.0.113.9:+919800000001", LIMIT, T);
+    const rows = await (await rootDb()).select().from(schema.rateLimits);
+    expect(JSON.stringify(rows)).not.toMatch(/203\.0\.113\.9|9800000001/);
   });
 });

@@ -107,6 +107,8 @@ export interface BillPart {
   index: number;
   amount: Paise;
   payment?: PartPayment;
+  /** The guest says they paid; staff have not confirmed the money arrived. Never counts as paid. */
+  claimed?: PartPayment;
 }
 
 export interface Bill {
@@ -135,9 +137,18 @@ export function createBill(params: {
   };
 }
 
-/** A bill can be re-split or re-tipped only while no share has been paid. */
+/** A bill can be re-split or re-tipped only while no share has been paid or is waiting to be checked. */
 export function canRevise(bill: Bill): boolean {
-  return bill.parts.every((p) => !p.payment);
+  return bill.parts.every((p) => !p.payment && !p.claimed);
+}
+
+/** Record that a guest says they paid a share. */
+export function claimPart(bill: Bill, index: number, method: PaymentMethod, at: number): Bill {
+  const part = bill.parts[index];
+  if (!part) throw new Error(`No share ${index + 1} on this bill`);
+  if (part.payment) throw new Error(`Share ${index + 1} is already paid`);
+  if (part.claimed) throw new Error(`Staff are already checking share ${index + 1}`);
+  return { ...bill, parts: bill.parts.map((p) => (p.index === index ? { ...p, claimed: { method, at } } : p)) };
 }
 
 export function payPart(bill: Bill, index: number, method: PaymentMethod, at: number): Bill {
@@ -146,7 +157,7 @@ export function payPart(bill: Bill, index: number, method: PaymentMethod, at: nu
   if (part.payment) throw new Error(`Share ${index + 1} is already paid`);
   return {
     ...bill,
-    parts: bill.parts.map((p) => (p.index === index ? { ...p, payment: { method, at } } : p)),
+    parts: bill.parts.map((p) => (p.index === index ? { index: p.index, amount: p.amount, payment: { method, at } } : p)),
   };
 }
 

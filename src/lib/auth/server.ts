@@ -27,6 +27,18 @@ function cookieSecret(): string {
 
 let authInstance: NeonAuth | undefined;
 
+type EmailOtpAnswer = { error: { message?: string } | null };
+
+/** The email code endpoints. The library serves them but leaves them out of its types. */
+type EmailOtp = {
+  sendVerificationOtp(input: { email: string; type: "email-verification" }): Promise<EmailOtpAnswer>;
+  verifyEmail(input: { email: string; otp: string }): Promise<EmailOtpAnswer>;
+};
+
+export function getEmailOtp(): EmailOtp {
+  return (getAuth() as unknown as { emailOtp: EmailOtp }).emailOtp;
+}
+
 /** Managed Better Auth for this Neon branch. Browser calls go through `/api/auth/*`. */
 export function getAuth(): NeonAuth {
   if (!authInstance) {

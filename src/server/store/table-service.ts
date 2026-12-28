@@ -7,10 +7,12 @@ import {
   buildOrderItems,
   canRevise,
   canSetItemKitchenStatus,
+  claimPart,
   computeBill,
   createBill,
   createOrder,
   deriveTableState,
+  formatINR,
   InvalidTransitionError,
   isFullyPaid,
   isValidEmail,
@@ -41,7 +43,7 @@ import {
 } from "@/domain";
 import { getDb, schema as s, type DbOrTx, type Tx } from "../db/client";
 import { StoreError } from "./errors";
-import { guestGrowth, onVisitPaid, visitDiscount, type GuestGrowth } from "./growth";
+import { guestGrowth, onVisitPaid, settleCoupon, visitDiscount, type GuestGrowth } from "./growth";
 import {
   insertOrder,
   insertPayment,
@@ -59,6 +61,7 @@ import {
   saveBill,
   saveItemKitchenStatus,
   saveOrderStatus,
+  settlePending,
   toDate,
   toMs,
   toRequest,
@@ -165,7 +168,7 @@ export async function guestView(tableId: string, sessionId: string, now = Date.n
       .select()
       .from(s.reviews)
       .where(and(eq(s.reviews.restaurantId, rid), eq(s.reviews.sessionId, session.id))),
-    guestGrowth(db, rid, session.id),
+    guestGrowth(db, rid, session.id, now),
   ]);
   return {
     restaurant,
@@ -190,7 +193,7 @@ export async function placeOrder(tableId: string, sessionId: string, cart: Cart,
     requireOpen(session);
     const rid = table.restaurantId;
     const bill = await loadBill(tx, rid, session.id);
-    if (bill && !canRevise(bill)) throw new StoreError(409, "Payment has started; ask staff to add items.");
+    if (bill && !canRevise(bill)) throw new StoreError(409, "This bill is already being paid. Once it is settled, scan the code again to order more.");
     const built = buildOrderItems(await loadMenu(tx, rid), cart);
     if (!built.ok) throw new StoreError(400, built.errors.join("; "));
     const order = createOrder({ id: newId("ord"), restaurantId: rid, tableId: table.id, sessionId: session.id, items: built.items, at: now });
@@ -356,56 +359,109 @@ export async function prepareBill(
     } catch (err) {
       throw new StoreError(400, err instanceof Error ? err.message : "Invalid bill");
     }
+    if (bill.summary.total === 0) throw new StoreError(409, "The coupon covers everything, so there is nothing to pay. Your waiter closes the table.");
     await saveBill(tx, rid, bill);
     return bill;
   });
 }
 
+/** Close the visit once every share is paid: free the table, clear requests, award loyalty. */
+async function closeIfPaid(tx: Tx, restaurantId: string, session: TableSession, bill: Bill, now: number): Promise<void> {
+  if (!isFullyPaid(bill)) return;
+  await tx.update(s.tableSessions).set({ closedAt: toDate(now) }).where(eq(s.tableSessions.id, session.id));
+  await tx
+    .update(s.serviceRequests)
+    .set({ resolvedAt: toDate(now), resolvedBy: "system" })
+    .where(and(eq(s.serviceRequests.sessionId, session.id), isNull(s.serviceRequests.resolvedAt)));
+  await onVisitPaid(tx, restaurantId, session.id, bill, now);
+}
+
+/** The bill of an open visit, or the error a pay action should show. */
+async function billToPay(tx: Tx, restaurantId: string, session: TableSession): Promise<Bill> {
+  requireOpen(session);
+  const bill = await loadBill(tx, restaurantId, session.id);
+  if (!bill) throw new StoreError(409, "Prepare the bill first.");
+  return bill;
+}
+
+/** Refuse when the share is no longer the amount the person was looking at, for example after another phone split again. */
+function requireAmount(bill: Bill, partIndex: number, amount: number | undefined): void {
+  const part = bill.parts[partIndex];
+  if (amount !== undefined && part && part.amount !== amount) {
+    throw new StoreError(409, `The bill has changed. This share is now ${formatINR(part.amount)}.`);
+  }
+}
+
+function orConflict<T>(fn: () => T): T {
+  try {
+    return fn();
+  } catch (err) {
+    throw new StoreError(409, err instanceof Error ? err.message : "Payment failed");
+  }
+}
+
 /**
- * Record payment of one share. This trusts the guest's tap (simulated payments); in M2 a share is marked paid
- * only by a gateway webhook, or by staff for cash.
+ * A guest says they paid one share. In the demo that simulates a payment. At a real restaurant it only asks staff
+ * to check: the share stays unpaid until `collectPayment` confirms the money.
  */
 export async function payShare(
   tableId: string,
   sessionId: string,
-  opts: { partIndex: number; method: PaymentMethod; receiptEmail?: string; confirmedBy?: string },
+  opts: { partIndex: number; method: PaymentMethod; amount?: number; receiptEmail?: string },
   now = Date.now(),
 ): Promise<Bill> {
   return withVisit(tableId, sessionId, async (tx, { table, session }) => {
-    requireOpen(session);
     const rid = table.restaurantId;
-    const existing = await loadBill(tx, rid, session.id);
-    if (!existing) throw new StoreError(409, "Prepare the bill first.");
+    const existing = await billToPay(tx, rid, session);
     if (opts.receiptEmail !== undefined && !isValidEmail(opts.receiptEmail)) {
       throw new StoreError(400, "That email address does not look right.");
     }
-    let bill: Bill;
-    try {
-      bill = payPart(existing, opts.partIndex, opts.method, now);
-    } catch (err) {
-      throw new StoreError(409, err instanceof Error ? err.message : "Payment failed");
-    }
-    await insertPayment(tx, rid, bill, opts.partIndex, opts.method, now, opts.confirmedBy);
+    requireAmount(existing, opts.partIndex, opts.amount);
+    const { isDemo } = await loadRestaurant(tx, rid);
+    let bill = orConflict(() => (isDemo ? payPart : claimPart)(existing, opts.partIndex, opts.method, now));
+    await insertPayment(tx, rid, bill, opts.partIndex, opts.method, now, isDemo ? {} : { status: "pending", gateway: "manual" });
     if (opts.receiptEmail) {
       bill = { ...bill, receiptEmail: opts.receiptEmail };
       await tx.update(s.bills).set({ receiptEmail: opts.receiptEmail }).where(eq(s.bills.id, bill.id));
     }
-    if (isFullyPaid(bill)) {
-      await tx.update(s.tableSessions).set({ closedAt: toDate(now) }).where(eq(s.tableSessions.id, session.id));
-      await tx
-        .update(s.serviceRequests)
-        .set({ resolvedAt: toDate(now), resolvedBy: "system" })
-        .where(and(eq(s.serviceRequests.sessionId, session.id), isNull(s.serviceRequests.resolvedAt)));
-      await onVisitPaid(tx, rid, session.id, bill, now);
-    }
+    await closeIfPaid(tx, rid, session, bill, now);
     return bill;
   });
 }
 
+async function requireOwnTable(restaurantId: string, tableId: string): Promise<void> {
+  const table = await loadTable(await getDb(), tableId);
+  if (table.restaurantId !== restaurantId) throw new StoreError(404, "Unknown table");
+}
+
 /**
- * Staff records cash for one unpaid share. Reuses payShare (visit lock, split lock, close-on-paid).
- * The table must belong to the signed-in staff member's restaurant.
+ * Staff confirm the money for one share arrived, whether the guest reported it first or paid at the counter.
+ * The confirming staff member is stored on the payment.
  */
+export async function collectPayment(
+  restaurantId: string,
+  tableId: string,
+  sessionId: string,
+  partIndex: number,
+  method: PaymentMethod,
+  now = Date.now(),
+  actor = "staff",
+  amount?: number,
+): Promise<Bill> {
+  await requireOwnTable(restaurantId, tableId);
+  return withVisit(tableId, sessionId, async (tx, { session }) => {
+    const existing = await billToPay(tx, restaurantId, session);
+    requireAmount(existing, partIndex, amount);
+    const bill = orConflict(() => payPart(existing, partIndex, method, now));
+    if (!(await settlePending(tx, bill.id, partIndex, "succeeded", actor, method))) {
+      await insertPayment(tx, restaurantId, bill, partIndex, method, now, { gateway: "manual", confirmedBy: actor });
+    }
+    await closeIfPaid(tx, restaurantId, session, bill, now);
+    return bill;
+  });
+}
+
+/** Staff took cash for one share. */
 export async function collectCash(
   restaurantId: string,
   tableId: string,
@@ -414,9 +470,63 @@ export async function collectCash(
   now = Date.now(),
   actor?: string,
 ): Promise<Bill> {
-  const table = await loadTable(await getDb(), tableId);
-  if (table.restaurantId !== restaurantId) throw new StoreError(404, "Unknown table");
-  return payShare(tableId, sessionId, { partIndex, method: "cash", confirmedBy: actor }, now);
+  return collectPayment(restaurantId, tableId, sessionId, partIndex, "cash", now, actor);
+}
+
+/** Staff could not find the money a guest reported. The share can be paid again. */
+export async function rejectPayment(
+  restaurantId: string,
+  tableId: string,
+  sessionId: string,
+  partIndex: number,
+  actor: string,
+): Promise<Bill> {
+  await requireOwnTable(restaurantId, tableId);
+  return withVisit(tableId, sessionId, async (tx, { session }) => {
+    const bill = await billToPay(tx, restaurantId, session);
+    if (!(await settlePending(tx, bill.id, partIndex, "failed", actor))) throw new StoreError(409, "There is no payment to check on this share.");
+    return (await loadBill(tx, restaurantId, session.id))!;
+  });
+}
+
+/** Staff make the bill for a table that did not do it on a phone. An existing bill keeps its tip and split. */
+export async function staffBill(restaurantId: string, tableId: string, sessionId: string, now = Date.now()): Promise<Bill> {
+  await requireOwnTable(restaurantId, tableId);
+  const existing = await loadBill(await getDb(), restaurantId, sessionId);
+  return prepareBill(tableId, sessionId, { tipPercent: existing?.summary.tipPercent ?? 0, splitCount: existing?.parts.length ?? 1 }, now);
+}
+
+/**
+ * Staff free a table without a fully paid bill: guests who left without ordering, walked out, or whose coupon
+ * covered everything. Nothing is marked as paid. Returns what was left unpaid, for the activity log.
+ */
+export async function closeVisit(
+  restaurantId: string,
+  tableId: string,
+  sessionId: string,
+  now = Date.now(),
+  actor = "staff",
+): Promise<{ label: string; unpaid: number }> {
+  await requireOwnTable(restaurantId, tableId);
+  return withVisit(tableId, sessionId, async (tx, { table, session }) => {
+    requireOpen(session);
+    const orders = await loadOrders(tx, restaurantId, { sessionIds: [session.id] });
+    if (orders.some((o) => ACTIVE.includes(o.status))) throw new StoreError(409, "Serve or cancel the open orders of this table first.");
+    const bill = await loadBill(tx, restaurantId, session.id);
+    if (bill?.parts.some((p) => p.claimed)) throw new StoreError(409, "A guest says they paid. Confirm or refuse that payment first.");
+    const { taxPercent } = await loadRestaurant(tx, restaurantId);
+    const plain = computeBill(orders, { taxPercent, tipPercent: 0 });
+    const discount = await visitDiscount(tx, restaurantId, session.id, plain.subtotal, now);
+    const owed = discount ? computeBill(orders, { taxPercent, tipPercent: 0, discount }).total : plain.total;
+    const unpaid = bill ? bill.parts.reduce((sum, p) => sum + (p.payment ? 0 : p.amount), 0) : owed;
+    await settleCoupon(tx, restaurantId, session.id, discount !== undefined && owed === 0, now);
+    await tx.update(s.tableSessions).set({ closedAt: toDate(now) }).where(eq(s.tableSessions.id, session.id));
+    await tx
+      .update(s.serviceRequests)
+      .set({ resolvedAt: toDate(now), resolvedBy: actor })
+      .where(and(eq(s.serviceRequests.sessionId, session.id), isNull(s.serviceRequests.resolvedAt)));
+    return { label: table.label, unpaid };
+  });
 }
 
 export async function addReview(
@@ -462,7 +572,7 @@ export async function addReview(
         createdAt: toDate(now),
       });
     }
-    return { ...review, routedTo: route, googleReviewUrl: route === "google" ? restaurant.googleReviewUrl : undefined };
+    return { ...review, routedTo: route, googleReviewUrl: restaurant.googleReviewUrl };
   });
 }
 
@@ -473,7 +583,10 @@ export interface FloorTable {
   openedAt?: number;
   activeOrders: number;
   billDue?: number;
-  unpaidShares?: { index: number; amount: number }[];
+  /** Something was ordered and nothing waits for confirmation, so staff can make the bill. */
+  canBill: boolean;
+  /** `claimed` is set when the guest says this share is paid and staff should check. */
+  unpaidShares?: { index: number; amount: number; claimed?: PaymentMethod }[];
 }
 
 export interface StaffView {
@@ -512,8 +625,9 @@ export async function staffView(restaurantId: string, now = Date.now()): Promise
       sessionId: session?.id,
       openedAt: session?.openedAt,
       activeOrders: orders.filter((o) => ACTIVE.includes(o.status)).length,
+      canBill: !bill && orders.some((o) => o.status !== "cancelled") && !orders.some((o) => o.status === "placed"),
       billDue: bill ? bill.parts.reduce((sum, p) => sum + (p.payment ? 0 : p.amount), 0) : undefined,
-      unpaidShares: bill ? bill.parts.filter((p) => !p.payment).map((p) => ({ index: p.index, amount: p.amount })) : undefined,
+      unpaidShares: bill ? bill.parts.filter((p) => !p.payment).map((p) => ({ index: p.index, amount: p.amount, claimed: p.claimed?.method })) : undefined,
     };
   });
   return { restaurant, floor, activeOrders, openRequests: requests, now };

@@ -300,7 +300,7 @@ export async function loadOpenRequests(db: DbOrTx, restaurantId: string, session
   return rows.map(toRequest);
 }
 
-/** Bills with their shares and successful payments. */
+/** Bills with their shares, confirmed payments and payments waiting for staff to check. */
 export async function loadBills(
   db: DbOrTx,
   restaurantId: string,
@@ -320,8 +320,12 @@ export async function loadBills(
     ? await db
         .select()
         .from(s.payments)
-        .where(and(inArray(s.payments.billShareId, shares.map((x) => x.id)), eq(s.payments.status, "succeeded")))
+        .where(and(inArray(s.payments.billShareId, shares.map((x) => x.id)), inArray(s.payments.status, ["succeeded", "pending"])))
     : [];
+  const paymentOf = (billShareId: string, status: string) => {
+    const p = pays.find((x) => x.billShareId === billShareId && x.status === status);
+    return p && { method: p.method as PaymentMethod, at: toMs(p.createdAt) };
+  };
   return rows.map(
     (r): Bill => ({
       id: r.id,
@@ -341,12 +345,8 @@ export async function loadBills(
       parts: shares
         .filter((x) => x.billId === r.id)
         .map((x): BillPart => {
-          const p = pays.find((p) => p.billShareId === x.id);
-          return {
-            index: x.index,
-            amount: x.amount,
-            payment: p ? { method: p.method as PaymentMethod, at: toMs(p.createdAt) } : undefined,
-          };
+          const payment = paymentOf(x.id, "succeeded");
+          return { index: x.index, amount: x.amount, payment, claimed: payment ? undefined : paymentOf(x.id, "pending") };
         }),
     }),
   );
@@ -383,7 +383,12 @@ export async function saveBill(db: DbOrTx, restaurantId: string, bill: Bill): Pr
     .values(bill.parts.map((p) => ({ id: shareId(bill.id, p.index), billId: bill.id, index: p.index, amount: p.amount })));
 }
 
-/** Record a successful (simulated) payment for one share. */
+export type PaymentGateway = "simulated" | "manual";
+
+/**
+ * Write a payment row for one share. `succeeded` is only for money that is confirmed: staff collected or checked it,
+ * or it is the demo's simulated payment. A guest's own word is `pending`.
+ */
 export async function insertPayment(
   db: DbOrTx,
   restaurantId: string,
@@ -391,18 +396,34 @@ export async function insertPayment(
   index: number,
   method: PaymentMethod,
   at: number,
-  confirmedBy?: string,
+  opts: { status?: "succeeded" | "pending"; gateway?: PaymentGateway; confirmedBy?: string } = {},
 ): Promise<void> {
-  const part = bill.parts[index];
   await db.insert(s.payments).values({
     id: newId("pay"),
     restaurantId,
     billShareId: shareId(bill.id, index),
     method,
-    amount: part.amount,
-    status: "succeeded",
-    gateway: "simulated",
-    confirmedBy: confirmedBy ?? null,
+    amount: bill.parts[index].amount,
+    status: opts.status ?? "succeeded",
+    gateway: opts.gateway ?? "simulated",
+    confirmedBy: opts.confirmedBy ?? null,
     createdAt: toDate(at),
   });
+}
+
+/** Settle a pending payment. Returns false when there is none, so two staff taps cannot both settle it. */
+export async function settlePending(
+  db: DbOrTx,
+  billId: string,
+  index: number,
+  to: "succeeded" | "failed",
+  staffId: string,
+  method?: PaymentMethod,
+): Promise<boolean> {
+  const rows = await db
+    .update(s.payments)
+    .set({ status: to, confirmedBy: staffId, ...(method ? { method } : {}) })
+    .where(and(eq(s.payments.billShareId, shareId(billId, index)), eq(s.payments.status, "pending")))
+    .returning({ id: s.payments.id });
+  return rows.length > 0;
 }

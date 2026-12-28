@@ -11,6 +11,10 @@ export const DEMO_RESTAURANT: Restaurant = {
   isDemo: true,
 };
 
+/** Same ids as the backfill in drizzle/0006, so a migrated and a freshly seeded database match. */
+export const DEMO_ORGANIZATION_ID = `org-${DEMO_RESTAURANT.id}`;
+export const DEMO_BRAND_ID = `brand-${DEMO_RESTAURANT.id}`;
+
 /** Demo tables. QR tokens are generated randomly at seed time; ids are stable for tests. */
 export const DEMO_TABLES: Table[] = Array.from({ length: 6 }, (_, i) => ({
   id: `t${i + 1}`,

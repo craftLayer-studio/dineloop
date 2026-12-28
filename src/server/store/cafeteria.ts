@@ -18,6 +18,7 @@ import {
 } from "@/domain";
 import { DEMO_CAFETERIA } from "../cafeteria-seed";
 import { getDb, schema as s, type DbOrTx } from "../db/client";
+import { currentSiteId } from "../db/scope";
 import { StoreError } from "./errors";
 import { newId, newToken, toDate, toMs } from "./repo";
 
@@ -101,6 +102,9 @@ export const MAX_DAILY_CAP_PAISE = 1_000_000;
 const EMPLOYEE_CODE = /^[A-Z0-9][A-Z0-9_-]{0,19}$/;
 const ENTITLEMENT_KINDS: readonly EntitlementKind[] = ["full", "part", "none"];
 
+/** The campus this call may use: the one the route opened, otherwise the public demo. */
+const siteId = () => currentSiteId() ?? DEMO_CAFETERIA.id;
+
 function toMenuItem(row: typeof s.cafeteriaMenuItems.$inferSelect): CafeteriaMenuItem {
   return {
     id: row.id,
@@ -150,8 +154,8 @@ async function loadOrderView(orderId: string, now: number): Promise<CafeteriaOrd
 
 export async function cafeteriaSiteView(now = Date.now()): Promise<CafeteriaSiteView> {
   const db = await getDb();
-  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, DEMO_CAFETERIA.id));
-  if (!site) throw new StoreError(404, "Cafeteria demo is not seeded");
+  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, siteId()));
+  if (!site) throw new StoreError(404, "This campus is not set up");
   const outlets = await db
     .select()
     .from(s.cafeteriaOutlets)
@@ -168,16 +172,25 @@ export async function cafeteriaSiteView(now = Date.now()): Promise<CafeteriaSite
   };
 }
 
+/** Every counter of the campus for its staff, paused ones too. */
+export async function campusCounters() {
+  const db = await getDb();
+  const rows = await db.select().from(s.cafeteriaOutlets).where(eq(s.cafeteriaOutlets.siteId, siteId())).orderBy(asc(s.cafeteriaOutlets.sortOrder));
+  return rows.map((o) => ({ id: o.id, name: o.name, active: o.active }));
+}
+
+/** The counter behind a QR token. A paused counter is still found, so diners can follow an order they placed. */
 export async function outletByToken(token: string) {
   const db = await getDb();
   const [outlet] = await db.select().from(s.cafeteriaOutlets).where(eq(s.cafeteriaOutlets.qrToken, token));
-  if (!outlet || !outlet.active) throw new StoreError(404, "This counter link is not valid");
+  if (!outlet) throw new StoreError(404, "This counter link is not valid");
   return outlet;
 }
 
 export async function cafeteriaOutletView(token: string, now = Date.now()): Promise<CafeteriaOutletView> {
   const db = await getDb();
   const outlet = await outletByToken(token);
+  if (!outlet.active) throw new StoreError(409, "This counter is not taking orders right now.");
   const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, outlet.siteId));
   const menu = await db
     .select()
@@ -443,8 +456,8 @@ export async function setCafeteriaOrderStatus(
 
 export async function institutionReport(now = Date.now()): Promise<InstitutionReport> {
   const db = await getDb();
-  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, DEMO_CAFETERIA.id));
-  if (!site) throw new StoreError(404, "Cafeteria demo is not seeded");
+  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, siteId()));
+  if (!site) throw new StoreError(404, "This campus is not set up");
   const dayStart = toDate(startOfDay(now));
   const orders = await db
     .select()
@@ -493,16 +506,16 @@ export async function institutionReport(now = Date.now()): Promise<InstitutionRe
   };
 }
 
-async function requireDemoSite() {
+async function requireSite() {
   const db = await getDb();
-  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, DEMO_CAFETERIA.id));
-  if (!site) throw new StoreError(404, "Cafeteria demo is not seeded");
+  const [site] = await db.select().from(s.cafeteriaSites).where(eq(s.cafeteriaSites.id, siteId()));
+  if (!site) throw new StoreError(404, "This campus is not set up");
   return { db, site };
 }
 
 export async function setCafeteriaOutletActive(outletId: string, active: boolean, now = Date.now()): Promise<InstitutionReport> {
   if (typeof active !== "boolean") throw new StoreError(400, "active must be true or false");
-  const { db, site } = await requireDemoSite();
+  const { db, site } = await requireSite();
   const [outlet] = await db.select().from(s.cafeteriaOutlets).where(eq(s.cafeteriaOutlets.id, outletId));
   if (!outlet || outlet.siteId !== site.id) throw new StoreError(404, "Counter not found");
   await db.update(s.cafeteriaOutlets).set({ active }).where(eq(s.cafeteriaOutlets.id, outlet.id));
@@ -531,7 +544,7 @@ export async function upsertCafeteriaMember(
   const groupId = input.groupId.trim();
   if (!groupId) throw new StoreError(400, "groupId is required");
 
-  const { db, site } = await requireDemoSite();
+  const { db, site } = await requireSite();
   const [group] = await db.select().from(s.entitlementGroups).where(eq(s.entitlementGroups.id, groupId));
   if (!group || group.siteId !== site.id) throw new StoreError(400, "That meal group is not on this campus");
 
@@ -585,7 +598,7 @@ export async function updateEntitlementGroup(
   now = Date.now(),
 ): Promise<InstitutionReport> {
   const patch = normalizeGroupPatch(input);
-  const { db, site } = await requireDemoSite();
+  const { db, site } = await requireSite();
   const [group] = await db.select().from(s.entitlementGroups).where(eq(s.entitlementGroups.id, groupId));
   if (!group || group.siteId !== site.id) throw new StoreError(404, "Meal group not found");
   await db

@@ -6,6 +6,7 @@ import {
   applyCoupon,
   campaignResults,
   captureCustomer,
+  closeVisit,
   growthSummary,
   guestView,
   joinTable,
@@ -91,6 +92,43 @@ describe("growth: CRM, consent, loyalty, wheel, reviews, campaigns", () => {
     expect((await guestView("t6", sessionId, NOW)).growth.customer?.phoneMasked).toBe("+91 ●●●●● ●2233");
   });
 
+  it("does not let someone who types a known number rename the person or withdraw their consent", async () => {
+    const seen = async () => (await listCustomers(RID, NOW)).find((x) => x.phone === "+919811122233")!;
+    await paidVisit("t6", NOW, { phone: "9811122233", marketing: true });
+    const { id: sessionId } = await joinTable("t3", NOW + DAY);
+    await captureCustomer("t3", sessionId, { phone: "9811122233", name: "Someone Else", consentService: false, consentMarketing: false }, NOW + DAY);
+    expect(await seen()).toMatchObject({ name: "Meera Pillai", consent: { service: true, marketing: true } });
+    expect(JSON.stringify((await guestView("t3", sessionId, NOW + DAY)).growth)).not.toContain("Meera");
+    // The same visit may change its mind afterwards.
+    await captureCustomer("t3", sessionId, { phone: "9811122233", consentService: true, consentMarketing: false }, NOW + DAY + 1);
+    expect((await seen()).consent).toEqual({ service: true, marketing: false });
+  });
+
+  it("shows the stamp card reward on the visit that filled the card, and nowhere else", async () => {
+    let last = await paidVisit("t6", NOW, { phone: "9811122233" });
+    for (let i = 1; i < 5; i++) {
+      expect((await guestView("t6", last.sessionId, NOW + i * DAY)).growth.reward).toBeUndefined();
+      last = await paidVisit("t6", NOW + i * DAY, { phone: "9811122233" });
+    }
+    const { reward } = (await guestView("t6", last.sessionId, NOW + 4 * DAY + 2000)).growth;
+    expect(reward).toMatchObject({ label: expect.stringContaining("150"), code: expect.stringMatching(/^JK-/) });
+    const { id: next } = await joinTable("t6", NOW + 5 * DAY);
+    await captureCustomer("t6", next, { phone: "9811122233", consentService: true, consentMarketing: false }, NOW + 5 * DAY);
+    expect((await guestView("t6", next, NOW + 5 * DAY)).growth.reward).toBeUndefined();
+  });
+
+  it("gives a coupon back when staff free the table without payment", async () => {
+    const first = await paidVisit("t6", NOW, { phone: "9811122233" });
+    const { code } = await spinForVisit("t6", first.sessionId, NOW + 2000, () => 0);
+    const { id: sessionId } = await joinTable("t6", NOW + DAY);
+    const order = await placeOrder("t6", sessionId, [{ itemId: "butter-chicken", variantId: "full", qty: 2 }], NOW + DAY);
+    await applyCoupon("t6", sessionId, code, NOW + DAY);
+    for (const to of ["confirmed", "cooking", "ready", "served"] as const) await setOrderStatus(RID, order.id, to, NOW + DAY);
+    await closeVisit(RID, "t6", sessionId, NOW + DAY, "staff-1");
+    const third = await paidVisit("t3", NOW + 2 * DAY, { phone: "9811122233", coupon: code });
+    expect(third.bill.summary.discount).toBeGreaterThan(0);
+  });
+
   it("gives one stamp per paid visit, a bill message to service-consented guests, and one spin per paid visit", async () => {
     const { sessionId } = await paidVisit("t6", NOW, { phone: "9811122233" });
     const view = await guestView("t6", sessionId, NOW + 2000);
@@ -143,7 +181,7 @@ describe("growth: CRM, consent, loyalty, wheel, reviews, campaigns", () => {
     expect(await status(applyCoupon("t6", (await joinTable("t6", NOW + 2 * DAY)).id, won.code, NOW + 2 * DAY))).toBe(409);
   });
 
-  it("routes 4-5 stars to Google and 1-3 stars to a private owner alert", async () => {
+  it("gives every guest the Google link and alerts the owner about 1-3 stars", async () => {
     await updateSettings(RID, { googleReviewUrl: "https://g.page/r/demo/review" });
     const a = await paidVisit("t6", NOW);
     const good = await addReview("t6", a.sessionId, { rating: 5 }, NOW + 5000);
@@ -153,7 +191,7 @@ describe("growth: CRM, consent, loyalty, wheel, reviews, campaigns", () => {
     const b = await paidVisit("t3", NOW);
     const bad = await addReview("t3", b.sessionId, { rating: 2, comment: "Too salty" }, NOW + 5000);
     expect(bad.routedTo).toBe("owner");
-    expect(bad.googleReviewUrl).toBeUndefined();
+    expect(bad.googleReviewUrl).toBe("https://g.page/r/demo/review");
     const alerts = await listAlerts(RID);
     expect(alerts).toHaveLength(before + 1);
     expect(alerts[0].message).toContain("Too salty");
