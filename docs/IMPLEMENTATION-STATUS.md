@@ -16,9 +16,9 @@ Each item has exactly one of these statuses.
 | Blocked by external credentials | Cannot be finished without an outside account |
 | Requires legal/accounting review | Works in code, but a professional must check it before real use |
 
-**Nothing on this page is Production-ready.** The new version is not live. On 28 December 2026, `https://dineloop.craftlayer.store/demo` and `/api/health` returned 404, which means the older build is still running. The staging site runs the new version: its `/api/health` answered `{"ok":true,"migrations":8}` and `/demo` opened that evening.
+**The version on this page is live since the evening of 28 December 2026.** `https://dineloop.craftlayer.store/api/health` answers `{"ok":true,"migrations":8}`, and the public pages, the demo, sign-up and sign-in open. A status still says **Tested** where only automated tests or staging prove the item. On production only opening the pages and the demo reset were checked, not a full visit by hand.
 
-**Test run:** 311 tests in 39 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
+**Test run:** 320 tests in 40 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
 
 ## Summary
 
@@ -32,14 +32,14 @@ Each item has exactly one of these statuses.
 | 5 Plans | In part | The server enforces plans. Nobody can buy one on the site. |
 | 6 Advanced | No | Only several outlets are built |
 | 7 Campus | No | Works for the demo campus only |
-| 8 Launch | No | The release, the load test and alerts are open |
+| 8 Launch | No | The load test and alerts are open |
 
 ## Phase 0: audit
 
 | Item | Status | Evidence | Missing |
 | --- | --- | --- | --- |
 | Inspect the repository | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
-| Run the existing checks | Implemented | 311 tests pass | |
+| Run the existing checks | Implemented | 320 tests pass | |
 | Inspect the deployed demo | In progress | Addresses checked by request only | No click-through of the live pages in a browser |
 | Map features to code | Implemented | This page | |
 | Find incomplete and insecure parts | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
@@ -58,7 +58,7 @@ Each item has exactly one of these statuses.
 | Roles and permissions | Tested | `domain/roles.test.ts`, `components/nav.test.ts` | Roles are fixed. No custom roles. |
 | Restaurant onboarding | Tested | `/app/new`, `/owner/setup`; `server/store/organizations.test.ts` | Logo, opening hours, service charge |
 | Tenant context | Tested | `server/store/isolation.test.ts` | |
-| PostgreSQL row-level security | Tested | `server/store/isolation.test.ts`, migration `0006_row_level_security.sql` | On in staging. Not in the production database yet. |
+| PostgreSQL row-level security | Tested | `server/store/isolation.test.ts`, migration `0006_row_level_security.sql` | On in staging and production: 0 tables without it |
 | Distributed rate limiting | Tested | `server/rate-limit.test.ts` | Not tried under real load |
 | Security hardening | Tested | `server/same-origin.test.ts`, `server/log.test.ts`; findings in [SAAS-AUDIT.md](SAAS-AUDIT.md) | Some findings are open. No outside audit. |
 | Audit logs | Tested | `/owner/activity`; `server/store/organizations.test.ts`, `components/business/audit-text.test.ts` | Campus changes are not logged. The screen shows the last 100 entries. |
@@ -166,7 +166,7 @@ Each item has exactly one of these statuses.
 | Monitoring | In progress | `/api/health`; `server/health.test.ts`; Worker logs are on | Alerts and an uptime check |
 | Production integration configuration | Blocked by external credentials | [ENVIRONMENT-VARIABLES.md](ENVIRONMENT-VARIABLES.md) | Payment, WhatsApp and SMS accounts |
 | Runbooks | Implemented | [RUNBOOK.md](RUNBOOK.md) | Not practised |
-| Smoke tests | Implemented | `.github/workflows/deploy.yml` checks four pages after each deploy | Has not run on this version in production |
+| Smoke tests | Implemented | `.github/workflows/deploy.yml` checks four pages after each deploy | |
 | Launch checklist | In progress | Next section | |
 
 ## Ready for a controlled launch?
@@ -175,25 +175,25 @@ These are the brief's own conditions.
 
 | Condition | Today |
 | --- | --- |
-| A new restaurant can register by itself | Built. Not tried on a live site. |
+| A new restaurant can register by itself | Works on staging in `scripts/e2e.mjs`. The page is live. Nobody has signed up there yet. |
 | It can set up and publish | Tested |
 | It can make a menu and table codes | Tested |
 | Guests can place real orders | Tested |
 | Staff and kitchen can work with them | Tested |
 | It can accept verified payments | By staff confirmation only |
 | It can issue reliable receipts | No. The bill is on the screen only, and the format is not reviewed. |
-| Guest data stays separate | Tested, not yet in production |
+| Guest data stays separate | Tested. Row-level security is on in production. |
 | Consent is collected and managed | Tested. Legal review open. |
 | WhatsApp messages are delivered | No |
 | Loyalty and campaigns | Loyalty yes, campaigns in the demo only |
 | Accurate reports | Tested, with one known limit on very large totals |
 | It can buy a subscription | No |
 | Plans enforced by the server | Tested |
-| Several businesses at once | Tested, not yet on a live site |
-| Migrations and backups verified | On staging. Not on production. |
+| Several businesses at once | Tested on staging with two businesses at once |
+| Migrations and backups verified | Rehearsed on a copy, then run on production. All row counts stayed the same. |
 | Monitoring and recovery | Written. Alerts missing. |
 | Automated checks pass | Yes, on this machine |
 | Production setup documented | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | No demo behaviour in real restaurants | Simulated payments and the on-screen code work only at demo restaurants |
 
-**Answer:** not ready for a commercial launch. Ready to show, and close to a first supervised pilot once the release is done and an accountant has looked at the bill.
+**Answer:** not ready for a commercial launch. Ready to show, and close to a first supervised pilot once an accountant has looked at the bill.

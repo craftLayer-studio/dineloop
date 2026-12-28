@@ -97,7 +97,9 @@
   letter-spacing: -0.02em;
 }
 
+/* A long title breaks before its action drops to the next line. */
 .panelHead {
+  flex: 1 1 8rem;
   display: flex;
   align-items: center;
   gap: var(--spacing-3);

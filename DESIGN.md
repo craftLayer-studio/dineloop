@@ -6,11 +6,13 @@ Last checked against the code: 28 December 2026. This describes the shipped desi
 
 **The order slip on a paper counter.** Indian kitchens run on the KOT, a narrow paper slip with a table number, quantities and a torn edge. DineLoop uses that slip on every screen. The guest writes it, the waiter confirms it, the kitchen cooks from it and it becomes the bill.
 
-Around the slip there are three materials:
+Around the slip there are three working materials:
 
 - **Paper:** a warm, light canvas with white tiles.
 - **Ink:** near-black panels for the one figure or place that matters most on a page.
 - **Pastel tiles:** butter, sky, mint, blush and lilac. They separate subjects, so a page can be scanned without reading.
+
+Food lies on a fourth: **kraft**, torn at the edges, with photos held by tape and dishes cut out as stickers. It is for the public pages and the guest menu. Working screens have no kraft.
 
 **Saffron is for the next action only.** If two things on a screen are saffron, one of them is wrong. The current page in the side menu is ink, not saffron.
 
@@ -55,6 +57,8 @@ These six are the seeds of the palette. The theme works out the exact shade for 
 | `--dl-slip-rule` | `#2A1A0C` at 25% | `#F7E2B5` at 25% | Tear line |
 | `--dl-leaf` | `#2F7A3A` | `#85BB89` | Veg mark |
 | `--dl-nonveg` | `#8C2A12` | `#F18D65` | Non-veg mark |
+| `--dl-kraft`, `--dl-kraft-tear` | `#8F6138`, `#E2C08F` | same | Torn strips under food |
+| `--dl-tape`, `--dl-grain` | see `globals.css` | same | Tape, and the grain on large fields |
 | `--dl-turmeric` | `#F2B33D` | `#3A2C12` | Highlights |
 | `--dl-turmeric-soft` | `#FBE8BE` | `#2E2414` | Soft highlights |
 | `--dl-on-turmeric` | `#2A1A0C` | `#F7E2B5` | Text on turmeric |
@@ -76,10 +80,12 @@ Containers have 20 px corners, dashboard tiles 28 px, buttons are pills. Depth c
 | Part | Use |
 | --- | --- |
 | `Bento` | The grid of a page. Six columns on a laptop, one on a phone. |
-| `Panel` | One tile with a title, a `tone`, a `span` and one optional action |
+| `Panel` | One tile with an icon disc, a title, a `tone`, a `span` and one optional action. `ArrowLink` is the round arrow to the screen behind it. |
+| `Dial`, `ArcGauge`, `Ring` | Share of a whole: open orders and cooking time, tables, returning guests. The number always stands beside the drawing in text. |
 | `Figure`, `Figures` | A number with its label. `big` for the one number a tile is about. |
 | `ShareBar` | An amount against the largest in its list, with the amount written out |
-| `WeekBars` | Bars per day |
+| `WeekBars` | Bars per day. Past days are dotted, today is saffron, and the amount stands on the bar. |
+| `Paper` | `Tape`, `TapedPhoto`, `DishSticker`, `Doodle`, `Phone`, `Monitor`. Decoration only, never the message. |
 | `OrderSlip` | The slip: title, status, lines, tear line, actions |
 | `FoodMark` | Veg or non-veg mark with a text label |
 | `Brand`, `marks` | Logo and drawn marks |
@@ -100,13 +106,13 @@ Styles: `app.module.css` for tiles and rows, `dl.module.css` for the slip and sh
 
 ## Rules by screen
 
-**Guest.** Tabs for Menu, Orders and Bill at the top. The next action stays at the bottom, in reach of the thumb. One large dish photo leads the menu. A dish with one size is added with one tap. Dishes without a photo get no empty frame.
+**Guest.** Tabs for Menu, Orders and Bill at the top. The next action stays at the bottom, in reach of the thumb. A strip of dish photos on kraft leads the menu. A dish with one size is added with one tap. Dishes without a photo get no empty frame.
 
 **Floor.** People first: who is waiting, then money to collect, then orders, then tables. An order that needs a waiter comes before one that is cooking.
 
 **Kitchen.** Always dark. Text is sized to be read from two metres. Late tickets carry a red bar with words, not only a colour.
 
-**Owner.** One ink tile per page for the main figure. The label says what the number means. Charts have the number written beside them.
+**Owner.** Today starts with the dish that sells most. An outlet without photos gets the name in large type. One ink tile per page for what needs attention. The label says what the number means. Charts have the number written beside them.
 
 **Public pages.** Real dish photos from the demo menu. Sample figures are labelled as samples. No customer logos, quotes or growth numbers.
 
