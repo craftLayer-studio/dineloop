@@ -61,11 +61,11 @@ function TopDish({ data }: { data: Dashboard }) {
 function Stat({ icon, label, value }: { icon: ComponentType<SVGProps<SVGSVGElement>>; label: string; value: string }) {
   return (
     <div className={css.stat}>
-      <IconDisc icon={icon} />
-      <div>
-        <dt>{label}</dt>
-        <dd>{value}</dd>
-      </div>
+      <dt>
+        <IconDisc icon={icon} />
+        {label}
+      </dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -96,8 +96,10 @@ function OpenOrders({ board, cancelled, mayOpenFloor }: { board: OrderBoard; can
         {STAGES.map((stage) => (
           <div key={stage.key} className={css.stage}>
             <dt>{stage.label}</dt>
-            <dd>{board[stage.key]}</dd>
-            <Dial share={board.open === 0 ? 0 : board[stage.key] / board.open} tone={stage.tone} />
+            <dd>
+              {board[stage.key]}
+              <Dial share={board.open === 0 ? 0 : board[stage.key] / board.open} tone={stage.tone} />
+            </dd>
           </div>
         ))}
       </dl>

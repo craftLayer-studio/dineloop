@@ -130,6 +130,12 @@
   outline-offset: 0.125rem;
 }
 
+/* Saffron does not stand out on kraft. */
+.pick:focus-visible {
+  border-radius: 1.25rem;
+  outline-color: var(--dl-on-ink);
+}
+
 /* A filter that is off looks like the button beside it, not like plain text. */
 .filters > button[aria-pressed="false"] {
   background: var(--color-background-muted);
@@ -140,7 +146,7 @@
   display: grid;
   gap: var(--spacing-4);
   margin-inline: calc(-1 * var(--spacing-4));
-  padding-block: 2.25rem;
+  --kraft-padding: 2.25rem;
 }
 
 .picksTitle {
