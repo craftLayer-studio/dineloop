@@ -31,8 +31,36 @@
     "APP_URL": "https://dineloop.craftlayer.store",
     "NEON_AUTH_BASE_URL": "https://ep-nameless-fire-bsg0h5j7.neonauth.c-7.ap-southeast-1.aws.neon.tech/neondb/auth"
   },
-  // Secrets, set by the lead with `wrangler secret put`: SESSION_SECRET, NEON_AUTH_COOKIE_SECRET.
+  // Secrets, set with `wrangler secret put NAME` (add `--env staging` for staging): SESSION_SECRET, NEON_AUTH_COOKIE_SECRET.
   "observability": {
     "enabled": true
+  },
+  // Run next to the database (Neon, Singapore): one page needs several queries but only one trip to the visitor.
+  "placement": {
+    "region": "aws:ap-southeast-1"
+  },
+  // Staging: its own Worker, database branch, sign-in service and secrets. Nothing here is shared with production.
+  "env": {
+    "staging": {
+      "name": "dineloop-staging",
+      "workers_dev": true,
+      "routes": [],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "dineloop-staging"
+        }
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "e6caea9b4f274938851e640f92baaac8"
+        }
+      ],
+      "vars": {
+        "APP_URL": "https://dineloop-staging.campusloop.workers.dev",
+        "NEON_AUTH_BASE_URL": "https://ep-orange-base-bsa2y6jx.neonauth.c-7.ap-southeast-1.aws.neon.tech/neondb/auth"
+      }
+    }
   }
 }

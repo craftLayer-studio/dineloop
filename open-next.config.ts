@@ -1,4 +1,11 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-// No R2/D1 incremental cache: every page reads live restaurant data and is rendered per request.
-export default defineCloudflareConfig({});
+/**
+ * Public pages are built once and served from static assets without starting Next.js. Nothing is revalidated: pages
+ * with restaurant data are rendered per request and never enter this cache.
+ */
+export default defineCloudflareConfig({
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
+});
