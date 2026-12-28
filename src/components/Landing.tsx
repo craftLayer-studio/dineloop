@@ -5,16 +5,17 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { formatINR } from "@/domain";
 import { LandingFilm } from "./LandingFilm";
-import { HeroStage } from "./site/HeroStage";
+import collage from "./site/collage.module.css";
+import { HeroStage, SCREENS } from "./site/HeroStage";
 import { OrderPath } from "./site/OrderPath";
-import { ClosingPanel, OpenTile, PlanCards, Questions, Section, StartButtons, Tile } from "./site/parts";
-import { FloorArt, GuestArt, KitchenArt, OwnerArt, PaidArt } from "./site/SeatArt";
-import { DISHES, SAMPLE_WEEK } from "./site/sample";
+import { ClosingPanel, OpenTile, PlanCards, Questions, Section, Tile } from "./site/parts";
+import { ActivityArt, FloorArt, GuestArt, KitchenArt, OwnerArt, PaidArt, RatingArt, RolesArt } from "./site/SeatArt";
+import { DISHES } from "./site/sample";
 import { SiteShell } from "./site/SiteShell";
 import css from "./site/site.module.css";
 import { FoodMark } from "./ui/FoodMark";
-import { WeekBars } from "./ui/WeekBars";
-import styles from "./ui/dl.module.css";
+import { Doodle, Monitor, TapedPhoto } from "./ui/Paper";
+import paper from "./ui/paper.module.css";
 
 const QUESTIONS = [
   { q: "Do guests need an app?", a: "No. The code opens the menu in the phone's browser. There is nothing to install and no account to make." },
@@ -36,23 +37,14 @@ const QUESTIONS = [
   },
 ];
 
+/** How far each photo of the kraft band leans, in degrees. */
+const LEANS = [-2.5, 1.5, -1, 2.5, -1.5];
+
 /** The public home page: what it is, one order from scan to return, the demo, the price. */
 export function Landing() {
   return (
     <SiteShell>
-      <VStack as="section" className={`${css.wrap} ${css.hero}`}>
-        <VStack className={css.heroGrid}>
-          <h1 className={css.display}>One slip runs the whole table.</h1>
-          <VStack gap={6}>
-            <p className={css.lead}>
-              Guests scan and order. The kitchen cooks from the same slip. They pay by UPI at the table, and a stamp card gives them a reason to come back.
-            </p>
-            <StartButtons />
-            <Text type="supporting">No card needed. Guests never install an app.</Text>
-          </VStack>
-        </VStack>
-      </VStack>
-      <HeroStage restaurant="Juniper Kitchen" table="T4" />
+      <HeroStage />
 
       <Section id="path" title="Follow one order">
         <OrderPath />
@@ -80,50 +72,56 @@ export function Landing() {
         </VStack>
       </Section>
 
-      <Section id="menu" title="Your food does the talking" lead="Half and full plates, veg marks, spice and allergens, in rupees. Mark a dish sold out once and every phone shows it.">
-        <VStack className={css.photos}>
-          {DISHES.slice(0, 5).map((d, i) => (
-            <figure key={d.id} className={`${css.photo} ${i === 0 ? css.photoBig : ""}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={i === 0 ? d.photo : d.thumb} alt={d.alt} loading="lazy" />
-              <figcaption className={css.photoLabel}>
-                <HStack hAlign="between" vAlign="center" gap={2}>
+      <section id="menu" aria-labelledby="menu-h" className={`${paper.kraft} ${collage.band}`}>
+        <Doodle kind="samosa" lean={10} className={collage.bandDoodle} />
+        <VStack gap={8} className={css.wrap}>
+          <div className={collage.bandHead}>
+            <h2 id="menu-h" className={css.h2}>
+              Your food does the talking
+            </h2>
+            <p className={css.lead}>Half and full plates, veg marks, spice and allergens, in rupees. Mark a dish sold out once and every phone shows it.</p>
+          </div>
+          <div className={collage.shots}>
+            {DISHES.slice(0, 5).map((d, i) => (
+              <TapedPhoto key={d.id} src={d.thumb} alt={d.alt} lean={LEANS[i]} tape={-LEANS[i] * 3} className={collage.shot}>
+                <figcaption className={collage.shotLabel}>
                   <HStack gap={1.5} vAlign="center">
                     <FoodMark veg={d.veg} />
                     <Text weight="semibold" color="inherit">
                       {d.name}
                     </Text>
                   </HStack>
-                  <Text color="inherit" className={styles.num}>
-                    {formatINR(d.price)}
-                  </Text>
-                </HStack>
-              </figcaption>
-            </figure>
-          ))}
+                  <Text color="inherit">{formatINR(d.price)}</Text>
+                </figcaption>
+              </TapedPhoto>
+            ))}
+          </div>
+          <Text type="supporting" color="inherit">
+            Dishes and prices from the demo menu.
+          </Text>
         </VStack>
-        <Text type="supporting">Dishes and prices from the demo menu.</Text>
-      </Section>
+      </section>
 
       <Section id="owner" tight title="Know how the night went before you lock up">
-        <VStack className={css.bento}>
-          <VStack className={`${css.tile} ${css.white} ${css.span4}`} gap={5}>
-            <h3 className={css.h3}>What came in, day by day</h3>
-            <WeekBars days={SAMPLE_WEEK} caption="Sample takings for one week" height={220} />
-            <Text type="supporting">Sample figures. Yours start with your first confirmed bill.</Text>
+        <VStack gap={4}>
+          <div className={collage.desk}>
+            <Monitor src={SCREENS.desk} alt="The owner's Today screen: money collected, orders in the kitchen, tables in use and the week in bars" className={collage.deskScreen} />
+          </div>
+          <VStack className={css.bento}>
+            <Tile tone="mint" span={css.span3} title="Your money stays yours" art={<PaidArt />}>
+              Guests pay your UPI ID or your counter. No commission, no wallet in the middle. A bill closes only when your staff confirm the payment.
+            </Tile>
+            <Tile tone="lilac" span={css.span3} title="A sign-in for everyone" art={<RolesArt />}>
+              Waiter, kitchen, cashier, accountant, manager. Each sees their own screens and nothing else, and access ends the moment you remove it.
+            </Tile>
+            <Tile tone="blush" span={css.span3} title="A low rating reaches you right away" art={<RatingArt />}>
+              One to three stars land on your dashboard with the comment, so you can put it right. Every guest is free to post on Google as well.
+            </Tile>
+            <Tile tone="butter" span={css.span3} title="See who changed what" art={<ActivityArt />}>
+              Price edits, refused payments, new staff: the activity log keeps the name and the time.
+            </Tile>
           </VStack>
-          <Tile tone="mint" span={css.span2} title="Your money stays yours" art={<PaidArt />}>
-            Guests pay your UPI ID or your counter. No commission, no wallet in the middle. A bill closes only when your staff confirm the payment.
-          </Tile>
-          <Tile tone="lilac" span={css.span2} title="A sign-in for everyone">
-            Waiter, kitchen, cashier, accountant, manager. Each sees their own screens and nothing else, and access ends the moment you remove it.
-          </Tile>
-          <Tile tone="sky" span={css.span2} title="A low rating reaches you right away">
-            One to three stars land on your dashboard with the comment, so you can put it right. Every guest is free to post on Google as well.
-          </Tile>
-          <Tile tone="butter" span={css.span2} title="See who changed what">
-            Price edits, refused payments, new staff: the activity log keeps the name and the time.
-          </Tile>
+          <Text type="supporting">The screen and the examples show the demo restaurant. Its figures are made up.</Text>
         </VStack>
       </Section>
 

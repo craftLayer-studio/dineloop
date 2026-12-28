@@ -1,27 +1,50 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import Link from "next/link";
+import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import css from "./app.module.css";
 
 export type PanelTone = "white" | "butter" | "sky" | "mint" | "blush" | "lilac" | "ink";
 type Span = 2 | 3 | 4 | 6;
+type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 /** Grid of tiles. Six columns on a desktop, one on a phone. */
 export function Bento({ children }: { children: ReactNode }) {
   return <VStack className={css.bento}>{children}</VStack>;
 }
 
+/** Line icon in a hairline circle, in front of a tile's title. */
+export function IconDisc({ icon: Glyph }: { icon: IconType }) {
+  return (
+    <span className={css.disc} aria-hidden="true">
+      <Glyph />
+    </span>
+  );
+}
+
+/** Round arrow that opens the screen behind a tile. The label is read out and shown on hover. */
+export function ArrowLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className={css.arrowLink} aria-label={label} title={label}>
+      <ArrowUpRightIcon aria-hidden="true" />
+    </Link>
+  );
+}
+
 /** One tile: a titled section on its own surface. */
 export function Panel({
   title,
+  icon,
   tone = "white",
   span = 6,
   action,
   children,
 }: {
   title?: string;
+  icon?: IconType;
   tone?: PanelTone;
   span?: Span;
   action?: ReactNode;
@@ -32,9 +55,12 @@ export function Panel({
     <VStack as="section" className={`${css.panel} ${css[tone]} ${css[`span${span}`]}`} aria-labelledby={title ? id : undefined}>
       {title ? (
         <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
-          <h2 id={id} className={css.panelTitle}>
-            {title}
-          </h2>
+          <div className={css.panelHead}>
+            {icon ? <IconDisc icon={icon} /> : null}
+            <h2 id={id} className={css.panelTitle}>
+              {title}
+            </h2>
+          </div>
           {action}
         </HStack>
       ) : null}

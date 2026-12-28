@@ -18,6 +18,7 @@ import {
   isValidEmail,
   kitchenStatusOf,
   MAX_REVIEW_COMMENT,
+  orderBoard,
   payPart,
   routeReview,
   startOfDay,
@@ -662,6 +663,7 @@ export async function ownerView(restaurantId: string, now = Date.now()) {
     tablesInUse: staff.floor.filter((f) => f.state !== "free").length,
     tableCount: staff.floor.length,
     floor: staff.floor,
+    orderBoard: orderBoard(staff.activeOrders, now),
     recentReviews: reviews.slice(0, 5),
   };
 }

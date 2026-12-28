@@ -1,6 +1,7 @@
 "use client";
 
 import { formatINR } from "@/domain";
+import { DishSticker } from "../ui/Paper";
 import { WeekBars } from "../ui/WeekBars";
 import { DISHES, SAMPLE_WEEK } from "./sample";
 import css from "./site.module.css";
@@ -9,10 +10,9 @@ import css from "./site.module.css";
 export function GuestArt() {
   return (
     <div className={`${css.seatArt} ${css.seatDishes}`} aria-hidden="true">
-      {DISHES.slice(0, 3).map((d) => (
+      {DISHES.slice(0, 3).map((d, i) => (
         <span key={d.id} className={css.seatDish}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={d.thumb} alt="" loading="lazy" />
+          <DishSticker src={d.thumb} lean={(i - 1) * 6} />
           {formatINR(d.price)}
         </span>
       ))}
@@ -79,6 +79,43 @@ export function PaidArt() {
       <dd>{formatINR(0)}</dd>
       <dt className={css.receiptTotal}>To your UPI ID</dt>
       <dd className={css.receiptTotal}>{formatINR(92_000)}</dd>
+    </dl>
+  );
+}
+
+const ROLES = ["Owner", "Manager", "Waiter", "Kitchen", "Cashier", "Accountant"];
+
+export function RolesArt() {
+  return (
+    <div className={`${css.paid} ${css.chips}`} aria-hidden="true">
+      {ROLES.map((role) => (
+        <span key={role} className={css.chip}>
+          {role}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function RatingArt() {
+  return (
+    <div className={css.paid} aria-hidden="true">
+      <strong>2 of 5, table T4</strong>
+      <br />
+      “Dal was cold and we waited long for the bill.”
+    </div>
+  );
+}
+
+export function ActivityArt() {
+  return (
+    <dl className={`${css.receipt} ${css.paid}`} aria-hidden="true">
+      <dt>Vikram changed Dal Makhani</dt>
+      <dd>7:42 pm</dd>
+      <dt>Ravi confirmed ₹920 by UPI</dt>
+      <dd>8:15 pm</dd>
+      <dt>Meera invited a cashier</dt>
+      <dd>9:03 pm</dd>
     </dl>
   );
 }

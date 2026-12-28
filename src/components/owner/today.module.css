@@ -1,0 +1,235 @@
+/* First screen of the owner's day: one large dish, then the instruments beside it. Tokens only. */
+.board {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.side {
+  display: grid;
+  gap: var(--spacing-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.pair {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+@media (min-width: 48rem) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 74rem) {
+  .board {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+}
+
+/* The dish ------------------------------------------------------------------- */
+.dish {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-10);
+  min-block-size: 27rem;
+  padding: var(--spacing-5);
+  border-radius: 1.75rem;
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.dish :where(h2, h3, p) {
+  color: inherit;
+}
+
+.dishPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+/* Shade behind the name, so it reads on any photo. */
+.dish::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(14 11 9 / 0.88), rgb(14 11 9 / 0.5) 34%, transparent 58%);
+}
+
+.dishHead {
+  display: grid;
+  gap: var(--spacing-3);
+  justify-items: start;
+}
+
+.chip {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: #f9e3a0;
+  color: #17120e;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.dishName {
+  font-family: var(--font-family-heading);
+  font-size: clamp(2.5rem, 4.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.dishSold {
+  font-weight: 550;
+}
+
+.others {
+  display: grid;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4);
+  border-radius: 1.25rem;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+}
+
+.others h3 {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.others ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.others li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-block-size: 3.25rem;
+}
+
+.others li + li {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.others img {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.others strong {
+  margin-inline-start: auto;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.03em;
+}
+
+/* Four counts ---------------------------------------------------------------- */
+.stats {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+@media (min-width: 64rem) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: 1.5rem;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+}
+
+.stat dt {
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.stat dd {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* Where the orders are --------------------------------------------------------- */
+.stages {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4) var(--spacing-2);
+  border-radius: 1.25rem;
+  background: var(--dl-ink-raised);
+  text-align: center;
+}
+
+.stage dt {
+  order: 3;
+  font-size: var(--font-size-sm);
+}
+
+.stage svg {
+  order: 2;
+}
+
+.stage dd {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.money {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+/* The chart and the gauge stand on the same lower edge. */
+.pair > section {
+  justify-content: space-between;
+}

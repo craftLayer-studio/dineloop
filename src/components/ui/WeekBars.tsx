@@ -16,8 +16,8 @@ const name = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { ...options, timeZone: "UTC" });
 
 /**
- * Money received per day: one series, so one colour, with today picked out. Each bar shows its amount on hover,
- * focus or tap, and the same numbers are in a table for screen readers.
+ * Money received per day: one series, so one colour, with today picked out. Past days are dotted, today is solid. The
+ * amount stands on the bar that is hovered or tapped, else on today; the same numbers are in a table for screen readers.
  */
 export function WeekBars({ days, caption, height = 168 }: { days: DayBar[]; caption: string; height?: number }) {
   const [active, setActive] = useState<number>();
@@ -25,26 +25,31 @@ export function WeekBars({ days, caption, height = 168 }: { days: DayBar[]; capt
   const last = days.length - 1;
   const shown = active ?? last;
   const dense = days.length > 14;
+  const edge = (i: number) => (i === 0 ? css.bubbleStart : i === last ? css.bubbleEnd : "");
   return (
     <VStack gap={2}>
-      <HStack gap={2} vAlign="end" aria-live="off">
-        <Text weight="semibold" className={css.value}>
-          {formatINR(days[shown].collected)}
-        </Text>
-        <Text type="supporting" color="inherit">
-          {shown === last ? "today" : name(days[shown].date, { weekday: "short", day: "numeric", month: "short" })}
-        </Text>
-      </HStack>
-      <div className={css.plot} style={{ blockSize: height }} aria-hidden="true" onPointerLeave={() => setActive(undefined)}>
+      {dense ? (
+        <HStack gap={2} vAlign="end" aria-live="off">
+          <Text weight="semibold" className={css.value}>
+            {formatINR(days[shown].collected)}
+          </Text>
+          <Text type="supporting" color="inherit">
+            {shown === last ? "today" : name(days[shown].date, { weekday: "short", day: "numeric", month: "short" })}
+          </Text>
+        </HStack>
+      ) : null}
+      <div className={`${css.plot} ${dense ? css.dense : ""}`} style={{ blockSize: height }} aria-hidden="true" onPointerLeave={() => setActive(undefined)}>
         {days.map((d, i) => (
           <div key={d.date} className={css.slot} onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)}>
             <div className={css.well}>
               <div
                 className={`${css.bar} ${i === last ? css.barToday : ""} ${i === active ? css.barActive : ""}`}
                 style={{ blockSize: `${d.collected === 0 ? 0 : Math.max(2, (d.collected / max) * 100)}%` }}
-              />
+              >
+                {!dense && i === shown ? <span className={`${css.bubble} ${edge(i)}`}>{formatINR(d.collected)}</span> : null}
+              </div>
             </div>
-            {dense ? null : <span className={css.tick}>{name(d.date, { weekday: "narrow" })}</span>}
+            {dense ? null : <span className={`${css.tick} ${i === shown ? css.tickOn : ""}`}>{name(d.date, { weekday: "short" })}</span>}
           </div>
         ))}
       </div>

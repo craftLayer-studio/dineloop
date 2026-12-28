@@ -125,56 +125,100 @@
 
 .pill:focus-visible,
 .photoButton:focus-visible,
-.lead:focus-visible {
+.pick:focus-visible {
   outline: 0.1875rem solid var(--color-accent);
   outline-offset: 0.125rem;
 }
 
-/* Lead dish: a photo that fades into ink, with its name set large. */
-.lead {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+/* Dishes with a photo, on torn kraft from edge to edge of the phone. */
+.picks {
+  display: grid;
+  gap: var(--spacing-4);
+  margin-inline: calc(-1 * var(--spacing-4));
+  padding-block: 2.25rem;
+}
+
+.picksTitle {
+  padding-inline: var(--spacing-4);
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* Room above for the tape, which sticks out over the first photo. */
+.picksRow {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: var(--spacing-4) var(--spacing-4) var(--spacing-1);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--spacing-4);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.picksRow::-webkit-scrollbar {
+  display: none;
+}
+
+.picksRow > li {
+  flex: 0 0 min(16.5rem, 74%);
+  scroll-snap-align: start;
+}
+
+.pick {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-2);
   inline-size: 100%;
-  min-block-size: 21rem;
-  padding: var(--spacing-5);
+  padding: 0;
   border: 0;
-  border-radius: 1.75rem;
-  background: var(--dl-ink);
-  color: var(--dl-on-ink);
+  background: none;
+  color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
 
-.leadPhoto {
-  position: absolute;
-  z-index: -1;
-  inset-block-start: 0;
-  inset-inline: 0;
+.pick > img {
+  display: block;
   inline-size: 100%;
-  block-size: 78%;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  mask-image: linear-gradient(black 40%, transparent 92%);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.75rem 1.25rem -0.5rem rgb(0 0 0 / 0.45);
 }
 
-.leadName {
-  font-family: var(--font-family-heading);
-  font-size: clamp(1.75rem, 8vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.leadFoot {
+.pickName {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
+  margin-block-start: var(--spacing-1);
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+/* The veg mark keeps its white ground on kraft. */
+.pickName svg {
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 0.1875rem;
+}
+
+.pickFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-weight: 600;
+}
+
+.pickFoot .go {
+  margin-inline-start: auto;
 }
 
 .go {
@@ -184,8 +228,8 @@
   min-block-size: 2.75rem;
   padding-inline: var(--spacing-5);
   border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
   font-weight: 600;
 }
 
@@ -316,12 +360,17 @@
 }
 
 /* Sheets --------------------------------------------------------------------- */
-.sheetPhoto {
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+/* The dish cut out and stuck on kraft. */
+.sheetPlate {
+  display: grid;
+  place-items: center;
+  padding-block: var(--spacing-5);
   border-radius: 1.25rem;
+  background: var(--dl-grain) 0 0 / 14rem, var(--dl-kraft);
+}
+
+.sheetSticker {
+  inline-size: min(15rem, 68%);
 }
 
 .sheetTitle {

@@ -6,12 +6,11 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { STATION_LABELS, type Order, type OrderItem, type Station } from "@/domain";
+import { byUrgency, isLate, STATION_LABELS, type Order, type OrderItem, type Station, type Ticket } from "@/domain";
 import { postJson, useLive, useNow } from "@/lib/live";
 import type { StaffView } from "@/server/store";
 import { KitchenTicket } from "./service/KitchenTicket";
 import service from "./service/service.module.css";
-import { byUrgency, isLate, type Ticket } from "./service/tickets";
 import css from "./ui/app.module.css";
 import { useRun } from "./ui/useRun";
 

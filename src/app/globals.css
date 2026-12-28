@@ -3,6 +3,14 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Paper goods of the brand: kraft, its torn edge, tape, and the grain on large fields. */
+:root {
+  --dl-kraft: #8f6138;
+  --dl-kraft-tear: #e2c08f;
+  --dl-tape: rgb(201 152 84 / 0.92);
+  --dl-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='224' height='224' filter='url(%23g)' opacity='.28'/%3E%3C/svg%3E");
+}
+
 body {
   background: var(--color-background-body);
   color: var(--color-text-primary);

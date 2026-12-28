@@ -1,0 +1,174 @@
+/* Round instruments of the owner dashboard: kitchen dials, the table gauge, the repeat ring. Tokens only. */
+
+/* Dial ----------------------------------------------------------------------- */
+.dial {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 6.5rem;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.dialTick {
+  stroke: color-mix(in srgb, currentcolor 45%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.dialFace {
+  fill: color-mix(in srgb, currentcolor 9%, transparent);
+  stroke: color-mix(in srgb, currentcolor 22%, transparent);
+  stroke-width: 1;
+}
+
+.dialHand {
+  stroke: currentcolor;
+  stroke-width: 1;
+  stroke-dasharray: 1.6 1.8;
+}
+
+.dialPin {
+  fill: currentcolor;
+}
+
+.butter .dialWedge { fill: #f9e3a0; }
+.sky .dialWedge { fill: #a9cbec; }
+.paper .dialWedge { fill: #ffffff; }
+.accent .dialWedge { fill: #f08a4b; }
+
+/* Table gauge ---------------------------------------------------------------- */
+.gauge {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.gaugePlot {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 18rem;
+  margin-inline: auto;
+}
+
+.gaugePlot svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.gaugeLine {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 4;
+}
+
+.hatch {
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  opacity: 0.4;
+}
+
+.busy { color: light-dark(#1f4b7a, #a9cbec); }
+.calling { color: light-dark(#b5470f, #f08a4b); }
+.free { color: light-dark(#ffffff, #6f7f90); }
+
+.gaugeValue {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  gap: var(--spacing-1);
+  text-align: center;
+  font-family: var(--font-family-heading);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.gaugeValue span {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.gaugeKey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-2);
+  margin: 0;
+  text-align: center;
+}
+
+.gaugeKey > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-1);
+}
+
+.gaugeKey dt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  font-size: var(--font-size-sm);
+}
+
+.gaugeKey dt i {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.gaugeKey dt i.free {
+  box-shadow: 0 0 0 var(--border-width) color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+}
+
+.gaugeKey dd {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Ring ----------------------------------------------------------------------- */
+.ring {
+  position: relative;
+  flex-shrink: 0;
+  inline-size: 8.5rem;
+}
+
+.ring svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 11;
+}
+
+.ringTrack {
+  stroke: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
+.ringFill {
+  stroke: currentcolor;
+}
+
+.ring p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-family-heading);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}

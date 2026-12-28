@@ -10,74 +10,20 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
+import { ArrowPathRoundedSquareIcon, ChatBubbleLeftRightIcon, HandThumbDownIcon, MapIcon, MegaphoneIcon } from "@heroicons/react/24/outline";
 import { StarIcon } from "@heroicons/react/24/solid";
 import { can, formatINR, type StaffRole } from "@/domain";
 import { postJson, useLive } from "@/lib/live";
-import type { DayTakings, GrowthSummary, OwnerView } from "@/server/store";
-import { demoDishPhoto } from "./service/dishes";
+import { TodayBoard, type Dashboard } from "./owner/TodayBoard";
 import { FloorStrip } from "./service/FloorTiles";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Figures, Panel } from "./ui/Panel";
+import { Ring } from "./ui/Dials";
+import { ArrowLink, Bento, Figure, Figures, Panel } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
-import { WeekBars } from "./ui/WeekBars";
-
-type Dashboard = OwnerView & { growth: GrowthSummary; week: DayTakings[] };
 
 const shortDate = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-function Takings({ data }: { data: Dashboard }) {
-  const s = data.summary;
-  const yesterday = data.week.at(-2)?.collected ?? 0;
-  return (
-    <Panel tone="ink" span={2} title="Collected today">
-      <VStack gap={2}>
-        <p className={css.figure}>{formatINR(s.collected)}</p>
-        <Text className={css.soft}>Yesterday, whole day: {formatINR(yesterday)}</Text>
-      </VStack>
-      <Figures compact>
-        <Figure value={String(s.orders)} label={s.orders === 1 ? "order" : "orders"} />
-        <Figure value={String(s.paidBills)} label={s.paidBills === 1 ? "paid bill" : "paid bills"} />
-        <Figure value={formatINR(s.tips)} label="tips" />
-      </Figures>
-      {s.cancelledOrders > 0 ? <Text className={css.soft}>{count(s.cancelledOrders, "cancelled order")}, not counted.</Text> : null}
-    </Panel>
-  );
-}
-
-function TopDishes({ data }: { data: Dashboard }) {
-  const { topItems } = data.summary;
-  return (
-    <Panel span={3} title="Top dishes today">
-      {topItems.length === 0 ? (
-        <Text color="inherit">No orders yet today.</Text>
-      ) : (
-        <VStack as="ol" className={css.rows}>
-          {topItems.map((t) => {
-            const photo = data.restaurant.isDemo ? demoDishPhoto(t.name) : undefined;
-            return (
-              <HStack as="li" key={t.name} className={css.row}>
-                <HStack gap={3} vAlign="center">
-                  {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo} alt="" className={css.dish} loading="lazy" />
-                  ) : null}
-                  <Text color="inherit" weight="medium">
-                    {t.name}
-                  </Text>
-                </HStack>
-                <Text color="inherit" weight="semibold" className={css.num}>
-                  {t.qty} sold
-                </Text>
-              </HStack>
-            );
-          })}
-        </VStack>
-      )}
-    </Panel>
-  );
-}
 
 function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
   const g = data.growth;
@@ -86,13 +32,15 @@ function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
       tone="mint"
       span={3}
       title="Guests coming back"
-      action={can(role, "customers:view") ? <Button label="Customers" size="sm" variant="secondary" href="/owner/customers" /> : undefined}
+      icon={ArrowPathRoundedSquareIcon}
+      action={can(role, "customers:view") ? <ArrowLink href="/owner/customers" label="Open customers" /> : undefined}
     >
-      <Figure
-        big
-        value={g.repeatRate === undefined ? "Not yet" : `${Math.round(g.repeatRate * 100)}%`}
-        label={g.repeatRate === undefined ? "No repeat rate before the first paid visit" : "of paying guests with a saved number came back"}
-      />
+      <HStack gap={5} vAlign="center">
+        <Ring share={g.repeatRate ?? 0} value={g.repeatRate === undefined ? "None" : `${Math.round(g.repeatRate * 100)}%`} />
+        <Text color="inherit" type="large" weight="medium">
+          {g.repeatRate === undefined ? "No repeat rate before the first paid visit." : "of paying guests with a saved number came back."}
+        </Text>
+      </HStack>
       <Figures compact>
         <Figure value={String(g.customers)} label="saved guests" note={g.capturedToday > 0 ? `${g.capturedToday} new today` : undefined} />
         <Figure value={String(g.marketingOptIns)} label="said yes to offers" />
@@ -105,7 +53,7 @@ function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
 function Feedback({ data, canResolve, busy, onDone }: { data: Dashboard; canResolve: boolean; busy: boolean; onDone: (alertId: string) => void }) {
   const { openAlerts } = data.growth;
   return (
-    <Panel tone={openAlerts.length > 0 ? "blush" : "white"} span={3} title="Low ratings to follow up">
+    <Panel tone={openAlerts.length > 0 ? "blush" : "white"} span={3} title="Low ratings to follow up" icon={HandThumbDownIcon}>
       {openAlerts.length === 0 ? (
         <Text color="inherit" className={css.measure}>
           Nothing to follow up. A rating of 1 to 3 stars alerts you here, so you can call the guest. Every guest also gets your Google link.
@@ -134,7 +82,7 @@ function Feedback({ data, canResolve, busy, onDone }: { data: Dashboard; canReso
 function Reviews({ data }: { data: Dashboard }) {
   const s = data.summary;
   return (
-    <Panel span={2} title="Latest reviews">
+    <Panel span={2} title="Latest reviews" icon={ChatBubbleLeftRightIcon}>
       {data.recentReviews.length === 0 ? (
         <Text color="inherit">No reviews yet.</Text>
       ) : (
@@ -162,7 +110,7 @@ function Campaigns({ data, role }: { data: Dashboard; role: StaffRole }) {
   const g = data.growth;
   const mayRun = can(role, "campaigns:send");
   return (
-    <Panel span={4} title="Campaigns" action={mayRun ? <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" /> : undefined}>
+    <Panel span={4} title="Campaigns" icon={MegaphoneIcon} action={mayRun ? <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" /> : undefined}>
       {g.campaigns.length === 0 ? (
         <Text color="inherit">No campaigns yet. A win-back offer to guests you have not seen in 30 days is a good first one.</Text>
       ) : (
@@ -256,13 +204,12 @@ export function OwnerApp({ role }: { role: StaffRole }) {
         {live.error ? <Banner status="warning" title={live.error} /> : null}
         <Bento>
           <VStack className={css.span2}>
-            <Skeleton height={300} radius="rounded" />
+            <Skeleton height={640} radius="rounded" />
           </VStack>
-          <VStack className={css.span4}>
-            <Skeleton height={300} radius="rounded" index={1} />
-          </VStack>
-          <VStack className={css.span6}>
-            <Skeleton height={160} radius="rounded" index={2} />
+          <VStack className={css.span4} gap={4}>
+            <Skeleton height={88} radius="rounded" index={1} />
+            <Skeleton height={240} radius="rounded" index={2} />
+            <Skeleton height={280} radius="rounded" index={3} />
           </VStack>
         </Bento>
       </VStack>
@@ -272,22 +219,15 @@ export function OwnerApp({ role }: { role: StaffRole }) {
   return (
     <VStack gap={4}>
       {live.error ? <Banner status="warning" title={live.error} /> : null}
+      <TodayBoard data={data} role={role} />
       <Bento>
-        <Takings data={data} />
-        <Panel span={4} title="Last seven days" action={<Button label="All reports" size="sm" variant="secondary" href="/owner/reports" />}>
-          <WeekBars days={data.week} caption="Money received per day, last seven days" height={208} />
-        </Panel>
-        <Panel
-          title={`${data.tablesInUse} of ${count(data.tableCount, "table")} in use`}
-          action={can(role, "floor:view") ? <Button label="Open the floor" size="sm" variant="secondary" href="/staff" /> : undefined}
-        >
-          {data.floor.length > 0 ? <FloorStrip floor={data.floor} /> : <Text color="inherit">No tables yet. Add them under Tables and codes.</Text>}
-        </Panel>
-        <TopDishes data={data} />
-        <VStack className={`${css.span3} ${css.stack}`}>
-          <Returning data={data} role={role} />
-          <Feedback data={data} canResolve={can(role, "feedback:resolve")} busy={busy} onDone={(id) => void run(() => postJson(`/api/owner/alerts/${id}/resolve`), "Marked as followed up.")} />
-        </VStack>
+        {data.floor.length > 0 ? (
+          <Panel title="Every table right now" icon={MapIcon}>
+            <FloorStrip floor={data.floor} />
+          </Panel>
+        ) : null}
+        <Returning data={data} role={role} />
+        <Feedback data={data} canResolve={can(role, "feedback:resolve")} busy={busy} onDone={(id) => void run(() => postJson(`/api/owner/alerts/${id}/resolve`), "Marked as followed up.")} />
         <Reviews data={data} />
         <Campaigns data={data} role={role} />
       </Bento>

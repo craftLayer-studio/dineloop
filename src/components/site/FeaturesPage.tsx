@@ -8,7 +8,8 @@ import { TABLE_STATE_LABELS, type TableState } from "@/domain";
 import { OrderSlip } from "../ui/OrderSlip";
 import { TABLE_BADGE } from "../ui/status";
 import { WeekBars } from "../ui/WeekBars";
-import { PhonePreview } from "./HeroStage";
+import { SCREENS } from "./HeroStage";
+import { Phone } from "../ui/Paper";
 import { ClosingPanel, PageIntro, Section, StartButtons, Ticks, type Tone } from "./parts";
 import { SAMPLE_WEEK } from "./sample";
 import { SiteShell } from "./SiteShell";
@@ -62,11 +63,7 @@ const CHAPTERS: Chapter[] = [
       "Tip, split up to 20 ways, and open a UPI app with the amount filled in",
     ],
     tone: "blush",
-    art: (
-      <VStack hAlign="center">
-        <PhonePreview restaurant="Juniper Kitchen" table="T4" />
-      </VStack>
-    ),
+    art: <Phone src={SCREENS.menu} alt="The guest menu on a phone, with two dishes in the order." className={page.chapterPhone} />,
   },
   {
     id: "kitchen",

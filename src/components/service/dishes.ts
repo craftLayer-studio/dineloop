@@ -8,7 +8,7 @@ const DEMO_DISH_PHOTOS: Readonly<Record<string, string>> = {
   "Butter Naan": "butter-naan",
 };
 
-export function demoDishPhoto(name: string): string | undefined {
+export function demoDishPhoto(name: string, size: "small" | "large" = "small"): string | undefined {
   const id = DEMO_DISH_PHOTOS[name];
-  return id ? `/demo/dishes/${id}-640.webp` : undefined;
+  return id ? `/demo/dishes/${id}${size === "small" ? "-640" : ""}.webp` : undefined;
 }
