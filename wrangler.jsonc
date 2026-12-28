@@ -54,7 +54,8 @@
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
-          "id": "e6caea9b4f274938851e640f92baaac8"
+          "id": "e6caea9b4f274938851e640f92baaac8",
+          "localConnectionString": "postgres://postgres:postgres@localhost:5432/dineloop"
         }
       ],
       "vars": {
