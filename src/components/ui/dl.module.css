@@ -101,17 +101,17 @@
   background: var(--color-background-card);
 }
 
-/* Landing demo film: Meta-style muted autoplay, poster when motion is reduced. */
+/* Landing demo film; the poster alone when motion is reduced. */
 .filmCard {
   overflow: hidden;
-  background: var(--dl-on-turmeric);
+  background: var(--dl-ink);
 }
 
 .film {
   display: block;
   inline-size: 100%;
   aspect-ratio: 16 / 9;
-  background: var(--dl-on-turmeric);
+  background: var(--dl-ink);
 }
 
 .filmPoster {
@@ -123,8 +123,8 @@
 
 .filmCaption {
   padding: var(--spacing-3) var(--spacing-4);
-  color: var(--dl-slip);
-  background: var(--dl-on-turmeric);
+  color: var(--dl-on-ink);
+  background: var(--dl-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

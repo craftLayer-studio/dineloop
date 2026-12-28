@@ -2,7 +2,7 @@
  * Writes the demo restaurant into the database: restaurant, tables with random QR tokens, menu, and a few
  * visits in progress so the staff, kitchen and owner screens have something to show.
  */
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { eq, inArray, max, sql } from "drizzle-orm";
 import {
   buildOrderItems,
   CAMPAIGN_TEMPLATES,
@@ -71,15 +71,16 @@ export async function demoCodes(db: DbOrTx): Promise<DemoCodes> {
   return new Map([...tables, ...counters].map((r) => [r.id, r.code]));
 }
 
-/** When someone last ordered in the demo restaurant, or undefined when there is no demo here. */
-export async function lastDemoOrderAt(db: DbOrTx): Promise<number | undefined> {
-  const [last] = await db
-    .select({ at: s.orders.createdAt })
-    .from(s.orders)
-    .where(eq(s.orders.restaurantId, DEMO_RESTAURANT.id))
-    .orderBy(desc(s.orders.createdAt))
-    .limit(1);
-  return last?.at.getTime();
+/** When someone last sat down, ordered or called in the demo restaurant or campus; undefined without a demo. */
+export async function lastDemoActivityAt(db: DbOrTx): Promise<number | undefined> {
+  const rid = DEMO_RESTAURANT.id;
+  // One after the other: inside a transaction they share a connection.
+  const [visit] = await db.select({ at: max(s.tableSessions.openedAt) }).from(s.tableSessions).where(eq(s.tableSessions.restaurantId, rid));
+  const [order] = await db.select({ at: max(s.orders.createdAt) }).from(s.orders).where(eq(s.orders.restaurantId, rid));
+  const [call] = await db.select({ at: max(s.serviceRequests.createdAt) }).from(s.serviceRequests).where(eq(s.serviceRequests.restaurantId, rid));
+  const [campus] = await db.select({ at: max(s.cafeteriaOrders.createdAt) }).from(s.cafeteriaOrders).where(eq(s.cafeteriaOrders.siteId, DEMO_CAFETERIA.id));
+  const times = [visit, order, call, campus].flatMap((row) => (row?.at ? [row.at.getTime()] : []));
+  return times.length > 0 ? Math.max(...times) : undefined;
 }
 
 /** The organization that owns the demo restaurant and campus. Always on Pro so every screen can be shown. */

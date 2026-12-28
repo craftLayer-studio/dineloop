@@ -30,6 +30,21 @@ describe("shared demo", () => {
     expect((await orders(NOW + 4 * HOUR)).length).toBeGreaterThan(0);
   });
 
+  it("counts a seated guest and a campus order as activity", async () => {
+    const later = NOW + 4 * HOUR;
+    const { id: sessionId } = await store.joinTable("t6", later);
+    await store.refreshIdleDemo(later);
+    expect((await store.listSessions(RID)).map((v) => v.id)).toContain(sessionId);
+
+    await store.resetDemo(NOW);
+    const [counter] = (await store.cafeteriaSiteView(NOW)).outlets;
+    const token = counter.href.replace("/c/", "");
+    const { menu, outlet } = await store.cafeteriaOutletView(token, NOW);
+    const mine = await store.placeCafeteriaOrder(token, "VIS001", [{ itemId: menu[0].id, qty: 1 }], later);
+    await store.refreshIdleDemo(later);
+    expect((await store.cafeteriaQueue(outlet.id, later)).orders.map((o) => o.id)).toContain(mine.id);
+  });
+
   it("lets two visitors arrive at an idle demo at once", async () => {
     await Promise.all([1, 2, 3].map(() => store.refreshIdleDemo(NOW + 5 * HOUR)));
     expect(await codes()).toHaveLength(6);

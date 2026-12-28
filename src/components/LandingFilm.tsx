@@ -3,7 +3,7 @@ import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import styles from "./ui/dl.module.css";
 
-/** Demo film. Poster is the plated dish; reduced motion keeps the still. */
+/** Demo film, made by scripts/film.py from the real demo screens. Visitors who asked for reduced motion get its poster. */
 export function LandingFilm() {
   return (
     <Card padding={0} className={styles.filmCard}>
@@ -15,8 +15,8 @@ export function LandingFilm() {
           playsInline
           controls
           preload="metadata"
-          poster="/demo/dishes/butter-chicken.webp"
-          aria-label="DineLoop demo intro: scan a table, send the slip to the kitchen, pay, and come back. Campus counters are in the same demo."
+          poster="/demo/dineloop-intro.jpg"
+          aria-label="DineLoop in twenty seconds, without sound: a guest's menu on a phone, the kitchen screen, the waiter's floor and the owner's day."
         >
           <source src="/demo/dineloop-intro.mp4" type="video/mp4" />
         </video>
@@ -24,11 +24,11 @@ export function LandingFilm() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className={styles.filmPoster}
-          src="/demo/dishes/butter-chicken.webp"
-          alt="Butter chicken from the Juniper Kitchen demo menu."
+          src="/demo/dineloop-intro.jpg"
+          alt="One slip runs the whole table. A bowl of butter chicken from the demo menu."
         />
         <Text type="supporting" color="inherit" className={styles.filmCaption}>
-          Intro film of the live demo: table QR, kitchen slip, UPI bill, loyalty, then campus counters.
+          Real screens from the demo restaurant. Its name and figures are made up.
         </Text>
       </VStack>
     </Card>

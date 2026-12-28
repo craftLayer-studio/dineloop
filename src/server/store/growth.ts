@@ -153,7 +153,8 @@ export async function captureCustomer(
     const [sessionRow] = await tx
       .select()
       .from(s.tableSessions)
-      .where(and(eq(s.tableSessions.id, sessionId), eq(s.tableSessions.tableId, table.id), eq(s.tableSessions.restaurantId, rid)));
+      .where(and(eq(s.tableSessions.id, sessionId), eq(s.tableSessions.tableId, table.id), eq(s.tableSessions.restaurantId, rid)))
+      .for("update"); // guests who save at the same moment take turns, or each would pass the seat count below
     if (!sessionRow) throw new StoreError(404, "This table visit has ended. Scan the QR code again.");
 
     await tx

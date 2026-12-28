@@ -6,7 +6,7 @@
  * Stop the dev server first: a PGlite file database can be opened by one process at a time.
  */
 import { closeDb, rootDb } from "../src/server/db/client";
-import { seedDemo, seedIfEmpty, wipeDemo } from "../src/server/seed-db";
+import { demoCodes, seedDemo, seedIfEmpty, wipeDemo } from "../src/server/seed-db";
 
 process.env.DINELOOP_MIGRATE = "1"; // the only place that may change a database's schema
 
@@ -18,8 +18,9 @@ async function main() {
     console.info(seeded ? "Seeded." : "Database already has data; use db:reset to start over.");
   } else if (cmd === "reset") {
     await db.transaction(async (tx) => {
+      const codes = await demoCodes(tx); // printed demo codes go on working
       await wipeDemo(tx);
-      await seedDemo(tx);
+      await seedDemo(tx, Date.now(), codes);
     });
     console.info("Re-seeded the demo restaurant and campus.");
   } else if (cmd !== "migrate") {

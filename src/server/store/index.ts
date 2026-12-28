@@ -10,7 +10,7 @@ import { eq, sql } from "drizzle-orm";
 import { DEMO_CAFETERIA } from "../cafeteria-seed";
 import { rootDb, schema as s, withTenant, type DbOrTx, type Tx } from "../db/client";
 import { currentSiteId } from "../db/scope";
-import { demoCodes, lastDemoOrderAt, seedDemo, wipeDemo } from "../seed-db";
+import { demoCodes, lastDemoActivityAt, seedDemo, wipeDemo } from "../seed-db";
 import * as admin from "./admin";
 import * as auth from "./auth";
 import * as cafeteria from "./cafeteria";
@@ -76,12 +76,12 @@ async function restartDemo(now: number, when: (tx: Tx) => Promise<boolean> = asy
 export const resetDemo = (now = Date.now()): Promise<void> => restartDemo(now);
 
 /**
- * Start the shared demo over when nobody has ordered in it for three hours, so a visitor never meets tickets that
+ * Start the shared demo over when nobody has used it for three hours, so a visitor never meets tickets that
  * are a day late. Does nothing in a database without the demo.
  */
 export async function refreshIdleDemo(now = Date.now()): Promise<void> {
   const isIdle = async (db: DbOrTx) => {
-    const at = await lastDemoOrderAt(db);
+    const at = await lastDemoActivityAt(db);
     return at !== undefined && now - at > DEMO_IDLE_MS;
   };
   if (await isIdle(await rootDb())) await restartDemo(now, isIdle);

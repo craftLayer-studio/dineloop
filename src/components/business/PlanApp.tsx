@@ -80,7 +80,7 @@ export function PlanApp({
               </Text>
             </VStack>
             <Ticks items={PLAN_COPY[id].includes} />
-            {isReadOnly || isCurrent ? null : <Button label={`Ask for ${p.name}`} variant={id === plan ? "primary" : "secondary"} href={askFor(p.name, business)} />}
+            {isReadOnly || (isCurrent && state !== "past_due") ? null : <Button label={isCurrent ? `Renew ${p.name}` : `Ask for ${p.name}`} variant={id === plan ? "primary" : "secondary"} href={askFor(p.name, business)} />}
           </Panel>
         );
       })}
