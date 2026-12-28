@@ -10,7 +10,7 @@
  */
 import dns from "node:dns";
 import net from "node:net";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
 dns.setDefaultResultOrder("ipv4first");
@@ -28,6 +28,7 @@ const run = randomBytes(3).toString("hex");
 const password = randomBytes(18).toString("base64url");
 let passed = 0;
 let failed = 0;
+const times = [];
 
 function check(name, ok, detail = "") {
   if (ok) passed++;
@@ -39,13 +40,32 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const NOT_SENT = new Set(["UND_ERR_CONNECT_TIMEOUT", "ECONNREFUSED", "ENETUNREACH", "EAI_AGAIN", "ENOTFOUND"]);
 
-/** Fetch, trying again only when the request never left this machine, so nothing is ever sent twice. */
-async function send(path, options, triesLeft = 3) {
+const MAX_AT_ONCE = 6;
+const queue = [];
+let running = 0;
+
+/** At most a handful of requests at once, as from one browser, so connections are reused. */
+async function send(path, options) {
+  if (running >= MAX_AT_ONCE) await new Promise((next) => queue.push(next));
+  running++;
   try {
-    return await fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), ...options });
+    return await attempt(path, options);
+  } finally {
+    running--;
+    queue.shift()?.();
+  }
+}
+
+/** Fetch, trying again only when the request never left this machine, so nothing is ever sent twice. */
+async function attempt(path, options, triesLeft = 5) {
+  const start = Date.now();
+  try {
+    const res = await fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), ...options });
+    times.push(Date.now() - start);
+    return res;
   } catch (err) {
     const code = err instanceof Error ? (err.cause?.code ?? err.cause?.errors?.[0]?.code ?? err.name) : String(err);
-    if (NOT_SENT.has(code) && triesLeft > 1) return send(path, options, triesLeft - 1);
+    if (NOT_SENT.has(code) && triesLeft > 1) return attempt(path, options, triesLeft - 1);
     throw new Error(`${options.method} ${path.replace(/[A-Za-z0-9_-]{16,}/g, "…")} got no answer: ${code}`);
   }
 }
@@ -250,13 +270,19 @@ async function unharmed(b) {
   check(`${b.name}: dish, order, tables, request and team are unchanged`, ok, JSON.stringify({ dish: dish?.name, order: order?.status, tables: view.floor.length }));
 }
 
+/** The code just sent to a test account. The table holds only its SHA-256, so try all six-digit codes. */
 async function readCode(email) {
   const { default: pg } = await import("pg");
   const client = new pg.Client({ connectionString: process.env.E2E_DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query(`select value from neon_auth.verification where identifier like $1 order by "createdAt" desc limit 1`, [`%${email}`]);
-    return /\d{4,8}/.exec(rows[0]?.value ?? "")?.[0];
+    const [hash] = (rows[0]?.value ?? "").split(":");
+    for (let n = 0; n < 1_000_000; n++) {
+      const code = String(n).padStart(6, "0");
+      if (createHash("sha256").update(code).digest("base64url") === hash) return code;
+    }
+    throw new Error("The email code was not found in the database.");
   } finally {
     await client.end();
   }
@@ -289,10 +315,10 @@ async function waiterJoins(a, b) {
   check("waiter: sees the floor of their outlet", floor.status === 200 && floor.json.restaurant.id === a.restaurantId, String(floor.status));
   const confirmed = await waiter.request("POST", `/api/orders/${a.waiting.order.id}/status`, { to: "confirmed" });
   check("waiter: can confirm an order", confirmed.status === 200, `${confirmed.status} ${confirmed.text.slice(0, 120)}`);
-  for (const path of ["/owner/team", "/owner/plan", "/owner/reports", "/owner/activity", "/owner/settings", "/owner"]) {
+  const closed = ["/owner/team", "/owner/plan", "/owner/reports", "/owner/activity", "/owner/settings", "/owner"].map(async (path) => {
     const page = await waiter.request("GET", path);
     check(`waiter: cannot open ${path}`, page.status === 307 && page.location.includes("denied"), `${page.status} ${page.location}`);
-  }
+  });
   const refused = [
     ["GET", "/api/owner/reports?days=7"],
     ["POST", "/api/owner/team/invitations", { email: `y-${run}@example.com`, role: "waiter" }],
@@ -300,10 +326,11 @@ async function waiterJoins(a, b) {
     ["PATCH", `/api/owner/menu/items/${a.item.id}`, { available: false }],
     ["POST", "/api/owner/outlet", { status: "draft" }],
   ];
-  for (const [method, path, body] of refused) {
+  const denied = refused.map(async ([method, path, body]) => {
     const res = await waiter.request(method, path, body);
     check(`waiter: ${method} ${path.split("?")[0].replace(a.item.id, "…")} is refused`, res.status === 403, String(res.status));
-  }
+  });
+  await Promise.all([...closed, ...denied]);
 }
 
 /** The shared demo: what a visitor sees of it, without changing it. */
@@ -317,7 +344,7 @@ async function demoState() {
 }
 
 async function main() {
-  const start = Date.now();
+  const began = Date.now();
   const health = await new Browser().request("GET", "/api/health");
   check("health: the database has the migrations of this build", health.status === 200, health.text.slice(0, 120));
   const anonymous = await new Browser().request("GET", "/api/staff");
@@ -325,16 +352,17 @@ async function main() {
   const crossSite = await send("/api/demo/reset", { method: "POST", headers: { Origin: "https://evil.example" } });
   check("a write from another website is refused", crossSite.status === 403, String(crossSite.status));
 
-  const demoBefore = await demoState();
-  const [a, b] = await Promise.all([openBusiness("Asha", "Misal", 90), openBusiness("Ravi", "Thali", 200)]);
+  const [demoBefore, a, b] = await Promise.all([demoState(), openBusiness("Asha", "Misal", 90), openBusiness("Ravi", "Thali", 200)]);
   await Promise.all([attack(a, b), attack(b, a)]);
   await Promise.all([unharmed(a), unharmed(b)]);
-  await Promise.all([finishBusiness(a), finishBusiness(b)]);
-  await waiterJoins(a, b);
+  await Promise.all([finishBusiness(a), finishBusiness(b), waiterJoins(a, b)]);
   if (process.env.E2E_SESSION_FILE) writeFileSync(process.env.E2E_SESSION_FILE, JSON.stringify(Object.fromEntries(a.owner.cookies)), { mode: 0o600 });
   check("the shared demo is unchanged", (await demoState()) === demoBefore);
 
-  console.log(`\n${passed} passed, ${failed} failed in ${Math.round((Date.now() - start) / 1000)} s`);
+  const sorted = times.toSorted((x, y) => x - y);
+  const at = (share) => sorted[Math.floor((sorted.length - 1) * share)];
+  console.log(`\n${times.length} requests, first byte: median ${at(0.5)} ms, 95% under ${at(0.95)} ms, slowest ${at(1)} ms`);
+  console.log(`${passed} passed, ${failed} failed in ${Math.round((Date.now() - began) / 1000)} s`);
 }
 
 try {
