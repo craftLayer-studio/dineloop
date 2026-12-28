@@ -9,18 +9,6 @@
       "source": "dial"
     },
     {
-      "thing": "font",
-      "value": "Hind",
-      "source": "dial",
-      "on": "body"
-    },
-    {
-      "thing": "font",
-      "value": "Khand",
-      "source": "dial",
-      "on": "heading"
-    },
-    {
       "thing": "accent",
       "value": "#B5470F",
       "source": "dial"
@@ -49,6 +37,18 @@
       "thing": "warning",
       "value": "#B58200",
       "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "Mukta",
+      "source": "dial",
+      "on": "body"
+    },
+    {
+      "thing": "font",
+      "value": "Schibsted Grotesk",
+      "source": "dial",
+      "on": "heading"
     }
   ],
   "lifted": [],

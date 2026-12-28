@@ -22,8 +22,8 @@ Source: `themes/dineloop/` (made with `astryx experimental theme editor`), compi
 | Danger | `#C0262D` | Needs help, late, destructive |
 | Info | `#1F6F8B` | Sent to kitchen, informational banners |
 | Corners | 6 px | Paper slips and cards, not pills |
-| Body font | Hind | Indian foundry (Indian Type Foundry), clear at small sizes, has Devanagari for Hindi menus |
-| Heading font | Khand | Condensed signboard lettering common on Indian shopfronts; Devanagari too |
+| Body font | Mukta | Indian Type Foundry text face, clear at small sizes, Latin and Devanagari |
+| Heading font | Schibsted Grotesk | Contemporary grotesque for product headlines and kitchen tickets |
 
 Local tokens (in `dineloop.theme.ts`): `--dl-turmeric`, `--dl-on-turmeric`, `--dl-turmeric-soft` (landing field, table chip, loyalty card), `--dl-leaf` and `--dl-nonveg` (FSSAI veg and non-veg marks), `--dl-slip` and `--dl-slip-rule` (slip paper and tear line). Each has a light and a dark value.
 

@@ -17,10 +17,10 @@ importers:
       '@electric-sql/pglite':
         specifier: 0.6.0
         version: 0.6.0
-      '@fontsource/hind':
+      '@fontsource/mukta':
         specifier: 5.3.0
         version: 5.3.0
-      '@fontsource/khand':
+      '@fontsource/schibsted-grotesk':
         specifier: 5.3.0
         version: 5.3.0
       '@heroicons/react':
@@ -1274,11 +1274,11 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource/hind@5.3.0':
-    resolution: {integrity: sha512-tN9N0AurZa2N8JakQw8Eqs5/1Rzpw7J6YA1mYpkkHZ3iTw1JjbSHq6V6hGjhRdZlUMHk1sN+jOhPmuF+RkRKEg==}
+  '@fontsource/mukta@5.3.0':
+    resolution: {integrity: sha512-BIM9rx9SmHOcVR8cmOba9LnaFwhfiaFcclwgKV9rH4DIdCmD/tBBhtY02GGukuayxSbqfZ6pXzSO88IigTewDw==}
 
-  '@fontsource/khand@5.3.0':
-    resolution: {integrity: sha512-XgRPIi8UxIdvugPUPTjv2tQMSyqAvsZS5dnpvugLAMwnxIrbFM+4uSjpg6psTlTsN5AigUAnoX1Xum0o2OtA5w==}
+  '@fontsource/schibsted-grotesk@5.3.0':
+    resolution: {integrity: sha512-9k+Fd2eg7umKxI2JV2HtDcOkXEM0iJx0u4Iu1b+QHikVU8Sl/MtozJ/mtZfsltR6xnVGSQjpcxXQeJPW0KGpIA==}
 
   '@formatjs/fast-memoize@3.1.7':
     resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
@@ -6247,9 +6247,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource/hind@5.3.0': {}
+  '@fontsource/mukta@5.3.0': {}
 
-  '@fontsource/khand@5.3.0': {}
+  '@fontsource/schibsted-grotesk@5.3.0': {}
 
   '@formatjs/fast-memoize@3.1.7': {}
 

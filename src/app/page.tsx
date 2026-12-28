@@ -10,6 +10,10 @@ import { getRestaurant, listTablesWithTokens, StoreError } from "@/server/store"
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 function DemoSetupMessage({ missing }: { missing: boolean }) {
   return (
     <VStack as="main" id="main" padding={4} hAlign="center" paddingBlock={10}>

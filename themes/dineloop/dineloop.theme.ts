@@ -6,8 +6,8 @@ import {dineloopSettings} from './dineloop.settings';
 
 /**
  * DineLoop: the Indian restaurant's order slip. Burnt-saffron accent for actions, a turmeric field for the
- * landing page and highlights, banana-leaf green for veg and "ready", warm steel neutrals, Khand headings
- * (condensed signboard lettering) over Hind body text; both have Devanagari for Hindi menus later.
+ * landing page and highlights, banana-leaf green for veg and "ready", warm steel neutrals, Schibsted Grotesk
+ * headings over Mukta body text; Mukta has Devanagari for Hindi menus later.
  */
 export const dineloopTheme = defineTheme({
   extends: dineloopSettings,

@@ -107,6 +107,7 @@ pnpm cf:deploy
 | [docs/09-cafeteria-integration.md](docs/09-cafeteria-integration.md) | Cafeteria-mode first slice |
 | [docs/canteenos-playbook/](docs/canteenos-playbook/README.md) | Imported CanteenOS handbook |
 | [DESIGN.md](DESIGN.md) | Order-slip visual system |
+| [docs/PITCH.md](docs/PITCH.md) | 12-minute demo script for a live pitch |
 
 Shared platform modules: [craftlayer-core](https://github.com/craftLayer-studio/craftlayer-core).
 

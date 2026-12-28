@@ -28,6 +28,10 @@ describe("browser icons", () => {
     const jpg = read("public/demo/dineloop-intro.jpg");
     expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
   });
+  it("ships the Open Graph image", () => {
+    const jpg = read("public/demo/og.jpg");
+    expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  });
   it("ships the landing dish photographs", () => {
     for (const name of ["paneer-tikka", "chicken-65", "butter-chicken", "dal-makhani", "veg-biryani", "butter-naan"]) {
       const jpg = read(`public/demo/dishes/${name}.jpg`);

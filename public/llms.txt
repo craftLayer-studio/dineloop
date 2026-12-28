@@ -1,0 +1,18 @@
+# DineLoop
+
+> QR table ordering for Indian restaurants, cafes and campus cafeterias. Live demo: https://dineloop.craftlayer.store
+
+DineLoop lets a guest scan a table or counter QR, order in the browser, and pay by UPI. The kitchen sees the slip, staff close the ticket, and a paid visit can become a consented regular through loyalty and WhatsApp offers.
+
+## Demo
+
+- Landing and table QRs: https://dineloop.craftlayer.store/
+- Cafeteria counters: https://dineloop.craftlayer.store/cafeteria
+- Staff sign-in (demo OTP on screen): https://dineloop.craftlayer.store/login
+
+Juniper Kitchen in Pune and North Campus Canteen are made-up demo sites. Payments and WhatsApp messages are simulated.
+
+## Contact
+
+- Studio: https://craftlayer.store
+- Email: dineloop@craftlayer.store
