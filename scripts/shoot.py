@@ -4,6 +4,7 @@
 Usage: python3 scripts/shoot.py OUT_DIR [BASE_URL]
 Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Staff pages sign in with the demo OTP.
 ONLY=home,pricing limits it to those pages; every name is in `pages` below.
+SESSION_FILE=path adds the pages of a real business (`biz-*`), signed in with the cookies that scripts/e2e.mjs saved.
 """
 import json
 import os
@@ -76,7 +77,7 @@ def demo_table_path():
     return m.group(0) if m else None
 
 
-def shoot(name, path, viewport, cookie=None, full=True):
+def shoot(name, path, viewport, cookies=None, full=True):
     body = {
         "url": BASE + path,
         "viewport": VIEWPORTS[viewport],
@@ -84,8 +85,9 @@ def shoot(name, path, viewport, cookie=None, full=True):
         "gotoOptions": {"waitUntil": "networkidle0", "timeout": 45000},
         "userAgent": UA,
     }
-    if cookie:
-        body["cookies"] = [{"name": "tt_staff", "value": cookie, "domain": HOST, "path": "/", "secure": BASE.startswith("https"), "httpOnly": True}]
+    if cookies:
+        shared = {"domain": HOST, "path": "/", "secure": BASE.startswith("https"), "httpOnly": True}
+        body["cookies"] = [{"name": k, "value": v, **shared} for k, v in cookies.items()]
     url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/browser-rendering/screenshot"
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     dest = os.path.join(OUT, f"{name}-{viewport}.png")
@@ -118,10 +120,17 @@ def main():
         ("settings", "/owner/settings", "owner"),
         ("institution", "/institution", "owner"),
         ("cafqueue", "/cafeteria/queue", "kitchen"),
+        *[(name, f"/owner/{name}", "owner") for name in ["setup", "team", "outlets", "plan", "activity", "reports", "qr", "loyalty", "campaigns"]],
     ]
+    if os.environ.get("SESSION_FILE"):
+        business = ["/app", "/app/new", "/account", "/owner", "/owner/setup", "/owner/team", "/owner/plan", "/owner/activity", "/owner/reports", "/owner/outlets", "/owner/qr", "/staff"]
+        pages += [("biz-" + path.strip("/").replace("/", "-"), path, "business") for path in business]
     # Sign in only as the roles the chosen pages need.
     roles = {role for name, _, role in pages if role and (not only or name in only)}
-    cookies = {role: staff_cookie(STAFF[role]) for role in roles}
+    cookies = {role: {"tt_staff": staff_cookie(STAFF[role])} for role in roles if role in STAFF}
+    if "business" in roles:
+        with open(os.environ["SESSION_FILE"]) as f:
+            cookies["business"] = json.load(f)
     jobs = []
     for name, path, role in pages:
         if not path or (only and name not in only):
