@@ -50,7 +50,7 @@ export function OutletsApp({
               <VStack gap={0} className={css.personText}>
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <Text weight="semibold">{o.name}</Text>
-                  <Badge label={o.status === "published" ? "Open to guests" : "Draft"} variant={o.status === "published" ? "success" : "neutral"} />
+                  <Badge label={o.status === "published" ? "Open to guests" : "Draft"} variant={o.status === "published" ? "green" : "neutral"} />
                 </HStack>
                 <Text color="secondary">{o.city}</Text>
               </VStack>

@@ -92,7 +92,7 @@ export function GuestScreen({
         <VStack className={css.column}>
           <TabList value={tab} onChange={(v) => setTab(v as TabId)} layout="fill" size="lg" aria-label="Menu, orders and bill">
             <Tab value="menu" label="Menu" />
-            <Tab value="orders" label="Orders" endContent={activeOrders > 0 ? <Badge label={String(activeOrders)} variant="warning" /> : undefined} />
+            <Tab value="orders" label="Orders" endContent={activeOrders > 0 ? <Badge label={String(activeOrders)} variant="orange" /> : undefined} />
             <Tab value="bill" label="Bill" />
           </TabList>
         </VStack>

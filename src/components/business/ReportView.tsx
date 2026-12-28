@@ -11,7 +11,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import { formatINR, PAYMENT_METHOD_LABELS } from "@/domain";
 import type { SalesReport } from "@/server/store";
-import { Bento, Figure, Figures, Panel, ShareBar } from "../ui/Panel";
+import { Bento, Figure, Panel, ShareBar } from "../ui/Panel";
 import app from "../ui/app.module.css";
 import { WeekBars } from "../ui/WeekBars";
 import css from "./business.module.css";
@@ -74,22 +74,31 @@ export function ReportView({ report }: { report: SalesReport }) {
       </Panel>
       <Panel tone="ink" span={2}>
         <Figure big value={formatINR(report.averageBill)} label="Average paid bill" note={`${report.paidBills} ${report.paidBills === 1 ? "bill" : "bills"} fully paid`} />
-        <Figures>
-          <Figure value={formatINR(report.gst)} label="GST" />
-          <Figure value={formatINR(report.tips)} label="Tips" />
-          <Figure value={formatINR(report.discounts)} label="Discounts" />
-        </Figures>
+        <dl className={css.amounts}>
+          {[
+            ["GST", report.gst],
+            ["Tips", report.tips],
+            ["Discounts", report.discounts],
+          ].map(([label, amount]) => (
+            <div key={label} className={app.row}>
+              <dt>{label}</dt>
+              <dd>{formatINR(Number(amount))}</dd>
+            </div>
+          ))}
+        </dl>
       </Panel>
-      <Panel title="How guests paid" tone="mint" span={3}>
+      <Panel title="How guests paid" tone="mint" span={2}>
         {report.byMethod.length === 0 ? <Text color="inherit">No confirmed payments yet.</Text> : null}
         {report.byMethod.map((m) => (
           <ShareBar key={m.method} label={`${PAYMENT_METHOD_LABELS[m.method]}, ${m.payments}`} value={formatINR(m.amount)} share={m.amount / topMethod} />
         ))}
       </Panel>
-      <Panel title="Dishes that earned the most" tone="butter" span={3}>
-        {report.topDishes.map((d) => (
-          <ShareBar key={d.name} label={`${d.name}, ${d.qty} sold`} value={formatINR(d.sales)} share={d.sales / topDish} />
-        ))}
+      <Panel title="Dishes that earned the most" tone="butter" span={4}>
+        <div className={css.dishes}>
+          {report.topDishes.map((d) => (
+            <ShareBar key={d.name} label={`${d.name}, ${d.qty} sold`} value={formatINR(d.sales)} share={d.sales / topDish} />
+          ))}
+        </div>
       </Panel>
       <VStack className={app.span6}>
         <HStack>

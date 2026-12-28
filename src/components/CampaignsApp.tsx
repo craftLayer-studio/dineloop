@@ -48,7 +48,7 @@ const audienceLabel = (a: string) => (a === "all" ? "Everyone" : SEGMENT_LABELS[
  */
 export type CampaignMode = "demo" | "not_connected" | "not_in_plan";
 
-function Composer({ data, busy, run }: { data: Data; busy: boolean; run: ReturnType<typeof useRun>["run"] }) {
+function Composer({ data, restaurant, busy, run }: { data: Data; restaurant: string; busy: boolean; run: ReturnType<typeof useRun>["run"] }) {
   const [template, setTemplate] = useState<CampaignTemplate>("winback");
   const [audience, setAudience] = useState<CampaignAudience>(CAMPAIGN_TEMPLATES.winback.defaultAudience);
   const [offerKind, setOfferKind] = useState<"percent" | "flat">("percent");
@@ -62,7 +62,7 @@ function Composer({ data, busy, run }: { data: Data; busy: boolean; run: ReturnT
   const offerText = offerKind === "percent" ? `${offer || "?"}% off` : `${offerValue ? formatINR(offerValue) : "₹?"} off`;
   const preview = renderTemplate(CAMPAIGN_TEMPLATES[template].body, {
     name: "Priya",
-    restaurant: "your restaurant",
+    restaurant,
     offer: offerText,
     code: "JK-XXXXXX",
     detail: detail || "something special",
@@ -312,7 +312,7 @@ function ModeNotice({ mode, canChangePlan }: { mode: CampaignMode; canChangePlan
 }
 
 /** Offers to guests who agreed to them. Only the demo can send, and only to the outbox on this page. */
-export function CampaignsApp({ mode, canChangePlan }: { mode: CampaignMode; canChangePlan: boolean }) {
+export function CampaignsApp({ mode, restaurant, canChangePlan }: { mode: CampaignMode; restaurant: string; canChangePlan: boolean }) {
   const live = useLive<Data>("/api/owner/campaigns", 10_000);
   const { busy, run } = useRun(live.refresh);
   const data = live.data;
@@ -325,7 +325,7 @@ export function CampaignsApp({ mode, canChangePlan }: { mode: CampaignMode; canC
         <Skeleton height={320} radius="rounded" />
       ) : (
         <Bento>
-          {canCompose ? <Composer data={data} busy={busy} run={run} /> : <Reach data={data} />}
+          {canCompose ? <Composer data={data} restaurant={restaurant} busy={busy} run={run} /> : <Reach data={data} />}
           <Results data={data} span={canCompose ? 3 : 6} />
           {canCompose || data.outbox.length > 0 ? <Outbox data={data} /> : null}
         </Bento>

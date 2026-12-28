@@ -36,7 +36,7 @@ function Takings({ data }: { data: Dashboard }) {
         <p className={css.figure}>{formatINR(s.collected)}</p>
         <Text className={css.soft}>Yesterday, whole day: {formatINR(yesterday)}</Text>
       </VStack>
-      <Figures>
+      <Figures compact>
         <Figure value={String(s.orders)} label={s.orders === 1 ? "order" : "orders"} />
         <Figure value={String(s.paidBills)} label={s.paidBills === 1 ? "paid bill" : "paid bills"} />
         <Figure value={formatINR(s.tips)} label="tips" />
@@ -93,7 +93,7 @@ function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
         value={g.repeatRate === undefined ? "Not yet" : `${Math.round(g.repeatRate * 100)}%`}
         label={g.repeatRate === undefined ? "No repeat rate before the first paid visit" : "of paying guests with a saved number came back"}
       />
-      <Figures>
+      <Figures compact>
         <Figure value={String(g.customers)} label="saved guests" note={g.capturedToday > 0 ? `${g.capturedToday} new today` : undefined} />
         <Figure value={String(g.marketingOptIns)} label="said yes to offers" />
         <Figure value={String(g.bySegment.lapsed)} label="not seen in 30 days" />
@@ -134,7 +134,7 @@ function Feedback({ data, canResolve, busy, onDone }: { data: Dashboard; canReso
 function Reviews({ data }: { data: Dashboard }) {
   const s = data.summary;
   return (
-    <Panel span={3} title="Latest reviews">
+    <Panel span={2} title="Latest reviews">
       {data.recentReviews.length === 0 ? (
         <Text color="inherit">No reviews yet.</Text>
       ) : (
@@ -162,7 +162,7 @@ function Campaigns({ data, role }: { data: Dashboard; role: StaffRole }) {
   const g = data.growth;
   const mayRun = can(role, "campaigns:send");
   return (
-    <Panel title="Campaigns" action={mayRun ? <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" /> : undefined}>
+    <Panel span={4} title="Campaigns" action={mayRun ? <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" /> : undefined}>
       {g.campaigns.length === 0 ? (
         <Text color="inherit">No campaigns yet. A win-back offer to guests you have not seen in 30 days is a good first one.</Text>
       ) : (
@@ -284,8 +284,10 @@ export function OwnerApp({ role }: { role: StaffRole }) {
           {data.floor.length > 0 ? <FloorStrip floor={data.floor} /> : <Text color="inherit">No tables yet. Add them under Tables and codes.</Text>}
         </Panel>
         <TopDishes data={data} />
-        <Returning data={data} role={role} />
-        <Feedback data={data} canResolve={can(role, "feedback:resolve")} busy={busy} onDone={(id) => void run(() => postJson(`/api/owner/alerts/${id}/resolve`), "Marked as followed up.")} />
+        <VStack className={`${css.span3} ${css.stack}`}>
+          <Returning data={data} role={role} />
+          <Feedback data={data} canResolve={can(role, "feedback:resolve")} busy={busy} onDone={(id) => void run(() => postJson(`/api/owner/alerts/${id}/resolve`), "Marked as followed up.")} />
+        </VStack>
         <Reviews data={data} />
         <Campaigns data={data} role={role} />
       </Bento>

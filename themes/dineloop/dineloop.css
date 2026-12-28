@@ -214,7 +214,7 @@
     --color-on-error: light-dark(#ffffff, #14100e);
     --color-on-warning: light-dark(#14100e, #14100e);
     --color-info: light-dark(#1f6f8b, #1f6f8b);
-    --color-info-muted: light-dark(#afddf0, #77c5e53d);
+    --color-info-muted: light-dark(#CFE1F4, #77c5e53d);
     --color-on-info: light-dark(#ffffff, #ffffff);
     --color-text-info: light-dark(#1a627c, #64b8d9);
     --color-text-success: light-dark(#166125, #85bb89);

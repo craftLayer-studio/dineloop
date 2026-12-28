@@ -85,6 +85,13 @@
   font-size: var(--font-size-lg);
 }
 
+/* On a phone the two buttons share one width instead of stacking ragged. */
+@media (max-width: 34rem) {
+  .starts > * {
+    flex: 1 1 100%;
+  }
+}
+
 .ctaInk {
   min-block-size: 2.75rem;
   padding-inline: var(--spacing-5);
@@ -329,6 +336,7 @@
 /* A tile you can open: the arrow disc moves, nothing else does. */
 .openTile {
   position: relative;
+  flex-grow: 1;
   min-block-size: 11rem;
   justify-content: space-between;
 }
@@ -450,7 +458,11 @@
   }
 }
 
+/* Title, text and picture share their rows, so the four pictures line up whatever the text length. */
 .stop {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   border-block-start: 0.1875rem solid var(--color-text-primary);
   padding-block-start: var(--spacing-4);
 }
@@ -542,6 +554,13 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
+}
+
+/* Two lines for every plan, so the three prices sit on one line. */
+@media (min-width: 56rem) {
+  .planFor {
+    min-block-size: 2lh;
+  }
 }
 
 .ticks {
@@ -733,4 +752,16 @@
   border-block-start: var(--border-width) dashed var(--dl-slip-rule);
   padding-block-start: var(--spacing-2);
   font-weight: 700;
+}
+
+/* The receipt as a slip of paper at the foot of a tile. */
+.paid {
+  margin: auto 0 0;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+
+.paid dd {
+  margin: 0;
 }

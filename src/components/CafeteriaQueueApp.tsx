@@ -26,13 +26,13 @@ const NEXT: Partial<Record<CafeteriaOrderStatus, CafeteriaOrderStatus>> = {
   ready: "collected",
 };
 
-const STATUS_BADGE: Record<CafeteriaOrderStatus, "yellow" | "info" | "orange" | "success" | "neutral" | "error"> = {
+const STATUS_BADGE: Record<CafeteriaOrderStatus, "yellow" | "blue" | "orange" | "green" | "neutral" | "red"> = {
   placed: "yellow",
-  accepted: "info",
+  accepted: "blue",
   preparing: "orange",
-  ready: "success",
+  ready: "green",
   collected: "neutral",
-  cancelled: "error",
+  cancelled: "red",
 };
 
 function payment(order: QueueOrder): string {

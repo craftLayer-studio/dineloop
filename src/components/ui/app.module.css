@@ -2,12 +2,12 @@
 
 /* Frame ---------------------------------------------------------------------- */
 .nav a[aria-current="page"] {
-  background: var(--dl-ink);
-  color: var(--dl-on-ink);
+  background: light-dark(var(--dl-ink), var(--dl-on-ink));
+  color: light-dark(var(--dl-on-ink), var(--dl-ink));
 }
 
 .nav a[aria-current="page"] :where(span, svg, p) {
-  color: var(--dl-on-ink);
+  color: light-dark(var(--dl-on-ink), var(--dl-ink));
 }
 
 .outlet {
@@ -48,6 +48,9 @@
 @media (min-width: 48rem) and (max-width: 74rem) {
   .span2 { grid-column: span 3; }
   .span4 { grid-column: span 6; }
+  /* A third next to a two-thirds tile has no neighbour left here, so it takes the whole line. */
+  .span2:has(+ .span4),
+  .span4 + .span2 { grid-column: span 6; }
 }
 
 .panel {
@@ -115,6 +118,21 @@
   display: grid;
   gap: var(--spacing-4);
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+}
+
+/* Three short counts on one line, also in a narrow tile. */
+.figuresCompact {
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+}
+
+.stack {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-rows: 1fr auto;
+}
+
+.stack > * {
+  grid-column: auto;
 }
 
 /* Rows inside a tile --------------------------------------------------------- */

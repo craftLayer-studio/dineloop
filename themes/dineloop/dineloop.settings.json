@@ -102,6 +102,12 @@
       "value": "#1F1915",
       "source": "token",
       "mode": "dark"
+    },
+    {
+      "thing": "--color-info-muted",
+      "value": "#CFE1F4",
+      "source": "token",
+      "mode": "light"
     }
   ],
   "lifted": [],

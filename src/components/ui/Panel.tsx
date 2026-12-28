@@ -62,8 +62,9 @@ export function Figure({ value, label, note, big = false }: { value: string; lab
   );
 }
 
-export function Figures({ children }: { children: ReactNode }) {
-  return <VStack className={css.figures}>{children}</VStack>;
+/** `compact` is for counts of a few digits; amounts in rupees need the wider columns. */
+export function Figures({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+  return <VStack className={`${css.figures} ${compact ? css.figuresCompact : ""}`}>{children}</VStack>;
 }
 
 /** Length of one amount against the largest in its list, with the amount written next to it. */

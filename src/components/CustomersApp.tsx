@@ -21,7 +21,7 @@ import { useRun } from "./ui/useRun";
 
 type Row = Omit<CustomerRow, "optOutToken">;
 
-const SEGMENT_BADGE: Record<Segment, "info" | "success" | "warning"> = { new: "info", regular: "success", lapsed: "warning" };
+const SEGMENT_BADGE: Record<Segment, "blue" | "green" | "yellow"> = { new: "blue", regular: "green", lapsed: "yellow" };
 
 const date = (ms?: number) =>
   ms === undefined ? "Not yet" : new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -117,7 +117,7 @@ export function CustomersApp({ canSend }: { canSend: boolean }) {
                   <TableCell>
                     <HStack gap={1} wrap="wrap">
                       {c.consent.service ? <Badge label="Bill updates" variant="neutral" /> : null}
-                      {c.consent.marketing ? <Badge label="Offers" variant="success" /> : null}
+                      {c.consent.marketing ? <Badge label="Offers" variant="green" /> : null}
                       {!c.consent.service && !c.consent.marketing ? <Text type="supporting">None</Text> : null}
                     </HStack>
                   </TableCell>

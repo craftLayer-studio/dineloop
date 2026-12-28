@@ -19,7 +19,7 @@ export default async function Page() {
   const mode = await campaignMode(staff.organizationId, restaurant.isDemo);
   return (
     <StaffShell {...shell} title="Campaigns" description="Offers to guests who said yes to them, and what came back.">
-      <CampaignsApp mode={mode} canChangePlan={allows(staff, "subscription:manage")} />
+      <CampaignsApp mode={mode} restaurant={restaurant.name} canChangePlan={allows(staff, "subscription:manage")} />
     </StaffShell>
   );
 }

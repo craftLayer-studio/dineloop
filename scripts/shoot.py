@@ -82,7 +82,9 @@ def shoot(name, path, viewport, cookies=None, full=True):
         "url": BASE + path,
         "viewport": VIEWPORTS[viewport],
         "screenshotOptions": {"fullPage": full},
-        "gotoOptions": {"waitUntil": "networkidle0", "timeout": 45000},
+        # Pages that poll never go quiet, so wait for load plus a moment for the first data.
+        "gotoOptions": {"waitUntil": "load", "timeout": 20000},
+        "waitForTimeout": 2500,
         "userAgent": UA,
     }
     if cookies:
@@ -92,7 +94,7 @@ def shoot(name, path, viewport, cookies=None, full=True):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     dest = os.path.join(OUT, f"{name}-{viewport}.png")
     try:
-        data = retry(lambda: urllib.request.urlopen(req, timeout=120).read())
+        data = retry(lambda: urllib.request.urlopen(req, timeout=35).read(), tries=2)
         open(dest, "wb").write(data)
         return f"ok {dest}"
     except urllib.error.HTTPError as e:
@@ -139,7 +141,7 @@ def main():
             jobs.append((name, path, vp, cookies.get(role) if role else None))
     with ThreadPoolExecutor(max_workers=4) as pool:
         for line in pool.map(lambda j: shoot(*j), jobs):
-            print(line)
+            print(line, flush=True)
 
 
 if __name__ == "__main__":

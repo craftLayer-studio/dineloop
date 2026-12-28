@@ -68,3 +68,17 @@ export function OwnerArt() {
     </div>
   );
 }
+
+/** One bill, all of it paid to the restaurant. */
+export function PaidArt() {
+  return (
+    <dl className={`${css.receipt} ${css.paid}`}>
+      <dt>Table T4 paid</dt>
+      <dd>{formatINR(92_000)}</dd>
+      <dt>Our commission</dt>
+      <dd>{formatINR(0)}</dd>
+      <dt className={css.receiptTotal}>To your UPI ID</dt>
+      <dd className={css.receiptTotal}>{formatINR(92_000)}</dd>
+    </dl>
+  );
+}

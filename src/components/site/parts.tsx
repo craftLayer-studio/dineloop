@@ -130,7 +130,7 @@ export function PlanCards() {
           <VStack key={id} className={`${css.tile} ${css.span2} ${featured ? css.ink : css.white}`} gap={5}>
             <VStack gap={2}>
               <h3 className={css.h3}>{plan.name}</h3>
-              <Text color="inherit" className={featured ? css.onInkSoft : undefined}>
+              <Text color="inherit" className={`${css.planFor} ${featured ? css.onInkSoft : ""}`}>
                 {copy.for}
               </Text>
             </VStack>
@@ -197,7 +197,7 @@ export function Questions({ items }: { items: readonly Question[] }) {
 
 export function StartButtons({ secondary = { label: "Try the live demo", href: "/demo" } }: { secondary?: { label: string; href: string } }) {
   return (
-    <HStack gap={3} wrap="wrap">
+    <HStack gap={3} wrap="wrap" className={css.starts}>
       <Button label={`Start free for ${TRIAL_DAYS} days`} variant="primary" href="/auth/sign-up" className={css.cta} />
       <Button label={secondary.label} variant="secondary" href={secondary.href} className={css.cta} />
     </HStack>

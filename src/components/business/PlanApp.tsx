@@ -71,7 +71,7 @@ export function PlanApp({
             title={p.name}
             tone={id === plan ? "butter" : "white"}
             span={2}
-            action={isCurrent ? <Badge label="Your plan" variant="success" /> : state === "trialing" && id === plan ? <Badge label="On trial" variant="neutral" /> : undefined}
+            action={isCurrent ? <Badge label="Your plan" variant="green" /> : state === "trialing" && id === plan ? <Badge label="On trial" variant="neutral" /> : undefined}
           >
             <VStack gap={1}>
               <p className={css.price}>{formatINR(p.monthly)}</p>

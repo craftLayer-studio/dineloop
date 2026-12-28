@@ -18,7 +18,7 @@ import { shortId } from "@/lib/live";
 import css from "./service.module.css";
 import { isLate, MINUTE, ticketClock, type Ticket } from "./tickets";
 
-const ITEM_BADGE: Record<ItemKitchenStatus, "neutral" | "orange" | "success"> = { queued: "neutral", cooking: "orange", ready: "success" };
+const ITEM_BADGE: Record<ItemKitchenStatus, "neutral" | "orange" | "green"> = { queued: "neutral", cooking: "orange", ready: "green" };
 
 function DishLine({ item, busy, onMove }: { item: OrderItem; busy: boolean; onMove: (to: "cooking" | "ready") => void }) {
   const status = kitchenStatusOf(item);

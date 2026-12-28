@@ -253,3 +253,24 @@
     transition: none;
   }
 }
+
+/* Amounts under the headline figure of a report */
+.amounts {
+  margin: 0;
+}
+
+.amounts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Best sellers read down the first column, then the second. */
+.dishes {
+  columns: 18rem 2;
+  column-gap: var(--spacing-8);
+}
+
+.dishes > * {
+  break-inside: avoid;
+  padding-block-end: var(--spacing-4);
+}

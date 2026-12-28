@@ -8,7 +8,7 @@ import { LandingFilm } from "./LandingFilm";
 import { HeroStage } from "./site/HeroStage";
 import { OrderPath } from "./site/OrderPath";
 import { ClosingPanel, OpenTile, PlanCards, Questions, Section, StartButtons, Tile } from "./site/parts";
-import { FloorArt, GuestArt, KitchenArt, OwnerArt } from "./site/SeatArt";
+import { FloorArt, GuestArt, KitchenArt, OwnerArt, PaidArt } from "./site/SeatArt";
 import { DISHES, SAMPLE_WEEK } from "./site/sample";
 import { SiteShell } from "./site/SiteShell";
 import css from "./site/site.module.css";
@@ -112,7 +112,7 @@ export function Landing() {
             <WeekBars days={SAMPLE_WEEK} caption="Sample takings for one week" height={220} />
             <Text type="supporting">Sample figures. Yours start with your first confirmed bill.</Text>
           </VStack>
-          <Tile tone="mint" span={css.span2} title="Your money stays yours">
+          <Tile tone="mint" span={css.span2} title="Your money stays yours" art={<PaidArt />}>
             Guests pay your UPI ID or your counter. No commission, no wallet in the middle. A bill closes only when your staff confirm the payment.
           </Tile>
           <Tile tone="lilac" span={css.span2} title="A sign-in for everyone">
