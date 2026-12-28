@@ -125,7 +125,7 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 </Text>
                 <HStack gap={3} wrap="wrap" vAlign="center">
                   <Button label={orderLabel} variant="primary" size="lg" href={orderHref} />
-                  <Button label="Open the kitchen" variant="secondary" size="lg" href="/login?as=kitchen&next=/kitchen" />
+                  <Button label="Open the kitchen" variant="secondary" size="lg" href="/login?as=kitchen&next=/kitchen" className={styles.heroGhost} />
                 </HStack>
                 <Text type="supporting" color="inherit">
                   {restaurant.name}, {restaurant.city} is a made-up demo restaurant. Payments and messages are simulated: nothing is charged and nothing is sent.
@@ -353,7 +353,9 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 {tables.map((t) => (
                   <Link key={t.href} href={t.href} className={styles.tableCard} color="inherit">
                     <VStack gap={2}>
-                      <Text className={styles.tableChip}>{t.label}</Text>
+                      <Text className={styles.tableChip} color="inherit">
+                        {t.label}
+                      </Text>
                       <Text type="supporting" color="inherit">
                         {t.seats} seats
                       </Text>

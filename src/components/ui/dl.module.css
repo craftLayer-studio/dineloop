@@ -98,6 +98,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tableCard .tableChip {
+  background: var(--dl-turmeric);
+  color: var(--dl-on-turmeric);
+}
+
 .hero {
   font-size: clamp(2.75rem, 8vw, 5.5rem);
   line-height: 0.92;
@@ -128,6 +133,12 @@
 
 .passBtn {
   color: var(--color-on-dark);
+}
+
+.heroGhost {
+  color: var(--color-on-dark);
+  background: color-mix(in srgb, var(--color-on-dark) 14%, transparent);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-on-dark) 42%, transparent);
 }
 
 .heroStage {
@@ -347,6 +358,8 @@
 
 .filmCaption {
   padding: var(--spacing-3) var(--spacing-4);
+  color: var(--dl-slip);
+  background: var(--dl-on-turmeric);
 }
 
 @media (prefers-reduced-motion: reduce) {
