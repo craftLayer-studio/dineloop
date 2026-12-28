@@ -12,6 +12,12 @@
           "stop": 45,
           "color": "#b5470f",
           "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 45,
+          "color": "#b5470f",
+          "policy": "exact"
         }
       ]
     },
@@ -42,6 +48,12 @@
       "anchors": [
         {
           "mode": "light",
+          "stop": 45,
+          "color": "#2f7a3a",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
           "stop": 45,
           "color": "#2f7a3a",
           "policy": "exact"
@@ -87,6 +99,12 @@
       "anchors": [
         {
           "mode": "light",
+          "stop": 45,
+          "color": "#1f6f8b",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
           "stop": 45,
           "color": "#1f6f8b",
           "policy": "exact"

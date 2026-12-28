@@ -29,28 +29,81 @@
       "source": "dial"
     },
     {
-      "thing": "corners",
-      "value": "6px",
-      "source": "dial"
-    },
-    {
       "thing": "warning",
       "value": "#B58200",
       "source": "dial"
     },
     {
       "thing": "font",
-      "value": "Mukta",
+      "value": "Schibsted Grotesk",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "font",
+      "value": "\"Schibsted Grotesk\", Mukta, system-ui, sans-serif",
       "source": "dial",
       "on": "body"
     },
     {
-      "thing": "font",
-      "value": "Schibsted Grotesk",
+      "thing": "corners",
+      "value": "large",
+      "source": "dial"
+    },
+    {
+      "thing": "--radius-container",
+      "value": "20px",
+      "source": "token"
+    },
+    {
+      "thing": "corners",
+      "value": "pill",
       "source": "dial",
-      "on": "heading"
+      "on": "button"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#F6F2EB",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-muted",
+      "value": "#EFE9DF",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-inverted",
+      "value": "#17120E",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#17120E",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#15110E",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-background-card",
+      "value": "#1F1915",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-background-surface",
+      "value": "#1F1915",
+      "source": "token",
+      "mode": "dark"
     }
   ],
   "lifted": [],
-  "palette": "f52fada3e2f6b36f0b57c261829e139f1f5794e66977fb27f142894f4e55a408"
+  "palette": "b31dbbd2065656484d2f714a6b103fb9ced48bcccc9dc75828c2f50de75888cf"
 }
