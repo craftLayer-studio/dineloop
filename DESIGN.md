@@ -6,7 +6,7 @@
 
 Two registers:
 
-- **Persuade** (landing page): a turmeric field, big condensed signboard type, one primary action ("Try the demo: order at table T1") that reaches a working menu in one tap, plus direct links to the kitchen and owner demos.
+- **Persuade** (landing page): a charcoal pass with a plated dish, food-photo menu cards, kitchen tickets and owner tiles, big condensed signboard type, one primary action ("Order at table T1") that reaches a working menu in one tap, plus direct links to the kitchen and owner demos.
 - **Operate** (every app screen): calm warm-steel neutrals, burnt-saffron only on actions and the current selection, status carried by badges, dense data in rows. The kitchen display is forced to the dark theme to cut glare and read from a distance.
 
 ## Theme

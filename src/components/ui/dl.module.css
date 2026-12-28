@@ -106,6 +106,151 @@
   max-inline-size: 14ch;
 }
 
+/* Landing: charcoal pass, food photography, product tiles. Tokens only. */
+.landing {
+  background: var(--color-background-body);
+}
+
+.pass {
+  background: var(--color-background-inverted);
+  color: var(--color-on-dark);
+}
+
+.pass :global(.astryx-text),
+.pass :global(.astryx-heading),
+.pass :global(.astryx-link) {
+  color: var(--color-on-dark);
+}
+
+.passCopy {
+  color: var(--color-on-dark);
+}
+
+.passBtn {
+  color: var(--color-on-dark);
+}
+
+.heroStage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-background-inverted);
+  color: var(--color-on-dark);
+  padding-block: var(--spacing-8) var(--spacing-10);
+  padding-inline: var(--spacing-4);
+}
+
+.heroPhoto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-background-inverted) 42%, transparent) 0%,
+      color-mix(in srgb, var(--color-background-inverted) 78%, transparent) 58%,
+      var(--color-background-inverted) 100%
+    );
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+}
+
+.heroTitle {
+  font-size: clamp(2.75rem, 8vw, 5.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  max-inline-size: 12ch;
+  overflow-wrap: break-word;
+  min-inline-size: 0;
+}
+
+.heroDock {
+  color: var(--color-text-primary);
+}
+
+.guestCard {
+  overflow: hidden;
+  background: var(--color-background-card);
+}
+
+.guestRow {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.guestThumb {
+  inline-size: 3.25rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-element);
+}
+
+.guestMeta {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.dishCard {
+  overflow: hidden;
+}
+
+.tile {
+  block-size: 100%;
+}
+
+.tableCard {
+  display: block;
+  background: color-mix(in srgb, var(--color-on-dark) 8%, var(--color-background-inverted));
+  border: var(--border-width) solid color-mix(in srgb, var(--color-on-dark) 18%, transparent);
+  border-radius: var(--radius-container);
+  padding: var(--spacing-4);
+  text-decoration: none;
+  color: var(--color-on-dark);
+  min-block-size: 44px;
+}
+
+.tableCard:hover {
+  background: color-mix(in srgb, var(--dl-turmeric) 22%, var(--color-background-inverted));
+}
+
+@media (min-width: 60rem) {
+  .heroStage {
+    min-block-size: 46rem;
+    padding-block: var(--spacing-10) var(--spacing-12);
+  }
+
+  .heroScrim {
+    background:
+      linear-gradient(
+        90deg,
+        var(--color-background-inverted) 0%,
+        color-mix(in srgb, var(--color-background-inverted) 78%, transparent) 42%,
+        color-mix(in srgb, var(--color-background-inverted) 28%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-background-inverted) 20%, transparent) 0%,
+        color-mix(in srgb, var(--color-background-inverted) 72%, transparent) 100%
+      );
+  }
+
+  .heroPhoto {
+    object-position: 78% 45%;
+  }
+}
+
 .measure {
   max-inline-size: 60ch;
 }

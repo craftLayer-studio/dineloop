@@ -26,7 +26,7 @@ export function LandingFilm() {
         <img
           className={styles.filmPoster}
           src="/demo/dineloop-intro.jpg"
-          alt="DineLoop demo intro still: every table orders, pays and comes back."
+          alt="DineLoop demo intro still: scan the table, send the slip, pay, and come back."
         />
         <Text type="supporting" color="secondary" className={styles.filmCaption}>
           Intro film of the live demo: table QR, kitchen slip, UPI bill, loyalty, then campus counters.
