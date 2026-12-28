@@ -5,7 +5,6 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { CAFETERIA_STATUS_LABELS, formatINR, type CafeteriaOrderStatus } from "@/domain";
@@ -13,6 +12,7 @@ import { postJson, useLive } from "@/lib/live";
 import type { CafeteriaQueueView } from "@/server/store";
 import { ConfirmButton } from "./service/ConfirmButton";
 import service from "./service/service.module.css";
+import { TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 type QueueOrder = CafeteriaQueueView["orders"][number];
@@ -156,7 +156,7 @@ export function CafeteriaQueueApp({ canCollect }: { canCollect: boolean }) {
         ))}
       </HStack>
       {!orders ? (
-        <Skeleton height={240} radius="rounded" />
+        <TileSkeleton height={240} />
       ) : orders.length === 0 ? (
         <EmptyState isCompact title="No open tokens" description="New counter orders appear here with a pickup token." />
       ) : (

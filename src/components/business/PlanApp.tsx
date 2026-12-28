@@ -4,6 +4,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { ChatBubbleLeftRightIcon, PauseCircleIcon } from "@heroicons/react/24/outline";
 import { formatINR, PLAN_IDS, PLANS, type PlanId, type SubscriptionState } from "@/domain";
 import { CONTACT_EMAIL } from "../site/links";
 import { PLAN_COPY, Ticks } from "../site/parts";
@@ -54,7 +55,7 @@ export function PlanApp({
           <Figure big value={PLANS[plan].name} label={STATE_LABEL[state]} note={endsAt ? `Paid until ${day(endsAt)}.` : undefined} />
         )}
       </Panel>
-      <Panel title={lapsed ? "What is paused now" : "If a plan runs out"} tone={lapsed ? "blush" : "white"} span={3}>
+      <Panel title={lapsed ? "What is paused now" : "If a plan runs out"} icon={PauseCircleIcon} tone={lapsed ? "blush" : "white"} span={3}>
         <Text color="inherit" className={app.measure}>
           {lapsed ? "Loyalty stamps, the reward wheel, campaigns and adding outlets are paused." : "Loyalty stamps, the reward wheel, campaigns and adding outlets pause until you pick a plan."}
         </Text>
@@ -84,7 +85,7 @@ export function PlanApp({
           </Panel>
         );
       })}
-      <Panel title="How to start a plan" span={6}>
+      <Panel title="How to start a plan" icon={ChatBubbleLeftRightIcon} span={6}>
         <Text className={app.measure}>
           There is no online checkout yet. Write to {CONTACT_EMAIL} with the plan you want. We reply with how to pay and switch the plan on once it is paid. Nothing is charged
           automatically, and to stop a plan you write to the same address.

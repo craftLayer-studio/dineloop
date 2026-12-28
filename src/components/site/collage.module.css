@@ -1,0 +1,208 @@
+/* Collages of the public pages: the hero, the kraft band of dishes, the desk with the owner's screen. */
+
+/* Hero ---------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+  inline-size: 100%;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  margin-block-start: var(--spacing-6);
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 4.5vw, 4.5rem) 0;
+  border-radius: var(--radius-page);
+  background-color: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.heroText {
+  position: relative;
+  z-index: 1;
+}
+
+/* Everything in the collage is placed in percent of this box, so it scales as one picture. */
+.collage {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1.08;
+}
+
+.collage > .phoneFront,
+.collage > .phoneBack,
+.collage > .photoA,
+.collage > .photoB,
+.collage > .stickerA,
+.collage > .doodleA,
+.collage > .doodleB,
+.collage > .doodleC {
+  position: absolute;
+}
+
+.collage > .phoneFront {
+  inline-size: 47%;
+  inset-inline-start: 17%;
+  inset-block-start: 9%;
+}
+
+.collage > .phoneBack {
+  inline-size: 41%;
+  inset-inline-end: 2%;
+  inset-block-start: 27%;
+  rotate: 5deg;
+}
+
+.collage > .photoA {
+  inline-size: 37%;
+  inset-inline-start: -3%;
+  inset-block-start: 3%;
+}
+
+.collage > .photoB {
+  inline-size: 36%;
+  inset-inline-end: 0;
+  inset-block-start: 1%;
+}
+
+.collage > .stickerA {
+  inline-size: 31%;
+  inset-inline-start: -5%;
+  inset-block-start: 56%;
+}
+
+.collage > .doodleA {
+  inline-size: 11%;
+  inset-inline-end: -1%;
+  inset-block-start: 20%;
+}
+
+.collage > .doodleB {
+  inline-size: 16%;
+  inset-inline-start: 2%;
+  inset-block-start: 37%;
+}
+
+.collage > .doodleC {
+  inline-size: 15%;
+  inset-inline-start: 57%;
+  inset-block-start: 87%;
+}
+
+.note {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: clamp(1.25rem, 4.5vw, 4.5rem);
+  inset-block-end: var(--spacing-4);
+  max-inline-size: 15rem;
+}
+
+@media (max-width: 61.99rem) {
+  .note {
+    position: static;
+    padding-block: 0 var(--spacing-5);
+    max-inline-size: none;
+  }
+  .collage {
+    aspect-ratio: 1 / 1.12;
+  }
+  .collage > .photoA { inset-inline-start: 0; }
+  .collage > .stickerA { inset-inline-start: 0; }
+}
+
+@media (min-width: 62rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    min-block-size: min(52rem, calc(100svh - 6.5rem));
+    padding-block-start: clamp(3rem, 5vw, 5rem);
+  }
+  .heroText {
+    align-self: center;
+    padding-block-end: clamp(4rem, 7vw, 7rem);
+  }
+  .collage {
+    align-self: start;
+    margin-block-end: -12%;
+  }
+}
+
+/* Dishes on kraft ------------------------------------------------------------ */
+.band {
+  margin-block: clamp(2rem, 5vw, 4rem);
+}
+
+.bandHead {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.shots {
+  display: grid;
+  gap: var(--spacing-10) var(--spacing-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--spacing-5) var(--spacing-4);
+}
+
+.shot:last-child {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .shots {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .shot:last-child {
+    display: block;
+  }
+}
+
+.shot {
+  --ratio: 1;
+}
+
+.shotLabel {
+  display: grid;
+  gap: var(--spacing-1);
+  padding: var(--spacing-3) var(--spacing-1) 0;
+}
+
+/* The veg mark keeps its white ground on kraft. */
+.shotLabel svg {
+  background: #fff;
+  border-radius: 0.1875rem;
+}
+
+.bandDoodle {
+  position: absolute;
+  inline-size: clamp(4rem, 7vw, 6rem);
+  inset-block-start: clamp(3rem, 6vw, 5.5rem);
+  inset-inline-end: clamp(1.25rem, 7vw, 7rem);
+}
+
+/* The owner's desk ----------------------------------------------------------- */
+.desk {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--spacing-8);
+  padding: clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) 0;
+  border-radius: var(--radius-page);
+  background: var(--dl-sky);
+  color: var(--dl-ink);
+}
+
+/* Only the top of the screen shows; the rest is below the edge of the desk. */
+.deskScreen {
+  margin-block-end: -9%;
+}
+
+@media (max-width: 40rem) {
+  /* A desktop screen is unreadable at phone width, so show its busy corner. */
+  .deskScreen {
+    inline-size: 190%;
+    margin-block-end: -14%;
+  }
+}

@@ -11,14 +11,18 @@ import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
 import { addToCart, ALLERGEN_LABELS, formatINR, groupByCategory, unitPrice, type Allergen, type Cart, type CartLine, type MenuItem } from "@/domain";
 import type { GuestView } from "@/server/store";
+import { FoodMark } from "../ui/FoodMark";
 import { VegSquare } from "../ui/marks";
+import { Tape } from "../ui/Paper";
+import paper from "../ui/paper.module.css";
 import { DishRow } from "./DishRow";
 import { DishSheet } from "./DishSheet";
 import css from "./guest.module.css";
 import { countInCart, dishPhoto, type DishPhoto } from "./logic";
 
-/** Demo dish shown large above the menu when it fits the filters; otherwise the first dish with a photo. */
+/** Demo dish that comes first in the photo strip above the menu, when it fits the filters. */
 const LEAD_DISH = "butter-chicken";
+const MAX_PICKS = 6;
 const FILTER_ALLERGENS: Allergen[] = ["dairy", "gluten", "nuts", "peanuts", "egg", "fish"];
 
 export function MenuSection({
@@ -55,14 +59,18 @@ export function MenuSection({
   const fits = (item: MenuItem) => (!vegOnly || item.veg) && !item.allergens.some((a) => avoid.includes(a));
   const add = (line: CartLine) => setCart(addToCart(cart, line));
   const open = (item: MenuItem) => setSheet({ item, opened: (sheet?.opened ?? 0) + 1, isOpen: true });
-  const withPhoto = view.menu.items.filter((i) => i.available && fits(i) && dishPhoto(i.id, isDemo));
-  const lead = withPhoto.find((i) => i.id === LEAD_DISH) ?? withPhoto[0];
-  const leadPhoto = lead && dishPhoto(lead.id, isDemo);
+  const picks = view.menu.items
+    .flatMap((item) => {
+      const photo = item.available && fits(item) ? dishPhoto(item.id, isDemo) : undefined;
+      return photo ? [{ item, photo }] : [];
+    })
+    .sort((a, b) => Number(b.item.id === LEAD_DISH) - Number(a.item.id === LEAD_DISH))
+    .slice(0, MAX_PICKS);
 
   return (
     <VStack gap={8}>
       <VStack gap={4}>
-        <HStack gap={2} wrap="wrap">
+        <HStack gap={2} wrap="wrap" className={css.filters}>
           <ToggleButton label="Veg only" icon={<Icon icon={VegSquare} color="success" />} isPressed={vegOnly} onPressedChange={setVegOnly} />
           <Button
             label={avoid.length > 0 ? `Allergens, ${avoid.length} left out` : "Allergens"}
@@ -71,7 +79,7 @@ export function MenuSection({
             onClick={() => setFilterOpen(true)}
           />
         </HStack>
-        {lead && leadPhoto ? <LeadDish item={lead} photo={leadPhoto} onOpen={() => open(lead)} /> : null}
+        {picks.length > 0 ? <Picks picks={picks} onOpen={open} /> : null}
       </VStack>
 
       {groups.map(({ category, items }) => {
@@ -136,21 +144,36 @@ export function MenuSection({
   );
 }
 
-function LeadDish({ item, photo, onOpen }: { item: MenuItem; photo: DishPhoto; onOpen: () => void }) {
-  const from = Math.min(...item.variants.map((v) => unitPrice(item, v)));
+/** Dishes with a photo, on a torn strip of kraft that scrolls sideways. Each one opens its sheet. */
+function Picks({ picks, onOpen }: { picks: { item: MenuItem; photo: DishPhoto }[]; onOpen: (item: MenuItem) => void }) {
   return (
-    <button type="button" className={css.lead} onClick={onOpen}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.full} alt="" className={css.leadPhoto} fetchPriority="high" />
-      <span className={css.leadName}>{item.name}</span>
-      <span>{item.description}</span>
-      <span className={css.leadFoot}>
-        <span className={css.price}>
-          {item.variants.length > 1 ? "From " : ""}
-          {formatINR(from)}
-        </span>
-        <span className={css.go}>Choose</span>
-      </span>
-    </button>
+    <section className={`${paper.kraft} ${css.picks}`} aria-labelledby="picks">
+      <h2 id="picks" className={css.picksTitle}>
+        See it before you order it
+      </h2>
+      <ul className={css.picksRow}>
+        {picks.map(({ item, photo }, i) => {
+          const from = Math.min(...item.variants.map((v) => unitPrice(item, v)));
+          return (
+            <li key={item.id}>
+              <button type="button" className={css.pick} onClick={() => onOpen(item)}>
+                {i === 0 ? <Tape tiltBy={-5} /> : null}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={i === 0 ? photo.full : photo.thumb} alt="" fetchPriority={i === 0 ? "high" : undefined} loading={i > 1 ? "lazy" : undefined} />
+                <span className={css.pickName}>
+                  <FoodMark veg={item.veg} />
+                  {item.name}
+                </span>
+                <span className={css.pickFoot}>
+                  {item.variants.length > 1 ? "From " : ""}
+                  {formatINR(from)}
+                  <span className={css.go}>Choose</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

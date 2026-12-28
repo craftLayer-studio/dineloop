@@ -193,22 +193,12 @@
   text-align: end;
 }
 
-.timeTrack {
-  block-size: 0.625rem;
-  border-radius: 0.25rem;
-  overflow: hidden;
-  background: color-mix(in srgb, currentcolor 18%, transparent);
-}
-
-.timeFill {
-  block-size: 100%;
-  border-start-end-radius: 0.25rem;
-  border-end-end-radius: 0.25rem;
-  background: currentcolor;
-}
-
-.late .timeFill {
-  background: var(--color-error);
+/* Minutes so far, and the same as a dial that fills up to the prep time. */
+.ticketClock {
+  display: grid;
+  grid-template-columns: auto 4.75rem;
+  gap: var(--spacing-3);
+  align-items: center;
 }
 
 .dishes {

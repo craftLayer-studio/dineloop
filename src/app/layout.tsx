@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     siteName: "DineLoop",
     title,
     description,
-    images: [{ url: "/demo/og.jpg", width: 1200, height: 630, alt: "Butter chicken from the DineLoop demo menu" }],
+    images: [{ url: "/demo/og.jpg", width: 1200, height: 630, alt: "One slip runs the whole table, beside three dishes from the DineLoop demo menu" }],
   },
   twitter: {
     card: "summary_large_image",

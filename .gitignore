@@ -67,3 +67,6 @@ themes/*/*.html
 # local intro-film captures and HyperFrames cache
 /video/captures/
 /.hyperframes/
+
+# python
+__pycache__/

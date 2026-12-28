@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { BriefcaseIcon, BuildingStorefrontIcon, ReceiptPercentIcon, StarIcon } from "@heroicons/react/24/outline";
 import type { BusinessView, OutletProfile } from "@/server/store";
 import css from "./business/business.module.css";
 import { send } from "./business/send";
@@ -27,19 +28,21 @@ function FormPanel({
   title,
   lead,
   busy,
+  icon,
   isLocked = false,
   onSave,
   children,
 }: {
   title: string;
   lead: string;
+  icon: ComponentProps<typeof Panel>["icon"];
   busy: boolean;
   isLocked?: boolean;
   onSave: () => void;
   children: ReactNode;
 }) {
   return (
-    <Panel title={title} span={6}>
+    <Panel title={title} icon={icon} span={6}>
       <Text color="secondary" className={app.measure}>
         {isLocked ? `${lead} ${LOCKED}` : lead}
       </Text>
@@ -81,7 +84,7 @@ function BillForm({ saved, isDemo }: { saved: BillSettings; isDemo: boolean }) {
       await send("PATCH", "/api/owner/settings", changes);
     }, "Saved. New bills use it.");
   return (
-    <FormPanel title="Bill and payment" lead="GST is added after discounts. Guests pay the UPI ID straight from their phone, and your staff confirm it arrived." busy={busy} onSave={() => void save()}>
+    <FormPanel title="Bill and payment" icon={ReceiptPercentIcon} lead="GST is added after discounts. Guests pay the UPI ID straight from their phone, and your staff confirm it arrived." busy={busy} onSave={() => void save()}>
       <TextInput label="GST percent" inputMode="decimal" description="Restaurants usually charge 5% without input tax credit. Ask your accountant." value={tax} onChange={setTax} />
       <TextInput
         label="UPI ID"
@@ -102,6 +105,7 @@ function ReviewForm({ saved, isDemo }: { saved: string; isDemo: boolean }) {
   return (
     <FormPanel
       title="Google reviews"
+      icon={StarIcon}
       lead="Guests can rate their visit after paying. Ratings of 1 to 3 stars also appear on your Today screen, so you can follow up."
       busy={busy}
       isLocked={isDemo}
@@ -132,6 +136,7 @@ function OutletForm({ saved, isDemo }: { saved: OutletProfile; isDemo: boolean }
   return (
     <FormPanel
       title="This outlet"
+      icon={BuildingStorefrontIcon}
       lead="The name and address your guests see."
       busy={busy}
       isLocked={isDemo}
@@ -162,6 +167,7 @@ function BusinessForm({ saved, isDemo }: { saved: BusinessView["organization"]; 
   return (
     <FormPanel
       title="The business"
+      icon={BriefcaseIcon}
       lead="Shared by all your outlets."
       busy={busy}
       isLocked={isDemo}

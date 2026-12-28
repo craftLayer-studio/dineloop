@@ -48,7 +48,7 @@ export const PAGE_META: Record<InnerPath, { title: string; description: string }
 export function pageMeta(path: InnerPath): Metadata {
   const { title, description } = PAGE_META[path];
   const shared = `${title} | DineLoop`;
-  const images = [{ url: "/demo/og.jpg", width: 1200, height: 630, alt: "Butter chicken from the DineLoop demo menu" }];
+  const images = [{ url: "/demo/og.jpg", width: 1200, height: 630, alt: "One slip runs the whole table, beside three dishes from the DineLoop demo menu" }];
   return {
     title,
     description,

@@ -1,16 +1,16 @@
 "use client";
 
 import { Banner } from "@astryxdesign/core/Banner";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
+import { GiftIcon, ReceiptPercentIcon, StarIcon } from "@heroicons/react/24/outline";
 import { useLive } from "@/lib/live";
 import type { LoyaltySummary } from "@/server/store";
 import { PlanNotice } from "./service/PlanNotice";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Panel, ShareBar } from "./ui/Panel";
+import { Bento, Figure, Panel, ShareBar, TileSkeleton } from "./ui/Panel";
 
 const SOURCE_LABEL = { game: "Spin wheel", loyalty: "Stamp card", campaign: "Campaigns" } as const;
 const SOURCES = Object.keys(SOURCE_LABEL) as (keyof typeof SOURCE_LABEL)[];
@@ -27,7 +27,7 @@ function Stamps({ earned, of }: { earned: number; of: number }) {
 
 function Coupons({ data }: { data: LoyaltySummary }) {
   return (
-    <Panel title="Coupons by source">
+    <Panel title="Coupons by source" icon={ReceiptPercentIcon}>
       <VStack className={service.scrollX}>
         <Table density="balanced" aria-label="Coupons by source">
           <TableHeader>
@@ -69,7 +69,7 @@ export function LoyaltyApp({ isPaused, canChangePlan }: { isPaused: boolean; can
     return (
       <VStack gap={4}>
         {live.error ? <Banner status="warning" title={live.error} /> : null}
-        <Skeleton height={320} radius="rounded" />
+        <TileSkeleton height={320} />
       </VStack>
     );
   }
@@ -98,7 +98,7 @@ export function LoyaltyApp({ isPaused, canChangePlan }: { isPaused: boolean; can
           <Figure big value={String(d.spins)} label={d.spins === 1 ? "spin" : "spins"} note={`${d.spinsToday} today`} />
         </Panel>
 
-        <Panel span={3} title="The wheel">
+        <Panel span={3} title="The wheel" icon={GiftIcon}>
           <Text color="inherit" className={css.measure}>
             One spin per paid visit. Every slice is a coupon for the next one. Bars show the chance of each prize.
           </Text>
@@ -109,7 +109,7 @@ export function LoyaltyApp({ isPaused, canChangePlan }: { isPaused: boolean; can
           </VStack>
         </Panel>
 
-        <Panel span={3} title="Closest to a reward">
+        <Panel span={3} title="Closest to a reward" icon={StarIcon}>
           <Text color="inherit" className={css.measure}>
             One stamp per paid visit for guests who save their number. Every {d.stampsPerCard} stamps: {d.stampReward}.
           </Text>

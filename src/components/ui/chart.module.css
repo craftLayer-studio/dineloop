@@ -1,4 +1,4 @@
-/* One-series columns. Colour comes from the tile they sit on: currentColor for past days, saffron for today. */
+/* One-series columns. Colour comes from the tile they sit on: dots of currentColor for past days, saffron for today. */
 .value {
   font-family: var(--font-family-heading);
   font-size: var(--font-size-xl);
@@ -9,10 +9,14 @@
 .plot {
   display: flex;
   align-items: stretch;
+  gap: 0.375rem;
+}
+
+.dense {
   gap: 0.125rem;
 }
 
-/* The slot is the hit area; the bar inside is never wider than 1.5rem. */
+/* The slot is the hit area. */
 .slot {
   flex: 1;
   min-inline-size: 0;
@@ -22,41 +26,88 @@
   cursor: default;
 }
 
-/* The baseline is the bottom edge of the wells, and the tallest bar fills its well. */
+/* The baseline is the bottom edge of the wells. The tallest bar fills its well, below the room for the amount. */
 .well {
   flex: 1;
   min-block-size: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-block-end: var(--border-width) solid color-mix(in srgb, currentcolor 30%, transparent);
+  padding-block-start: 2.25rem;
+  border-block-end: var(--border-width) solid color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+.dense .well {
+  padding-block-start: 0;
 }
 
 .bar {
+  position: relative;
+  inline-size: min(2.75rem, 100%);
+  background: radial-gradient(circle, currentcolor 0.8px, transparent 1.15px) 0 0 / 0.3125rem 0.3125rem, color-mix(in srgb, currentcolor 7%, transparent);
+  box-shadow: inset 0 0.125rem 0 currentcolor;
+}
+
+/* Too narrow for dots: plain columns. */
+.dense .bar {
   inline-size: min(1.5rem, 72%);
   border-start-start-radius: 0.25rem;
   border-start-end-radius: 0.25rem;
   background: color-mix(in srgb, currentcolor 45%, transparent);
+  box-shadow: none;
 }
 
-.barToday {
-  background: var(--color-accent);
-}
-
-.barActive {
+.barActive,
+.dense .barActive {
   background: color-mix(in srgb, currentcolor 78%, transparent);
 }
 
+.barToday,
+.dense .barToday,
 .barToday.barActive {
   background: var(--color-accent);
-  outline: 0.125rem solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow: inset 0 0.125rem 0 color-mix(in srgb, #000 30%, var(--color-accent));
+}
+
+.bubble {
+  position: absolute;
+  inset-block-end: calc(100% + 0.375rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The first and last amounts stay inside the chart. */
+.bubbleStart {
+  inset-inline-start: 0;
+  translate: none;
+}
+
+.bubbleEnd {
+  inset-inline: auto 0;
+  translate: none;
 }
 
 .tick {
+  padding-block: 0.25rem;
+  border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   line-height: 1;
   color: inherit;
   text-align: center;
+}
+
+.tickOn {
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  font-weight: 650;
 }
 
 /* Share of a whole on one track. */

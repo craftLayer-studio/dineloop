@@ -7,12 +7,12 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
+import { ChartBarIcon, PaperAirplaneIcon, PencilSquareIcon, UsersIcon } from "@heroicons/react/24/outline";
 import {
   CAMPAIGN_TEMPLATES,
   formatINR,
@@ -27,7 +27,7 @@ import type { CampaignResult } from "@/server/store";
 import { PlanNotice } from "./service/PlanNotice";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
-import { Bento, Figure, Figures, Panel } from "./ui/Panel";
+import { Bento, Figure, Figures, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
 interface Data {
@@ -98,7 +98,7 @@ function Composer({ data, restaurant, busy, run }: { data: Data; restaurant: str
   };
 
   return (
-    <Panel span={3} title="New campaign">
+    <Panel span={3} title="New campaign" icon={PencilSquareIcon}>
       <VStack
         as="form"
         gap={4}
@@ -192,7 +192,7 @@ function Composer({ data, restaurant, busy, run }: { data: Data; restaurant: str
 
 function Reach({ data }: { data: Data }) {
   return (
-    <Panel tone="mint" span={6} title="Guests who said yes to offers">
+    <Panel tone="mint" span={6} title="Guests who said yes to offers" icon={UsersIcon}>
       <Figures>
         <Figure big value={String(data.reachable.all)} label="in total" />
         <Figure value={String(data.reachable.new)} label="new" />
@@ -205,7 +205,7 @@ function Reach({ data }: { data: Data }) {
 
 function Results({ data, span }: { data: Data; span: 3 | 6 }) {
   return (
-    <Panel span={span} title="Results">
+    <Panel span={span} title="Results" icon={ChartBarIcon}>
       {data.results.length === 0 ? (
         <Text color="inherit">No campaigns yet.</Text>
       ) : (
@@ -253,7 +253,7 @@ const OUTBOX_ROWS = 20;
 
 function Outbox({ data }: { data: Data }) {
   return (
-    <Panel title="Outbox">
+    <Panel title="Outbox" icon={PaperAirplaneIcon}>
       {data.outbox.length === 0 ? (
         <Text color="inherit">No messages yet.</Text>
       ) : (
@@ -322,7 +322,7 @@ export function CampaignsApp({ mode, restaurant, canChangePlan }: { mode: Campai
       {live.error ? <Banner status="warning" title={live.error} /> : null}
       <ModeNotice mode={mode} canChangePlan={canChangePlan} />
       {!data ? (
-        <Skeleton height={320} radius="rounded" />
+        <TileSkeleton height={320} />
       ) : (
         <Bento>
           {canCompose ? <Composer data={data} restaurant={restaurant} busy={busy} run={run} /> : <Reach data={data} />}

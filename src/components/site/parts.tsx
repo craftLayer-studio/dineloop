@@ -195,11 +195,11 @@ export function Questions({ items }: { items: readonly Question[] }) {
   );
 }
 
-export function StartButtons({ secondary = { label: "Try the live demo", href: "/demo" } }: { secondary?: { label: string; href: string } }) {
+export function StartButtons({ secondary = { label: "Try the live demo", href: "/demo" }, onInk = false }: { secondary?: { label: string; href: string }; onInk?: boolean }) {
   return (
     <HStack gap={3} wrap="wrap" className={css.starts}>
       <Button label={`Start free for ${TRIAL_DAYS} days`} variant="primary" href="/auth/sign-up" className={css.cta} />
-      <Button label={secondary.label} variant="secondary" href={secondary.href} className={css.cta} />
+      <Button label={secondary.label} variant={onInk ? "ghost" : "secondary"} href={secondary.href} className={`${css.cta} ${onInk ? css.ctaOutline : ""}`} />
     </HStack>
   );
 }

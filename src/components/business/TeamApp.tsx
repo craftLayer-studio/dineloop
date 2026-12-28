@@ -8,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { EnvelopeIcon, UserPlusIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { canAssignRole, ROLE_LABELS, ROLE_SUMMARIES, type StaffRole } from "@/domain";
 import type { TeamView } from "@/server/store";
 import { Bento, Panel } from "../ui/Panel";
@@ -47,7 +48,7 @@ export function TeamApp({
 
   return (
     <Bento>
-      <Panel title={`${team.members.length} ${team.members.length === 1 ? "person" : "people"}`} span={isReadOnly ? 6 : 4}>
+      <Panel title={`${team.members.length} ${team.members.length === 1 ? "person" : "people"}`} icon={UsersIcon} span={isReadOnly ? 6 : 4}>
         <VStack as="ul" className={app.rows}>
           {team.members.map((m) => (
             <VStack as="li" key={m.id} className={css.person}>
@@ -80,13 +81,13 @@ export function TeamApp({
       </Panel>
 
       {isReadOnly ? null : (
-        <Panel title="Invite someone" tone="butter" span={2}>
+        <Panel title="Invite someone" icon={UserPlusIcon} tone="butter" span={2}>
           <InviteForm actorRole={actorRole} outlets={outlets} days={invitationDays} onCreated={refresh} />
         </Panel>
       )}
 
       {isReadOnly || team.invitations.length === 0 ? null : (
-        <Panel title="Waiting to join" span={6}>
+        <Panel title="Waiting to join" icon={EnvelopeIcon} span={6}>
           <VStack as="ul" className={app.rows}>
             {team.invitations.map((i) => (
               <VStack as="li" key={i.id} className={css.person}>

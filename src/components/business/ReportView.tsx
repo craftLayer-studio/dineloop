@@ -8,7 +8,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import { ArrowDownTrayIcon, BanknotesIcon, CreditCardIcon, TrophyIcon } from "@heroicons/react/24/outline";
 import { formatINR, PAYMENT_METHOD_LABELS } from "@/domain";
 import type { SalesReport } from "@/server/store";
 import { Bento, Figure, Panel, ShareBar } from "../ui/Panel";
@@ -63,7 +63,7 @@ export function ReportView({ report }: { report: SalesReport }) {
   const chart = <WeekBars days={report.daily} caption={`Money collected per day, last ${report.days} days`} height={220} />;
   return (
     <Bento>
-      <Panel title="Collected" span={4} action={<Text weight="semibold" className={app.figureSmall}>{formatINR(report.collected)}</Text>}>
+      <Panel title="Collected" icon={BanknotesIcon} span={4} action={<Text weight="semibold" className={app.figureSmall}>{formatINR(report.collected)}</Text>}>
         {report.days >= LONG_RANGE ? (
           <div className={css.chartScroll} tabIndex={0} role="group" aria-label="Chart, scrolls sideways">
             <div className={css.chartWide}>{chart}</div>
@@ -87,13 +87,13 @@ export function ReportView({ report }: { report: SalesReport }) {
           ))}
         </dl>
       </Panel>
-      <Panel title="How guests paid" tone="mint" span={2}>
+      <Panel title="How guests paid" icon={CreditCardIcon} tone="mint" span={2}>
         {report.byMethod.length === 0 ? <Text color="inherit">No confirmed payments yet.</Text> : null}
         {report.byMethod.map((m) => (
           <ShareBar key={m.method} label={`${PAYMENT_METHOD_LABELS[m.method]}, ${m.payments}`} value={formatINR(m.amount)} share={m.amount / topMethod} />
         ))}
       </Panel>
-      <Panel title="Dishes that earned the most" tone="butter" span={4}>
+      <Panel title="Dishes that earned the most" icon={TrophyIcon} tone="butter" span={4}>
         <div className={css.dishes}>
           {report.topDishes.map((d) => (
             <ShareBar key={d.name} label={`${d.name}, ${d.qty} sold`} value={formatINR(d.sales)} share={d.sales / topDish} />

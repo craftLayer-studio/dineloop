@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { findVariant, formatINR, MAX_NOTE_LENGTH, MAX_QTY_PER_LINE, unitPrice, type CartLine, type MenuItem } from "@/domain";
 import { FoodMark } from "../ui/FoodMark";
+import { DishSticker } from "../ui/Paper";
 import { DishFacts } from "./DishRow";
 import css from "./guest.module.css";
 import { kitchenNote, SPICE_CHOICE_LABELS, type DishPhoto, type SpiceChoice } from "./logic";
@@ -27,8 +28,9 @@ export function DishSheet({ item, photo, onAdd }: { item: MenuItem; photo?: Dish
   return (
     <VStack gap={5}>
       {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo.full} alt={item.name} className={css.sheetPhoto} />
+        <div className={css.sheetPlate}>
+          <DishSticker src={photo.full} alt={item.name} lean={-4} className={css.sheetSticker} />
+        </div>
       ) : null}
       <VStack gap={2}>
         <HStack gap={2} vAlign="center">

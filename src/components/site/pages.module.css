@@ -40,6 +40,10 @@
   inline-size: 100%;
 }
 
+.chapterArt > .chapterPhone {
+  inline-size: min(20rem, 82%);
+}
+
 .jump {
   display: flex;
   flex-wrap: wrap;

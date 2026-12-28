@@ -11,6 +11,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
+import { UsersIcon } from "@heroicons/react/24/outline";
 import { formatINR, formatIndianMobile, SEGMENT_LABELS, type Segment } from "@/domain";
 import { postJson, useLive } from "@/lib/live";
 import type { CustomerRow } from "@/server/store";
@@ -55,7 +56,7 @@ export function CustomersApp({ canSend }: { canSend: boolean }) {
         </Bento>
       ) : null}
 
-      <Panel title="Guest list" action={canSend ? <Button label="Send an offer" variant="primary" href="/owner/campaigns" /> : undefined}>
+      <Panel title="Guest list" icon={UsersIcon} action={canSend ? <Button label="Send an offer" variant="primary" href="/owner/campaigns" /> : undefined}>
         <VStack className={service.scrollX}>
           <SegmentedControl label="Segment" value={segment} onChange={(v) => setSegment(v as Segment | "all")}>
             {(["all", "new", "regular", "lapsed"] as const).map((s) => (

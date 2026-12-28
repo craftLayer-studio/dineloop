@@ -7,16 +7,20 @@ import { Text } from "@astryxdesign/core/Text";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 import {
   formatElapsed,
+  isLate,
   ITEM_KITCHEN_STATUS_LABELS,
   kitchenStatusOf,
+  MINUTE,
   STATION_LABELS,
+  ticketClock,
   type ItemKitchenStatus,
   type OrderItem,
   type Station,
+  type Ticket,
 } from "@/domain";
 import { shortId } from "@/lib/live";
+import { Dial } from "../ui/Dials";
 import css from "./service.module.css";
-import { isLate, MINUTE, ticketClock, type Ticket } from "./tickets";
 
 const ITEM_BADGE: Record<ItemKitchenStatus, "neutral" | "orange" | "green"> = { queued: "neutral", cooking: "orange", ready: "green" };
 
@@ -89,15 +93,15 @@ export function KitchenTicket({
               Order {shortId(order.id)}
             </Text>
           </VStack>
-          <VStack gap={1}>
-            <span className={css.ticketTime}>{formatElapsed(since, now)}</span>
-            <Text type="large" color="inherit" justify="end">
-              of {Math.round(target / MINUTE)} min
-            </Text>
-          </VStack>
-        </div>
-        <div className={css.timeTrack} aria-hidden="true">
-          <div className={css.timeFill} style={{ inlineSize: `${Math.min(100, Math.max(0, (elapsed / target) * 100))}%` }} />
+          <div className={css.ticketClock}>
+            <VStack gap={1}>
+              <span className={css.ticketTime}>{formatElapsed(since, now)}</span>
+              <Text type="large" color="inherit" justify="end">
+                of {Math.round(target / MINUTE)} min
+              </Text>
+            </VStack>
+            <Dial share={elapsed / target} tone={late ? "accent" : "butter"} />
+          </div>
         </div>
         <ul className={css.dishes}>
           {items.map((item, i) => (
