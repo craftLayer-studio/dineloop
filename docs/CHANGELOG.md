@@ -2,9 +2,18 @@
 
 What changed for the people who use or run DineLoop. Newest first. There are no version numbers. A release is a commit on `main`.
 
-## Not yet on production
+## 2026-12-28, evening: DineLoop for more than one business
 
-On `main` locally and on the `staging` branch since 2026-12-28. Production still runs commit `0d900d9`. Move this part under a date when it goes live.
+Live since that evening. Production has 8 migrations. The restore point from before the release is the Neon branch `before-release-20261228-1630`.
+
+### Second pass on the design, the same evening
+
+- The home page opens with a collage: two phones with real demo screens, taped dish photos, stickers. The dishes stand on a torn strip of kraft, the owner's screen on a desk.
+- The owner's Today starts with the best-selling dish, four counts, the open orders on four dials, the money with its week in bars, and a gauge of the tables.
+- The guest menu starts with a strip of dish photos that scrolls sideways. A dish opens as a sticker on kraft.
+- Kitchen tickets show the time as a dial.
+- A new film of 25 seconds. It starts by itself when it comes into view, without sound.
+- An order counts as late on the owner's screen as soon as one kitchen station is late, like on the kitchen screen.
 
 ### New
 
@@ -42,12 +51,12 @@ On `main` locally and on the `staging` branch since 2026-12-28. Production still
 
 ### For operators
 
-- Migrations `0005_tenancy`, `0006_row_level_security` and `0007_keep_businesses`. They only add. Run them before the code goes live.
-- Switch Hyperdrive caching off on production in the same release.
+- Migrations `0005_tenancy`, `0006_row_level_security` and `0007_keep_businesses`. They only add. They ran before the code went live.
+- Hyperdrive caching is off on production since this release.
 - Read the warning about older versions before any rollback: [DEPLOYMENT.md](DEPLOYMENT.md#migrations-0005-to-0007-and-the-version-before-them).
 - A deploy stops when the database lacks a migration of the build.
 
-## 2026-12-28
+## 2026-12-28, earlier
 
 - New landing page, new typefaces, new search metadata, and a pitch guide.
 - Demo screens rebuilt around the order slip.

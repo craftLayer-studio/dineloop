@@ -85,7 +85,7 @@ wrangler hyperdrive get 49347653d65d47a1863b245bfbe81ed0
 wrangler hyperdrive update 49347653d65d47a1863b245bfbe81ed0 --caching-disabled true
 ```
 
-On 2026-12-28 caching was still on for production and off for staging. Switch it off with the first release that has sign-in for real teams.
+Caching is off for staging and production since the release of 2026-12-28.
 
 **6. Push.** `git push origin main`. Never force-push.
 

@@ -6,7 +6,7 @@ This is an order of work, not a promise. It has no dates on purpose. The state o
 
 ## Now: release what is built
 
-The new version is finished in the code and not live yet. Nothing below matters until this is done.
+The new version is live since the evening of 28 December 2026.
 
 1. Staging runs the new version. Run a full visit there with two separate businesses, and look at every screen on a phone.
 2. Back up the production database, run the two new migrations, then deploy. Steps: [DEPLOYMENT.md](DEPLOYMENT.md) and [BACKUP-RESTORE.md](BACKUP-RESTORE.md).

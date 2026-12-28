@@ -11,7 +11,7 @@ Every screen has an **If it fails** line. Use it and keep moving.
 Open [dineloop.craftlayer.store/demo](https://dineloop.craftlayer.store/demo).
 
 - **You see "Pick a table."** The new version is live. Use this script.
-- **You see "404" or an older page.** The new version is not released yet. On the evening of 28 December 2026 this was still the case. Finish the release with [DEPLOYMENT.md](DEPLOYMENT.md), or use the test site under "Plan B" below. Do not use this script on the old site, because its screens are different.
+- **You see an older page.** Your browser kept an old copy. Reload with Ctrl+Shift+R, or Cmd+Shift+R on a Mac. If that does not help, use the test site under "Plan B" below. Do not use this script on the old site, because its screens are different.
 
 Whichever site you choose, do one full run of this script on it tonight, with the same phone and laptop. A rehearsal uses up the coupon and fills the stamp card, so reset the demo again before the real pitch.
 
@@ -74,7 +74,7 @@ Laptop, tab 2. The headline is **One slip runs the whole table.**
 Phone, `/demo`. The page says **Pick a table.**
 
 1. Tap **T1**. The menu opens.
-2. Point at the large dish on top, Butter Chicken. Tap **Choose**.
+2. Point at the strip of dish photos. Butter Chicken is the first one. Tap **Choose**.
 3. Pick **Full**. Pick **Less spicy**. Tap **Add, ₹420**.
 4. Scroll to Butter Naan. Tap **Add** twice.
 5. Tap **View order**, then **Place order**.
@@ -162,7 +162,7 @@ Phone. The page now says **Paid. This payment was simulated.**
 
 Laptop. Open the owner's link.
 
-1. **Today**: money collected, orders, tips, tables in use, last seven days.
+1. **Today**: the dish that sells most, the open orders on their dials, money collected with the last seven days, and the tables in use.
 2. **Guests coming back**: how many returned, how many said yes to offers.
 3. In the side menu open **Campaigns**. Show **New campaign**, the audience and the preview. Then scroll to **Outbox**.
 4. If there is time, open **Menu** and switch one dish to **Sold out**.
