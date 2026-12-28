@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { QrSheet } from "@/components/QrSheet";
-import { QrTools } from "@/components/QrTools";
+import { PrintButton, QrTools } from "@/components/QrTools";
 import { PrintHidden } from "@/components/ui/PrintHidden";
 import { StaffShell } from "@/components/StaffShell";
 import { appUrl } from "@/server/app-url";
 import { staffPage } from "@/server/pages";
 import { listTablesWithTokens } from "@/server/store";
 
-export const metadata: Metadata = { title: "QR codes" };
+export const metadata: Metadata = { title: "Tables and codes" };
 export const dynamic = "force-dynamic";
 
 /** Printable sheet: one QR code per table. Print from the browser; navigation and tools are hidden in print. */
@@ -25,11 +25,12 @@ export default async function QrSheetPage() {
   return (
     <StaffShell
       {...shell}
-      title="Table QR codes"
-      description={`Print this page and put each code on its table. Codes point to ${base}.`}
+      title="Tables and codes"
+      description={tables.length === 0 ? "Add your first table to get its code." : `Print the codes and put each one on its table. They open ${base}.`}
+      actions={tables.length > 0 ? <PrintButton /> : undefined}
     >
       <PrintHidden>
-        <QrTools tables={tables.map((t) => ({ id: t.id, label: t.label }))} />
+        <QrTools tables={tables.map((t) => ({ id: t.id, label: t.label }))} isDemo={restaurant.isDemo} />
       </PrintHidden>
       <QrSheet restaurant={restaurant.name} codes={codes} />
     </StaffShell>

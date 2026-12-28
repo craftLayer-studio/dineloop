@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { CafeteriaQrSheet } from "@/components/CafeteriaQrSheet";
 import { CafeteriaQrTools } from "@/components/CafeteriaQrTools";
@@ -7,9 +8,9 @@ import { PrintHidden } from "@/components/ui/PrintHidden";
 import { StaffShell } from "@/components/StaffShell";
 import { appUrl } from "@/server/app-url";
 import { staffPage } from "@/server/pages";
-import { cafeteriaSiteView, StoreError } from "@/server/store";
+import { cafeteriaSiteView, siteForOrganization, StoreError, withTenant } from "@/server/store";
 
-export const metadata: Metadata = { title: "Cafeteria QR codes" };
+export const metadata: Metadata = { title: "Counter codes" };
 export const dynamic = "force-dynamic";
 
 function tokenFromHref(href: string): string {
@@ -18,10 +19,13 @@ function tokenFromHref(href: string): string {
 
 /** Printable sheet: one QR code per cafeteria counter. Print from the browser; navigation and tools are hidden in print. */
 export default async function CafeteriaQrSheetPage() {
-  const { shell } = await staffPage("owner:view", "/cafeteria/qr");
+  const { staff, shell } = await staffPage("campus:manage", "/cafeteria/qr");
+  // Only the campus of this person's own business. A business without one has no such page.
+  const siteId = await siteForOrganization(staff.organizationId);
+  if (!siteId) notFound();
   let site: Awaited<ReturnType<typeof cafeteriaSiteView>>;
   try {
-    site = await cafeteriaSiteView();
+    site = await withTenant({ siteId }, () => cafeteriaSiteView());
   } catch (err) {
     if (err instanceof StoreError && err.status === 404) {
       return <CafeteriaSetupMessage missing reloadHref="/cafeteria/qr" />;
@@ -47,7 +51,7 @@ export default async function CafeteriaQrSheetPage() {
     <StaffShell
       {...shell}
       restaurant={site.site.name}
-      title="Counter QR codes"
+      title="Counter codes"
       description={`Print this page and put each code on its counter. Codes point to ${base}.`}
     >
       <PrintHidden>

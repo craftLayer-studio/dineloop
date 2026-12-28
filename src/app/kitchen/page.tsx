@@ -11,7 +11,7 @@ export default async function KitchenPage() {
   const { shell } = await staffPage("kitchen:view", "/kitchen");
   return (
     <DarkTheme>
-      <StaffShell {...shell} title="Kitchen" description="Oldest tickets first. Late tickets rise to the top of each station.">
+      <StaffShell {...shell} title="Kitchen" description="Oldest first. Late tickets rise to the top of their station.">
         <KitchenApp />
       </StaffShell>
     </DarkTheme>

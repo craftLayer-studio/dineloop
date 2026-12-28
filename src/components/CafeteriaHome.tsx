@@ -1,73 +1,71 @@
 "use client";
 
-import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Center } from "@astryxdesign/core/Center";
-import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useLive } from "@/lib/live";
 import type { CafeteriaSiteView } from "@/server/store";
-import { Brand } from "./ui/Brand";
-import styles from "./ui/dl.module.css";
+import { OpenTile, PageIntro, Section, type Tone } from "./site/parts";
+import { SiteShell } from "./site/SiteShell";
+import css from "./site/site.module.css";
 
+const COUNTER_TONES: readonly Tone[] = ["butter", "mint", "sky", "blush"];
+
+const STAFF_SCREENS = [
+  { label: "Counter queue", href: "/login?as=kitchen&next=/cafeteria/queue" },
+  { label: "Institution report", href: "/login?as=owner&next=/institution" },
+  { label: "Counter codes", href: "/login?as=owner&next=/cafeteria/qr" },
+];
+
+/** Public demo of the campus cafeteria: every counter, the made-up campus IDs and the staff side. */
 export function CafeteriaHome() {
   const live = useLive<CafeteriaSiteView>("/api/cafeteria");
-  const data = live.data;
+  const { data } = live;
   return (
-    <VStack gap={0} minHeight="100dvh">
-      <VStack as="header" className={styles.field} paddingInline={4} paddingBlock={3}>
-        <Center axis="horizontal">
-          <HStack gap={2} vAlign="center" width="100%" maxWidth={960}>
-            <Brand />
-            <Badge label="Cafeteria demo" variant="neutral" />
-          </HStack>
-        </Center>
-      </VStack>
-      <Center axis="horizontal">
-        <VStack as="main" id="main" gap={6} padding={4} width="100%" maxWidth={960}>
-          {live.error ? <Banner status="warning" title={live.error} /> : null}
-          <VStack gap={2}>
-            <Heading level={1}>{data?.site.name ?? "Campus cafeteria"}</Heading>
-            <Text color="secondary" className={styles.measure}>
-              Counter QR ordering with pickup tokens and institution meal rules. This is made-up demo data. Payment is
-              pay-at-counter; nothing is charged.
-            </Text>
-          </VStack>
-          <VStack gap={3}>
-            <Heading level={2}>Counters</Heading>
-            <Grid columns={{ minWidth: 240 }} gap={3}>
-              {(data?.outlets ?? []).map((outlet) => (
-                <VStack key={outlet.id} gap={2} className={styles.tableTent}>
-                  <Heading level={3}>{outlet.name}</Heading>
-                  <Text type="supporting">{outlet.vendorName}</Text>
-                  <Button label="Open menu" variant="primary" href={outlet.href} />
+    <SiteShell>
+      <PageIntro
+        title={data?.site.name ?? "Campus cafeteria"}
+        lead="Scan a counter's code, order with a campus ID and collect with a token. The institution's meal rules decide who pays what. This campus and its people are made up, and nothing is charged."
+      >
+        <HStack gap={3} wrap="wrap">
+          {STAFF_SCREENS.map((s, i) => (
+            <Button key={s.href} label={s.label} variant={i === 0 ? "primary" : "secondary"} href={s.href} className={css.cta} />
+          ))}
+        </HStack>
+      </PageIntro>
+
+      <Section id="counters" tight title="Pick a counter">
+        {live.error ? <Banner status="warning" title={live.error} /> : null}
+        <VStack className={css.bento}>
+          {data
+            ? data.outlets.map((outlet, i) => (
+                <VStack key={outlet.id} className={css.span3}>
+                  <OpenTile tone={COUNTER_TONES[i % COUNTER_TONES.length]} title={outlet.name} text={outlet.vendorName} href={outlet.href} action="Order here" />
+                </VStack>
+              ))
+            : [0, 1].map((i) => (
+                <VStack key={i} className={css.span3}>
+                  <Skeleton index={i} height={272} />
                 </VStack>
               ))}
-            </Grid>
-          </VStack>
-          <VStack gap={2}>
-            <Heading level={2}>Demo campus IDs</Heading>
-            <Grid columns={{ minWidth: 180 }} gap={3}>
-              {(data?.demoMembers ?? []).map((member) => (
-                <VStack key={member.code} gap={1} className={styles.tableTent}>
-                  <Text weight="semibold">{member.code}</Text>
-                  <Text>{member.name}</Text>
-                  <Text type="supporting">{member.group}</Text>
-                </VStack>
-              ))}
-            </Grid>
-          </VStack>
-          <HStack gap={2} wrap="wrap">
-            <Button label="Counter queue" variant="secondary" href="/login?as=kitchen&next=/cafeteria/queue" />
-            <Button label="Counter QR sheet" variant="secondary" href="/login?as=owner&next=/cafeteria/qr" />
-            <Button label="Institution report" variant="secondary" href="/login?as=owner&next=/institution" />
-            <Button label="Restaurant demo" variant="ghost" href="/" />
-          </HStack>
         </VStack>
-      </Center>
-    </VStack>
+      </Section>
+
+      <Section id="ids" tight title="Borrow a campus ID" lead="Type one of these at a counter. Each group has its own meal benefit.">
+        <VStack className={css.bento}>
+          {(data?.demoMembers ?? []).map((member) => (
+            <VStack key={member.code} className={`${css.tile} ${css.white} ${css.span2}`}>
+              <h3 className={css.h3}>{member.code}</h3>
+              <VStack gap={0}>
+                <Text weight="semibold">{member.name}</Text>
+                <Text color="secondary">{member.group}</Text>
+              </VStack>
+            </VStack>
+          ))}
+        </VStack>
+      </Section>
+    </SiteShell>
   );
 }

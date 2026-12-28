@@ -24,12 +24,14 @@ export function CafeteriaQrSheet({ site, codes }: { site: string; codes: Cafeter
       {codes.map((c) => (
         <Card key={c.id} padding={5} role="listitem" className={styles.qrCard}>
           <VStack gap={3} hAlign="center">
-            <Text weight="semibold">{site}</Text>
+            <Text color="secondary">{site}</Text>
             {/* eslint-disable-next-line @next/next/no-img-element -- server-made SVG QR code as a data URI */}
             <img src={c.dataUri} alt={`QR code for ${c.label}`} className={styles.qrImage} />
-            <Heading level={2}>{c.label}</Heading>
+            <Heading level={2} className={styles.wordmark}>
+              {c.label}
+            </Heading>
             <Text type="supporting">{c.vendorName}</Text>
-            <Text type="supporting">Scan to see the menu, order and pay at the counter</Text>
+            <Text type="supporting">Scan to order. Pay and collect at the counter.</Text>
             <Brand size="lg" />
             <VStack className={styles.noPrint}>
               <Link href={c.url} type="supporting">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
@@ -13,18 +14,20 @@ import { Text } from "@astryxdesign/core/Text";
 import { formatINR, formatIndianMobile, SEGMENT_LABELS, type Segment } from "@/domain";
 import { postJson, useLive } from "@/lib/live";
 import type { CustomerRow } from "@/server/store";
+import service from "./service/service.module.css";
+import css from "./ui/app.module.css";
+import { Bento, Figure, Panel } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
-import styles from "./ui/dl.module.css";
 
 type Row = Omit<CustomerRow, "optOutToken">;
 
 const SEGMENT_BADGE: Record<Segment, "info" | "success" | "warning"> = { new: "info", regular: "success", lapsed: "warning" };
 
 const date = (ms?: number) =>
-  ms === undefined ? "–" : new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  ms === undefined ? "Not yet" : new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /** CRM: guests who shared their number at the table, with visits, spend, stamps and consent. */
-export function CustomersApp() {
+export function CustomersApp({ canSend }: { canSend: boolean }) {
   const live = useLive<{ customers: Row[]; now: number }>("/api/owner/customers", 15_000);
   const [segment, setSegment] = useState<Segment | "all">("all");
   const [stopFor, setStopFor] = useState<Row>();
@@ -33,26 +36,43 @@ export function CustomersApp() {
   const shown = all.filter((c) => segment === "all" || c.segment === segment);
   const countOf = (s: Segment | "all") => (s === "all" ? all.length : all.filter((c) => c.segment === s).length);
 
+  const optedIn = all.filter((c) => c.consent.marketing).length;
+
   return (
     <VStack gap={4}>
-      <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
-        <SegmentedControl label="Segment" value={segment} onChange={(v) => setSegment(v as Segment | "all")}>
-          {(["all", "new", "regular", "lapsed"] as const).map((s) => (
-            <SegmentedControlItem key={s} value={s} label={`${s === "all" ? "All" : SEGMENT_LABELS[s]}${live.data ? ` ${countOf(s)}` : ""}`} />
-          ))}
-        </SegmentedControl>
-        <Button label="Send an offer" variant="primary" href="/owner/campaigns" />
-      </HStack>
+      {live.error ? <Banner status="warning" title={live.error} /> : null}
+      {live.data ? (
+        <Bento>
+          <Panel tone="ink" span={2}>
+            <Figure big value={String(all.length)} label={all.length === 1 ? "saved guest" : "saved guests"} />
+          </Panel>
+          <Panel tone="mint" span={2}>
+            <Figure big value={String(optedIn)} label="said yes to offers" />
+          </Panel>
+          <Panel tone="butter" span={2}>
+            <Figure big value={String(countOf("lapsed"))} label="not seen in 30 days" />
+          </Panel>
+        </Bento>
+      ) : null}
+
+      <Panel title="Guest list" action={canSend ? <Button label="Send an offer" variant="primary" href="/owner/campaigns" /> : undefined}>
+        <VStack className={service.scrollX}>
+          <SegmentedControl label="Segment" value={segment} onChange={(v) => setSegment(v as Segment | "all")}>
+            {(["all", "new", "regular", "lapsed"] as const).map((s) => (
+              <SegmentedControlItem key={s} value={s} label={`${s === "all" ? "All" : SEGMENT_LABELS[s]}${live.data ? ` ${countOf(s)}` : ""}`} />
+            ))}
+          </SegmentedControl>
+        </VStack>
 
       {!live.data ? (
         <Skeleton height={240} />
       ) : shown.length === 0 ? (
         <EmptyState
           title="No customers in this segment yet"
-          description="Guests appear here when they save their number at the table after ordering."
+          description="Guests appear here when they save their number at the table."
         />
       ) : (
-        <VStack className={styles.scrollX}>
+        <VStack className={service.scrollX}>
           <Table density="balanced" hasHover aria-label="Customers">
             <TableHeader>
               <TableRow>
@@ -74,7 +94,7 @@ export function CustomersApp() {
                   <TableCell>
                     <VStack gap={0}>
                       <Text weight="semibold">{c.name ?? "Guest"}</Text>
-                      <Text type="supporting" className={styles.num}>
+                      <Text type="supporting" className={css.num}>
                         {formatIndianMobile(c.phone)}
                       </Text>
                     </VStack>
@@ -83,16 +103,16 @@ export function CustomersApp() {
                     <Badge label={SEGMENT_LABELS[c.segment]} variant={SEGMENT_BADGE[c.segment]} />
                   </TableCell>
                   <TableCell>
-                    <Text className={styles.num}>{c.stats.visits}</Text>
+                    <Text className={css.num}>{c.stats.visits}</Text>
                   </TableCell>
                   <TableCell>
-                    <Text className={styles.num}>{formatINR(c.stats.spend)}</Text>
+                    <Text className={css.num}>{formatINR(c.stats.spend)}</Text>
                   </TableCell>
                   <TableCell>
-                    <Text className={styles.num}>{date(c.stats.lastVisitAt)}</Text>
+                    <Text className={css.num}>{date(c.stats.lastVisitAt)}</Text>
                   </TableCell>
                   <TableCell>
-                    <Text className={styles.num}>{c.stamps}/5</Text>
+                    <Text className={css.num}>{c.stamps}/5</Text>
                   </TableCell>
                   <TableCell>
                     <HStack gap={1} wrap="wrap">
@@ -103,7 +123,7 @@ export function CustomersApp() {
                   </TableCell>
                   <TableCell>
                     {c.consent.marketing ? (
-                      <Button label="Record STOP" size="sm" variant="ghost" isDisabled={busy} onClick={() => setStopFor(c)} />
+                      <Button label="Record STOP" variant="ghost" className={service.touch} isDisabled={busy} onClick={() => setStopFor(c)} />
                     ) : null}
                   </TableCell>
                 </TableRow>
@@ -112,11 +132,12 @@ export function CustomersApp() {
           </Table>
         </VStack>
       )}
-      <Text type="supporting" className={styles.measure}>
-        Segments: new (fewer than 2 paid visits), regular (2 or more), lapsed (no paid visit in 30 days). Spend is each
-        visit&apos;s total shared between the guests who gave a number. Consent comes from separate opt-ins at the table;
-        every change is kept in an append-only consent ledger.
-      </Text>
+        <Text type="supporting" color="inherit" className={css.measure}>
+          New: fewer than 2 paid visits. Regular: 2 or more. Lapsed: no paid visit in 30 days. Spend is each visit&apos;s total
+          shared between the guests who gave a number. Guests tick offers and bill updates separately at the table, and
+          every change is kept.
+        </Text>
+      </Panel>
 
       <AlertDialog
         isOpen={stopFor !== undefined}

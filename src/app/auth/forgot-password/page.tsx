@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Reset password", robots: { index: fa
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthShell title="Forgot password" description="We will email a reset link if this address has an account.">
+    <AuthShell title="Reset your password" description="Enter your email. If it has an account, a reset link is sent to it.">
       <ForgotPasswordForm />
     </AuthShell>
   );

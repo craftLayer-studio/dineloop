@@ -2,17 +2,13 @@
 
 import { useState } from "react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
@@ -20,6 +16,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useToast } from "@astryxdesign/core/Toast";
 import { PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import {
   ALLERGEN_LABELS,
@@ -35,19 +32,13 @@ import {
   type Station,
 } from "@/domain";
 import { useLive } from "@/lib/live";
-import { NonVegSquare, VegSquare } from "./ui/marks";
+import css from "./business/business.module.css";
+import { MenuImport } from "./business/MenuImport";
+import { send } from "./business/send";
+import { Bento, Panel } from "./ui/Panel";
+import { FoodMark } from "./ui/FoodMark";
+import app from "./ui/app.module.css";
 import { useRun } from "./ui/useRun";
-
-async function send(method: string, url: string, body?: unknown) {
-  const res = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : "Request failed");
-  return json;
-}
 
 interface Draft {
   categoryId: string;
@@ -123,6 +114,8 @@ export function MenuEditor() {
   const [newCategory, setNewCategory] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; name: string }>();
   const [deleting, setDeleting] = useState<MenuItem>();
+  const [importing, setImporting] = useState(false);
+  const toast = useToast();
   const { busy, run } = useRun(live.refresh);
   const menu = live.data?.menu;
 
@@ -140,85 +133,104 @@ export function MenuEditor() {
 
   if (!menu) return <Skeleton height={320} />;
   const groups = groupByCategory(menu);
+  const isEmpty = menu.items.length === 0;
 
   return (
-    <VStack gap={6}>
-      {[...menu.categories]
-        .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map((category) => {
-          const items = groups.find((g) => g.category.id === category.id)?.items ?? [];
-          return (
-            <VStack as="section" key={category.id} gap={2} aria-labelledby={`cat-${category.id}`}>
-              <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-                <HStack gap={2} vAlign="center">
-                  <Heading level={2} id={`cat-${category.id}`}>
-                    {category.name}
-                  </Heading>
-                  <Badge label={String(items.length)} variant="neutral" />
-                </HStack>
-                <HStack gap={1}>
-                  <Button label="Add dish" size="sm" variant="secondary" icon={<Icon icon={PlusIcon} />} isDisabled={busy} onClick={() => setEditing({ draft: emptyDraft(category.id) })} />
-                  <Button label="Rename" size="sm" variant="ghost" isDisabled={busy} onClick={() => setRenaming({ id: category.id, name: category.name })} />
-                  {items.length === 0 ? (
-                    <Button
-                      label="Delete category"
-                      size="sm"
-                      variant="destructive"
-                      isDisabled={busy}
-                      onClick={() => run(() => send("DELETE", `/api/owner/menu/categories/${category.id}`), "Category deleted.")}
-                    />
-                  ) : null}
-                </HStack>
-              </HStack>
-              {items.length === 0 ? <Text color="secondary">No dishes yet. Add the first one.</Text> : null}
-              <Card padding={0}>
-                <List hasDividers>
+    <VStack gap={4}>
+      <Bento>
+        <Panel title={isEmpty ? "Start with your price list" : "Add many dishes at once"} tone="butter" span={3}>
+          <Text color="inherit">Paste it from a message or a spreadsheet. You see every dish and price before it is saved.</Text>
+          <HStack>
+            <Button label="Paste a price list" variant={isEmpty ? "primary" : "secondary"} isDisabled={busy} onClick={() => setImporting(true)} />
+          </HStack>
+        </Panel>
+        <Panel title="Add a category" span={3}>
+          <HStack
+            as="form"
+            gap={2}
+            vAlign="end"
+            wrap="wrap"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(() => send("POST", "/api/owner/menu/categories", { name: newCategory }), "Category added.").then((ok) => ok && setNewCategory(""));
+            }}
+          >
+            <TextInput label="Category name" value={newCategory} onChange={(v) => setNewCategory(v.slice(0, 40))} placeholder="Chef's specials" />
+            <Button type="submit" label="Add category" variant="secondary" isDisabled={busy || newCategory.trim().length < 2} />
+          </HStack>
+        </Panel>
+        {[...menu.categories]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((category) => {
+            const items = groups.find((g) => g.category.id === category.id)?.items ?? [];
+            return (
+              <Panel
+                key={category.id}
+                title={category.name}
+                action={
+                  <HStack gap={1} wrap="wrap">
+                    <Button label="Add dish" aria-label={`Add dish to ${category.name}`} variant="secondary" icon={<Icon icon={PlusIcon} />} isDisabled={busy} onClick={() => setEditing({ draft: emptyDraft(category.id) })} />
+                    <Button label="Rename" aria-label={`Rename ${category.name}`} variant="ghost" isDisabled={busy} onClick={() => setRenaming({ id: category.id, name: category.name })} />
+                    {items.length === 0 ? (
+                      <Button
+                        label="Delete category"
+                        aria-label={`Delete category ${category.name}`}
+                        variant="ghost"
+                        isDisabled={busy}
+                        onClick={() => run(() => send("DELETE", `/api/owner/menu/categories/${category.id}`), "Category deleted.")}
+                      />
+                    ) : null}
+                  </HStack>
+                }
+              >
+                {items.length === 0 ? <Text color="secondary">No dishes yet. Add the first one.</Text> : null}
+                <VStack as="ul" className={app.rows}>
                   {items.map((item) => (
-                    <ListItem
-                      key={item.id}
-                      startContent={<Icon icon={item.veg ? VegSquare : NonVegSquare} color={item.veg ? "success" : "error"} size="sm" label={item.veg ? "Vegetarian" : "Non-vegetarian"} />}
-                      label={item.name}
-                      description={`${item.variants.map((v) => `${v.name} ${formatINR(v.price)}`).join(" / ")}${item.deal ? ` · deal ${item.deal.percentOff}% off` : ""} · ${STATION_LABELS[item.station]}`}
-                      endContent={
-                        <HStack gap={2} vAlign="center">
-                          <Switch
-                            label={item.available ? "On the menu" : "Sold out"}
-                            value={item.available}
-                            isDisabled={busy}
-                            onChange={(on) =>
-                              run(
-                                () => send("PATCH", `/api/owner/menu/items/${item.id}`, { available: on }),
-                                on ? `${item.name} is back on the menu.` : `${item.name} marked sold out.`,
-                              )
-                            }
-                          />
-                          <IconButton label={`Edit ${item.name}`} icon={<Icon icon={PencilSquareIcon} />} variant="ghost" size="sm" isDisabled={busy} onClick={() => setEditing({ itemId: item.id, draft: toDraft(item) })} />
-                          <IconButton label={`Delete ${item.name}`} icon={<Icon icon={TrashIcon} />} variant="ghost" size="sm" isDisabled={busy} onClick={() => setDeleting(item)} />
-                        </HStack>
-                      }
-                    />
+                    <VStack as="li" key={item.id} className={css.person}>
+                      <HStack gap={3} vAlign="center" className={css.personText}>
+                        <FoodMark veg={item.veg} />
+                        <VStack gap={0}>
+                          <Text weight="semibold">{item.name}</Text>
+                          <Text color="secondary" className={app.num}>
+                            {item.variants.map((v) => (item.variants.length > 1 ? `${v.name} ${formatINR(v.price)}` : formatINR(v.price))).join(", ")}
+                            {item.deal ? `, ${item.deal.percentOff}% off` : ""}
+                          </Text>
+                          <Text type="supporting">{STATION_LABELS[item.station]} station</Text>
+                        </VStack>
+                      </HStack>
+                      <HStack gap={2} vAlign="center">
+                        <Switch
+                          label={item.available ? "On the menu" : "Sold out"}
+                          value={item.available}
+                          isDisabled={busy}
+                          onChange={(on) =>
+                            run(
+                              () => send("PATCH", `/api/owner/menu/items/${item.id}`, { available: on }),
+                              on ? `${item.name} is back on the menu.` : `${item.name} marked sold out.`,
+                            )
+                          }
+                        />
+                        <IconButton label={`Edit ${item.name}`} icon={<Icon icon={PencilSquareIcon} />} variant="ghost" isDisabled={busy} onClick={() => setEditing({ itemId: item.id, draft: toDraft(item) })} />
+                        <IconButton label={`Delete ${item.name}`} icon={<Icon icon={TrashIcon} />} variant="ghost" isDisabled={busy} onClick={() => setDeleting(item)} />
+                      </HStack>
+                    </VStack>
                   ))}
-                </List>
-              </Card>
-            </VStack>
-          );
-        })}
+                </VStack>
+              </Panel>
+            );
+          })}
+      </Bento>
 
-      <Card padding={4} variant="muted">
-        <HStack
-          as="form"
-          gap={2}
-          vAlign="end"
-          wrap="wrap"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(() => send("POST", "/api/owner/menu/categories", { name: newCategory }), "Category added.").then((ok) => ok && setNewCategory(""));
-          }}
-        >
-          <TextInput label="New category" value={newCategory} onChange={(v) => setNewCategory(v.slice(0, 40))} placeholder="Chef's specials" />
-          <Button type="submit" label="Add category" variant="secondary" isDisabled={busy || newCategory.trim().length < 2} />
-        </HStack>
-      </Card>
+      <MenuImport
+        menu={menu}
+        isOpen={importing}
+        onClose={() => setImporting(false)}
+        onSaved={(dishes) => {
+          setImporting(false);
+          live.refresh();
+          toast({ body: `${dishes} ${dishes === 1 ? "dish" : "dishes"} added.`, uniqueID: "dl-run", autoHideDuration: 3500 });
+        }}
+      />
 
       <Drawer isOpen={editing !== undefined} onOpenChange={(open) => !open && setEditing(undefined)} label={editing?.itemId ? "Edit dish" : "Add a dish"} purpose="form" experimental={{ isFullWidthOnMobile: true }}>
         {editing ? (

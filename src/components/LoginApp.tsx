@@ -1,30 +1,31 @@
 "use client";
 
-// Scaffolded from the Astryx `login-card` template; frame kept, content replaced.
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Center } from "@astryxdesign/core/Center";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Link } from "@astryxdesign/core/Link";
-import { List, ListItem } from "@astryxdesign/core/List";
+import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { TextInput } from "@astryxdesign/core/TextInput";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { postJson } from "@/lib/live";
-import { Brand } from "./ui/Brand";
-import styles from "./ui/dl.module.css";
+import { withNext } from "@/lib/next-path";
+import { FormError } from "./business/FormError";
+import css from "./business/business.module.css";
+import app from "./ui/app.module.css";
 
 export interface DemoAccount {
   key: string;
   name: string;
   role: string;
   phone: string;
-  home: string;
+  /** What this person does in the demo. */
+  sees: string;
 }
 
+const TONES = [app.butter, app.sky, app.mint, app.blush];
+
+/** Pick a made-up member of the demo restaurant's staff and you are signed in as them. */
 export function LoginApp({
   next,
   denied,
@@ -37,198 +38,82 @@ export function LoginApp({
   demoAccounts: DemoAccount[];
 }) {
   const router = useRouter();
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"phone" | "code">("phone");
-  const [demoCode, setDemoCode] = useState<string>();
-  const [account, setAccount] = useState<DemoAccount>();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const started = useRef(false);
 
-  const sendCode = async (value: string, demo?: DemoAccount) => {
-    setBusy(true);
-    setError(undefined);
-    try {
-      const res = await postJson<{ demoCode?: string }>("/api/auth/otp", { phone: value });
-      setPhone(value);
-      setAccount(demo);
-      setDemoCode(res.demoCode);
-      // Demo only: the code is shown on screen, so fill it in for a one-tap sign-in.
-      setCode(res.demoCode ?? "");
-      setStep("code");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send a code");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const enter = useCallback(
+    async (demo: DemoAccount) => {
+      setBusy(demo.key);
+      setError(undefined);
+      try {
+        const { demoCode } = await postJson<{ demoCode?: string }>("/api/auth/otp", { phone: demo.phone });
+        if (!demoCode) throw new Error("The demo sign-in is switched off here.");
+        const { home } = await postJson<{ home: string }>("/api/auth/verify", { phone: demo.phone, code: demoCode });
+        router.replace(next ?? home);
+        router.refresh();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not sign in. Try again.");
+        setBusy(undefined);
+      }
+    },
+    [next, router],
+  );
 
-  const verify = async () => {
-    setBusy(true);
-    setError(undefined);
-    try {
-      const res = await postJson<{ home: string }>("/api/auth/verify", { phone, code });
-      router.replace(next ?? res.home);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign in");
-      setBusy(false);
-    }
-  };
-
-  // `/login?as=owner` (from the landing page) asks for that demo account's code straight away.
+  // `/login?as=owner` (from the public pages) signs in to that demo role straight away.
   useEffect(() => {
-    if (started.current || !as) return;
     const demo = demoAccounts.find((a) => a.key === as);
-    if (!demo) return;
+    if (!demo || started.current) return;
     const t = window.setTimeout(() => {
       started.current = true;
-      void sendCode(demo.phone, demo);
+      void enter(demo);
     }, 0);
     return () => window.clearTimeout(t);
-  }, [as, demoAccounts]);
+  }, [as, demoAccounts, enter]);
 
   return (
-    <VStack minHeight="100dvh">
-      <VStack as="header" className={styles.field} paddingInline={4} paddingBlock={3}>
-        <HStack hAlign="center">
-          <Link href="/" color="inherit">
-            <Brand />
-          </Link>
-        </HStack>
-      </VStack>
-    <Center role="main" id="main" axis="both" padding={4}>
-      <VStack gap={4} width="100%" maxWidth={440}>
-        <Card padding={6} width="100%" elevation="low">
-          <VStack gap={4}>
-            <VStack gap={1}>
-              <Heading level={1}>Staff sign in</Heading>
-              <Text color="secondary">Waiters, kitchen, managers and owners sign in with their phone.</Text>
-            </VStack>
-            {denied ? (
-              <Banner status="warning" title="Your role cannot open that screen" description="Sign in with another account." />
-            ) : null}
-            {error ? <Banner status="error" title={error} /> : null}
-            {step === "phone" ? (
-              <VStack
-                as="form"
-                gap={3}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void sendCode(phone);
-                }}
-              >
-                <TextInput
-                  label="Mobile number"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="98000 00001"
-                  value={phone}
-                  onChange={setPhone}
-                  size="lg"
-                  isRequired
-                />
-                <Button
-                  type="submit"
-                  label="Send code"
-                  variant="primary"
-                  size="lg"
-                  width="100%"
-                  isLoading={busy}
-                  isDisabled={phone.trim().length < 10}
-                />
-              </VStack>
-            ) : (
-              <VStack
-                as="form"
-                gap={3}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void verify();
-                }}
-              >
-                <Text>
-                  {account ? `${account.role}: ${account.name}, ` : "Code sent to "}
-                  <Text weight="semibold">{phone}</Text>
+    <VStack gap={5}>
+      {denied ? <Banner status="warning" title="That role cannot open the screen you asked for" description="Pick another role." /> : null}
+      <FormError message={error} />
+      <VStack className={css.choices}>
+        {demoAccounts.map((a, i) => (
+          <button
+            key={a.key}
+            type="button"
+            className={`${css.choice} ${TONES[i % TONES.length]}`}
+            disabled={busy !== undefined}
+            aria-busy={busy === a.key}
+            onClick={() => void enter(a)}
+          >
+            <HStack as="span" hAlign="between" vAlign="start" gap={3}>
+              <VStack as="span" gap={0}>
+                <Text as="span" type="large" weight="bold" color="inherit">
+                  {a.role}
                 </Text>
-                {demoCode ? (
-                  <Banner
-                    status="success"
-                    title={`Demo code ${demoCode}`}
-                    description="Shown and filled in because this is a demo. No SMS is sent."
-                  />
-                ) : (
-                  <Text type="supporting">If this number belongs to a staff account, a code is on its way.</Text>
-                )}
-                <TextInput
-                  label="6-digit code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
-                  size="lg"
-                  isRequired
-                />
-                <Button
-                  type="submit"
-                  label={account ? `Sign in as ${account.role.toLowerCase()}` : "Sign in"}
-                  variant="primary"
-                  size="lg"
-                  width="100%"
-                  isLoading={busy}
-                  isDisabled={code.length !== 6}
-                />
-                <Button
-                  label="Use another number"
-                  variant="ghost"
-                  onClick={() => {
-                    setStep("phone");
-                    setAccount(undefined);
-                    setDemoCode(undefined);
-                    setCode("");
-                  }}
-                />
+                <Text as="span" color="inherit">
+                  {a.name}
+                </Text>
               </VStack>
-            )}
-          </VStack>
-        </Card>
-
-        <Card padding={4} width="100%">
-          <VStack gap={2}>
-            <Heading level={2}>Demo accounts</Heading>
-            <Text type="supporting">Made-up staff of the demo restaurant. Tap one: the code is filled in for you.</Text>
-            <List hasDividers density="balanced" edge="flush">
-              {demoAccounts.map((a) => (
-                <ListItem
-                  key={a.phone}
-                  label={`${a.role}, ${a.name}`}
-                  description={`${a.phone}, opens ${a.home}`}
-                  endContent={
-                    <Button
-                      label={`Use ${a.role.toLowerCase()}`}
-                      size="sm"
-                      variant={a.key === "owner" ? "primary" : "secondary"}
-                      isDisabled={busy}
-                      onClick={() => void sendCode(a.phone, a)}
-                    />
-                  }
-                />
-              ))}
-            </List>
-          </VStack>
-        </Card>
-        <HStack hAlign="center" gap={3}>
-          <Link href="/auth/sign-in" type="supporting">
-            Email account
-          </Link>
-          <Link href="/" type="supporting">
-            Back to DineLoop
-          </Link>
+              <span className={css.choiceDisc}>
+                <Icon icon={ArrowUpRightIcon} size="sm" color="inherit" />
+              </span>
+            </HStack>
+            <Text as="span" color="inherit">
+              {busy === a.key ? "Signing you in" : a.sees}
+            </Text>
+          </button>
+        ))}
+      </VStack>
+      <VStack gap={3} className={`${app.panel} ${app.white}`}>
+        <VStack gap={1}>
+          <h2 className={app.panelTitle}>Work at a real restaurant?</h2>
+          <Text color="secondary">Owners and staff sign in with their own email account. The roles above only open the demo.</Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          <Button label="Sign in with email" variant="primary" href={withNext("/auth/sign-in", next)} />
+          <Button label="Start your restaurant" variant="secondary" href="/auth/sign-up" />
         </HStack>
       </VStack>
-    </Center>
     </VStack>
   );
 }

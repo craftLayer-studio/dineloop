@@ -1,0 +1,256 @@
+/* Accounts and business screens. Tokens only; tiles come from ui/app.module.css. */
+
+/* Two-part account screens: form on paper, the kitchen on ink. The ink side is for wide screens only. */
+.split {
+  display: grid;
+  min-block-size: 100dvh;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.formSide {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--spacing-6);
+  min-inline-size: 0;
+  padding: var(--spacing-5);
+}
+
+.formBody {
+  align-self: center;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-inline: auto;
+}
+
+.formBodyWide {
+  max-inline-size: 34rem;
+}
+
+.inkSide {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .formSide {
+    padding: var(--spacing-8);
+  }
+
+  .inkSide {
+    position: sticky;
+    inset-block-start: var(--spacing-3);
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: end;
+    gap: var(--spacing-4);
+    block-size: calc(100dvh - 2 * var(--spacing-3));
+    margin: var(--spacing-3);
+    padding: var(--spacing-8);
+    border-radius: var(--radius-page);
+    background: var(--dl-ink);
+    color: var(--dl-on-ink);
+  }
+}
+
+.inkPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(black 45%, rgb(0 0 0 / 0.3));
+}
+
+.inkSlip {
+  max-inline-size: 22rem;
+}
+
+/* Frame of the outlet picker and other pages without a side navigation. */
+.frame {
+  min-block-size: 100dvh;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.frameBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) var(--spacing-5);
+}
+
+.frameBody {
+  inline-size: 100%;
+  max-inline-size: 66rem;
+  margin-inline: auto;
+  padding: var(--spacing-6) var(--spacing-5) var(--spacing-12);
+}
+
+/* A tile that is one big button: a demo role, an outlet to open. */
+.choices {
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+@media (min-width: 36rem) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-5);
+  inline-size: 100%;
+  min-block-size: 9rem;
+  padding: var(--spacing-5);
+  border: 0;
+  border-radius: 1.75rem;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.choice :where(p, h2, h3) {
+  color: inherit;
+}
+
+.choice:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.1875rem;
+}
+
+.choice:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.choiceDisc {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  transition: transform var(--duration-fast) ease-out;
+}
+
+.choice:hover:not(:disabled) .choiceDisc {
+  transform: translate(0.1875rem, -0.1875rem);
+}
+
+/* Setup checklist */
+.step {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: var(--spacing-3);
+  align-items: center;
+  padding-block: var(--spacing-4);
+}
+
+.step + .step {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.stepMark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-emphasized);
+}
+
+.stepDone {
+  background: var(--dl-mint);
+  box-shadow: none;
+}
+
+/* A person, an outlet: text on the left, what you can do on the right, stacked on a phone. */
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding-block: var(--spacing-4);
+}
+
+.person + .person {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.personText {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A one-time link: selectable, wraps instead of being cut off. */
+.link {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-element);
+  background: var(--color-background-body);
+  font-family: var(--font-family-code);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Long charts scroll inside their tile on a phone instead of shrinking to hairlines. */
+.chartScroll {
+  overflow-x: auto;
+}
+
+.chartWide {
+  min-inline-size: 40rem;
+}
+
+/* Form fields in one or two columns */
+.fields {
+  display: grid;
+  gap: var(--spacing-4);
+  align-items: start;
+}
+
+@media (min-width: 40rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fieldWide {
+    grid-column: 1 / -1;
+  }
+}
+
+.importList {
+  max-block-size: 20rem;
+  overflow-y: auto;
+}
+
+.price {
+  font-family: var(--font-family-heading);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choiceDisc {
+    transition: none;
+  }
+}

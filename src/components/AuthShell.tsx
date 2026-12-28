@@ -1,44 +1,63 @@
 import type { ReactNode } from "react";
-import { Card } from "@astryxdesign/core/Card";
-import { Center } from "@astryxdesign/core/Center";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
-import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import css from "./business/business.module.css";
 import { Brand } from "./ui/Brand";
-import styles from "./ui/dl.module.css";
+import { OrderSlip } from "./ui/OrderSlip";
+import app from "./ui/app.module.css";
 
-/** Shared frame for Neon Auth account screens. */
+/** Frame of the account screens: the form on paper, a plate and its order slip on ink beside it. */
 export function AuthShell({
   title,
   description,
   children,
   footer,
+  wide = false,
 }: {
   title: string;
-  description: string;
+  description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <Center role="main" id="main" axis="both" padding={4} minHeight="100dvh" className={styles.fieldSoft}>
-      <VStack gap={4} width="100%" maxWidth={440}>
-        <HStack hAlign="center">
-          <Link href="/" color="primary">
+    <VStack className={css.split}>
+      <VStack className={css.formSide}>
+        <VStack as="header" hAlign="start">
+          <Link href="/" color="primary" aria-label="DineLoop home">
             <Brand />
           </Link>
-        </HStack>
-        <Card padding={6} width="100%" elevation="low">
-          <VStack gap={4}>
-            <VStack gap={1}>
-              <Heading level={1}>{title}</Heading>
-              <Text color="secondary">{description}</Text>
-            </VStack>
-            {children}
+        </VStack>
+        <VStack as="main" id="main" gap={6} className={`${css.formBody} ${wide ? css.formBodyWide : ""}`}>
+          <VStack gap={2}>
+            <h1 className={app.pageTitle}>{title}</h1>
+            {description ? (
+              <Text color="secondary" className={app.measure}>
+                {description}
+              </Text>
+            ) : null}
           </VStack>
-        </Card>
-        {footer}
+          {children}
+        </VStack>
+        {footer ? <VStack as="footer">{footer}</VStack> : <span />}
       </VStack>
-    </Center>
+      <VStack as="aside" className={css.inkSide} aria-label="Sample order">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/dishes/paneer-tikka.webp" alt="" className={css.inkPhoto} loading="lazy" />
+        <VStack className={css.inkSlip}>
+          <OrderSlip
+            title="Table T4"
+            status="ready"
+            meta="Sample order, 14 min in the kitchen"
+            lines={[
+              { qty: 1, name: "Paneer Tikka", variantName: "Full" },
+              { qty: 2, name: "Butter Naan", variantName: "Regular" },
+              { qty: 1, name: "Dal Makhani", variantName: "Half", note: "Less butter" },
+            ]}
+          />
+        </VStack>
+      </VStack>
+    </VStack>
   );
 }

@@ -1,65 +1,37 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
-import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
-import { Heading } from "@astryxdesign/core/Heading";
+import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Icon } from "@astryxdesign/core/Icon";
+import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import {
-  BookOpenIcon,
-  BuildingLibraryIcon,
-  ChartBarIcon,
-  Cog6ToothIcon,
-  FireIcon,
-  GiftIcon,
-  MapIcon,
-  MegaphoneIcon,
-  QrCodeIcon,
-  QueueListIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
-import { can, ROLE_LABELS, type Permission, type StaffRole } from "@/domain";
+import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
+import { ROLE_LABELS, type StaffRole } from "@/domain";
 import { postJson } from "@/lib/live";
-import styles from "./ui/dl.module.css";
+import { NAV_GROUPS, navLinks } from "./nav";
+import css from "./ui/app.module.css";
 import { LoopMark } from "./ui/marks";
-
-type NavLink = {
-  href: string;
-  label: string;
-  permission: Permission;
-  icon: typeof MapIcon;
-  group: "Service" | "Restaurant" | "Campus";
-};
-
-const LINKS: NavLink[] = [
-  { href: "/staff", label: "Floor", permission: "floor:view", icon: MapIcon, group: "Service" },
-  { href: "/kitchen", label: "Kitchen", permission: "kitchen:view", icon: FireIcon, group: "Service" },
-  { href: "/cafeteria/queue", label: "Counter queue", permission: "kitchen:view", icon: QueueListIcon, group: "Service" },
-  { href: "/owner", label: "Today", permission: "owner:view", icon: ChartBarIcon, group: "Restaurant" },
-  { href: "/owner/menu", label: "Menu", permission: "menu:edit", icon: BookOpenIcon, group: "Restaurant" },
-  { href: "/owner/customers", label: "Customers", permission: "customers:view", icon: UserGroupIcon, group: "Restaurant" },
-  { href: "/owner/campaigns", label: "Campaigns", permission: "campaigns:send", icon: MegaphoneIcon, group: "Restaurant" },
-  { href: "/owner/loyalty", label: "Loyalty and games", permission: "customers:view", icon: GiftIcon, group: "Restaurant" },
-  { href: "/owner/qr", label: "Table QR codes", permission: "tables:manage", icon: QrCodeIcon, group: "Restaurant" },
-  { href: "/owner/settings", label: "Settings", permission: "settings:edit", icon: Cog6ToothIcon, group: "Restaurant" },
-  { href: "/institution", label: "Institution", permission: "owner:view", icon: BuildingLibraryIcon, group: "Campus" },
-  { href: "/cafeteria/qr", label: "Cafeteria QR", permission: "owner:view", icon: QrCodeIcon, group: "Campus" },
-];
-
-const GROUPS = ["Service", "Restaurant", "Campus"] as const;
 
 export interface StaffShellProps {
   name: string;
   role: StaffRole;
   restaurant: string;
   isDemo: boolean;
+  /** Signed in with an email account, so there may be other outlets to switch to. */
+  hasAccount: boolean;
+  /** Access is limited to this outlet. */
+  outletOnly: boolean;
+  /** The business runs a campus cafeteria. */
+  hasCampus: boolean;
+  /** Not published yet: guests cannot order. */
+  isDraft: boolean;
   current: string;
   title: string;
   description?: ReactNode;
@@ -67,16 +39,36 @@ export interface StaffShellProps {
   children: ReactNode;
 }
 
-/** Staff and owner frame: grouped side navigation, who is signed in, then the page. */
-export function StaffShell({ name, role, restaurant, isDemo, current, title, description, actions, children }: StaffShellProps) {
+function AccountMenu({ name, role, hasAccount }: { name: string; role: StaffRole; hasAccount: boolean }) {
   const router = useRouter();
-  const links = LINKS.filter((l) => can(role, l.permission));
-  const home = links[0]?.href ?? "/";
+  const [leaving, setLeaving] = useState(false);
+  const signOut = async (everywhere: boolean) => {
+    setLeaving(true);
+    const { home } = await postJson<{ home: string }>("/api/auth/logout", { everywhere }).catch(() => ({ home: "/login" }));
+    router.push(home);
+    router.refresh();
+  };
+  return (
+    <DropdownMenu
+      button={{ label: name, variant: "ghost", isLoading: leaving, tooltip: `${name}, ${ROLE_LABELS[role]}` }}
+      items={[
+        ...(hasAccount ? [{ label: "Switch outlet", href: "/app" }, { label: "Your account", href: "/account" }, { type: "divider" as const }] : []),
+        { label: "Sign out", onClick: () => void signOut(false) },
+        ...(hasAccount ? [{ label: "Sign out on every device", onClick: () => void signOut(true) }] : []),
+      ]}
+    />
+  );
+}
 
+/** Staff and owner frame: grouped side navigation, who is signed in, then the page. */
+export function StaffShell(props: StaffShellProps) {
+  const { name, role, restaurant, isDemo, hasAccount, outletOnly, hasCampus, isDraft, current, title, description, actions, children } = props;
+  const links = navLinks({ role, outletOnly, hasCampus, isDemo });
+  const canPublish = links.some((l) => l.href === "/owner/setup");
   return (
     <AppShell
       contentPadding={5}
-      variant="surface"
+      variant="wash"
       height="auto"
       topNav={
         <TopNav
@@ -86,45 +78,22 @@ export function StaffShell({ name, role, restaurant, isDemo, current, title, des
               logo={<Icon icon={LoopMark} size="md" color="accent" />}
               heading="DineLoop"
               subheading={restaurant}
-              headingHref={home}
-              headerEndContent={isDemo ? <Badge label="Demo" variant="warning" /> : undefined}
+              headingHref={links[0]?.href ?? "/"}
+              headerEndContent={isDemo ? <Badge label="Demo" variant="yellow" /> : isDraft ? <Badge label="Draft" variant="neutral" /> : undefined}
             />
           }
-          endContent={
-            <HStack gap={3} vAlign="center">
-              <VStack gap={0} className={styles.wideOnly}>
-                <Text type="label">{name}</Text>
-                <Text type="supporting">{ROLE_LABELS[role]}</Text>
-              </VStack>
-              <Button
-                label="Sign out"
-                variant="ghost"
-                size="sm"
-                clickAction={async () => {
-                  await postJson("/api/auth/logout").catch(() => undefined);
-                  router.push("/login");
-                  router.refresh();
-                }}
-              />
-            </HStack>
-          }
+          endContent={<AccountMenu name={name} role={role} hasAccount={hasAccount} />}
         />
       }
       sideNav={
-        <SideNav>
-          {GROUPS.map((group) => {
+        <SideNav className={css.nav}>
+          {NAV_GROUPS.map((group) => {
             const items = links.filter((l) => l.group === group);
             if (items.length === 0) return null;
             return (
               <SideNavSection key={group} title={group}>
                 {items.map((l) => (
-                  <SideNavItem
-                    key={l.href}
-                    label={l.label}
-                    href={l.href}
-                    icon={l.icon}
-                    isSelected={current === l.href}
-                  />
+                  <SideNavItem key={l.href} label={l.label} href={l.href} icon={l.icon} isSelected={current === l.href} />
                 ))}
               </SideNavSection>
             );
@@ -133,13 +102,28 @@ export function StaffShell({ name, role, restaurant, isDemo, current, title, des
       }
     >
       <Center axis="horizontal">
-        <VStack gap={5} width="100%" maxWidth={1280}>
-          <HStack gap={3} hAlign="between" vAlign="end" wrap="wrap">
-            <VStack gap={1}>
-              <Heading level={1}>{title}</Heading>
-              {description ? <Text color="secondary">{description}</Text> : null}
+        <VStack gap={6} width="100%" maxWidth={1320}>
+          {isDraft && current !== "/owner/setup" ? (
+            <Banner
+              status="info"
+              title="This outlet is a draft. Guests cannot order yet."
+              endContent={canPublish ? <Button label="Finish setup" size="sm" variant="secondary" href="/owner/setup" /> : undefined}
+            />
+          ) : null}
+          <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
+            <VStack gap={2}>
+              <h1 className={css.pageTitle}>{title}</h1>
+              {description ? (
+                <Text color="secondary" className={css.measure}>
+                  {description}
+                </Text>
+              ) : null}
             </VStack>
-            {actions ? <HStack gap={2} wrap="wrap">{actions}</HStack> : null}
+            {actions ? (
+              <HStack gap={2} wrap="wrap">
+                {actions}
+              </HStack>
+            ) : null}
           </HStack>
           {children}
         </VStack>

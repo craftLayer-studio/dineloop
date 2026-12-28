@@ -1,134 +1,140 @@
 "use client";
 
-import { Card } from "@astryxdesign/core/Card";
-import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Icon } from "@astryxdesign/core/Icon";
-import { List, ListItem } from "@astryxdesign/core/List";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
-import { StarIcon as StarOutline } from "@heroicons/react/24/outline";
-import { StarIcon as StarSolid } from "@heroicons/react/24/solid";
 import { useLive } from "@/lib/live";
 import type { LoyaltySummary } from "@/server/store";
-import { Stat } from "./OwnerApp";
-import styles from "./ui/dl.module.css";
+import { PlanNotice } from "./service/PlanNotice";
+import service from "./service/service.module.css";
+import css from "./ui/app.module.css";
+import { Bento, Figure, Panel, ShareBar } from "./ui/Panel";
 
-const SOURCE_LABEL = { game: "Spin wheel", loyalty: "Stamp card", campaign: "WhatsApp offers" } as const;
+const SOURCE_LABEL = { game: "Spin wheel", loyalty: "Stamp card", campaign: "Campaigns" } as const;
+const SOURCES = Object.keys(SOURCE_LABEL) as (keyof typeof SOURCE_LABEL)[];
+
+function Stamps({ earned, of }: { earned: number; of: number }) {
+  return (
+    <HStack className={service.stamps} role="img" aria-label={`${earned} of ${of} stamps`}>
+      {Array.from({ length: of }, (_, i) => (
+        <span key={i} className={`${service.stamp} ${i < earned ? service.stampOn : ""}`} />
+      ))}
+    </HStack>
+  );
+}
+
+function Coupons({ data }: { data: LoyaltySummary }) {
+  return (
+    <Panel title="Coupons by source">
+      <VStack className={service.scrollX}>
+        <Table density="balanced" aria-label="Coupons by source">
+          <TableHeader>
+            <TableRow>
+              <TableHeaderCell>Source</TableHeaderCell>
+              <TableHeaderCell>Issued</TableHeaderCell>
+              <TableHeaderCell>Used</TableHeaderCell>
+              <TableHeaderCell>Still open</TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {SOURCES.map((k) => (
+              <TableRow key={k}>
+                <TableCell>
+                  <Text weight="semibold">{SOURCE_LABEL[k]}</Text>
+                </TableCell>
+                {(["issued", "redeemed", "open"] as const).map((column) => (
+                  <TableCell key={column}>
+                    <Text className={css.num}>{data.bySource[k][column]}</Text>
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </VStack>
+      <Text type="supporting" color="inherit">
+        Still open: not used and not expired. A coupon lasts a limited number of days after it is issued.
+      </Text>
+    </Panel>
+  );
+}
 
 /** Owner view of the stamp card and the wheel: what was issued, what came back, who is close to a reward. */
-export function LoyaltyApp() {
+export function LoyaltyApp({ isPaused, canChangePlan }: { isPaused: boolean; canChangePlan: boolean }) {
   const live = useLive<LoyaltySummary>("/api/owner/loyalty", 15_000);
   const d = live.data;
-  if (!d) return <Skeleton height={320} />;
-  const issued = Object.values(d.bySource).reduce((n, b) => n + b.issued, 0);
-  const redeemed = Object.values(d.bySource).reduce((n, b) => n + b.redeemed, 0);
+  if (!d) {
+    return (
+      <VStack gap={4}>
+        {live.error ? <Banner status="warning" title={live.error} /> : null}
+        <Skeleton height={320} radius="rounded" />
+      </VStack>
+    );
+  }
+  const issued = SOURCES.reduce((n, k) => n + d.bySource[k].issued, 0);
+  const redeemed = SOURCES.reduce((n, k) => n + d.bySource[k].redeemed, 0);
+  const likeliest = Math.max(...d.wheel.map((w) => w.percent), 1);
 
   return (
-    <VStack gap={6}>
-      <Grid columns={{ minWidth: 150 }} gap={3}>
-        <Stat label="Spins" value={String(d.spins)} note={`${d.spinsToday} today`} />
-        <Stat label="Stamps earned" value={String(d.stampsEarned)} />
-        <Stat label="Cards completed" value={String(d.rewardsIssued)} />
-        <Stat label="Coupons redeemed" value={`${redeemed}/${issued}`} />
-      </Grid>
+    <VStack gap={4}>
+      {live.error ? <Banner status="warning" title={live.error} /> : null}
+      {isPaused ? (
+        <PlanNotice
+          title="Stamps and the wheel are paused"
+          description="Your current plan does not include them, so guests do not see them. Stamps already earned are kept. Growth and Pro include both."
+          canChangePlan={canChangePlan}
+        />
+      ) : null}
+      <Bento>
+        <Panel tone="ink" span={2}>
+          <Figure big value={`${redeemed} of ${issued}`} label="coupons used on a later visit" />
+        </Panel>
+        <Panel tone="butter" span={2}>
+          <Figure big value={String(d.stampsEarned)} label="stamps earned" note={`${d.rewardsIssued} card${d.rewardsIssued === 1 ? "" : "s"} completed`} />
+        </Panel>
+        <Panel span={2}>
+          <Figure big value={String(d.spins)} label={d.spins === 1 ? "spin" : "spins"} note={`${d.spinsToday} today`} />
+        </Panel>
 
-      <Grid columns={{ minWidth: 340, max: 2 }} gap={6}>
-        <VStack as="section" gap={3} aria-labelledby="wheel-h">
-          <Heading level={2} id="wheel-h">
-            Spin the wheel
-          </Heading>
-          <Text color="secondary">
-            One spin per paid visit. Every slice is a coupon for the next visit, so each spin is a reason to come back.
+        <Panel span={3} title="The wheel">
+          <Text color="inherit" className={css.measure}>
+            One spin per paid visit. Every slice is a coupon for the next one. Bars show the chance of each prize.
           </Text>
-          <Card padding={4}>
-            <VStack gap={3}>
-              {d.wheel.map((w) => (
-                <VStack key={w.id} gap={1}>
-                  <HStack gap={2} hAlign="between">
-                    <Text weight="semibold">{w.label}</Text>
-                    <Text type="supporting" className={styles.num}>
-                      {w.percent}% chance · won {w.won}
-                    </Text>
-                  </HStack>
-                  <ProgressBar label={`${w.label} chance`} isLabelHidden value={w.percent} max={100} />
-                </VStack>
-              ))}
-            </VStack>
-          </Card>
-        </VStack>
+          <VStack gap={4}>
+            {d.wheel.map((w) => (
+              <ShareBar key={w.id} label={w.label} value={`${w.percent}%, won ${w.won}`} share={w.percent / likeliest} />
+            ))}
+          </VStack>
+        </Panel>
 
-        <VStack as="section" gap={3} aria-labelledby="stamp-h">
-          <Heading level={2} id="stamp-h">
-            Stamp card
-          </Heading>
-          <Text color="secondary">
+        <Panel span={3} title="Closest to a reward">
+          <Text color="inherit" className={css.measure}>
             One stamp per paid visit for guests who save their number. Every {d.stampsPerCard} stamps: {d.stampReward}.
           </Text>
           {d.topHolders.length === 0 ? (
-            <Text color="secondary">No stamps yet.</Text>
+            <Text color="inherit">No stamps yet.</Text>
           ) : (
-            <Card padding={0}>
-              <List hasDividers aria-label="Closest to a reward">
-                {d.topHolders.map((h) => (
-                  <ListItem
-                    key={h.phoneMasked + h.name}
-                    label={h.name}
-                    description={`${h.phoneMasked} · ${h.visits} stamped visit${h.visits === 1 ? "" : "s"}`}
-                    endContent={
-                      <HStack gap={0} role="img" aria-label={`${h.stamps} of ${d.stampsPerCard} stamps`}>
-                        {Array.from({ length: d.stampsPerCard }, (_, i) => (
-                          <Icon key={i} icon={i < h.stamps ? StarSolid : StarOutline} size="sm" color={i < h.stamps ? "accent" : "secondary"} />
-                        ))}
-                      </HStack>
-                    }
-                  />
-                ))}
-              </List>
-            </Card>
-          )}
-        </VStack>
-      </Grid>
-
-      <VStack as="section" gap={3} aria-labelledby="src-h">
-        <Heading level={2} id="src-h">
-          Coupons by source
-        </Heading>
-        <VStack className={styles.scrollX}>
-          <Table density="balanced" aria-label="Coupons by source">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>Source</TableHeaderCell>
-                <TableHeaderCell>Issued</TableHeaderCell>
-                <TableHeaderCell>Redeemed</TableHeaderCell>
-                <TableHeaderCell>Still open</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(Object.keys(SOURCE_LABEL) as (keyof typeof SOURCE_LABEL)[]).map((k) => (
-                <TableRow key={k}>
-                  <TableCell>
-                    <Text weight="semibold">{SOURCE_LABEL[k]}</Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text className={styles.num}>{d.bySource[k].issued}</Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text className={styles.num}>{d.bySource[k].redeemed}</Text>
-                  </TableCell>
-                  <TableCell>
-                    <Text className={styles.num}>{d.bySource[k].open}</Text>
-                  </TableCell>
-                </TableRow>
+            <VStack as="ul" className={css.rows}>
+              {d.topHolders.map((h) => (
+                <HStack as="li" key={h.phoneMasked + h.name} className={css.row}>
+                  <VStack gap={0}>
+                    <Text color="inherit" weight="medium">
+                      {h.name}
+                    </Text>
+                    <Text type="supporting" color="inherit">
+                      {h.phoneMasked}, {h.visits} stamped visit{h.visits === 1 ? "" : "s"}
+                    </Text>
+                  </VStack>
+                  <Stamps earned={h.stamps} of={d.stampsPerCard} />
+                </HStack>
               ))}
-            </TableBody>
-          </Table>
-        </VStack>
-        <Text type="supporting">Still open: not redeemed and not expired. Coupons last a limited number of days after they are issued.</Text>
-      </VStack>
+            </VStack>
+          )}
+        </Panel>
+        <Coupons data={d} />
+      </Bento>
     </VStack>
   );
 }

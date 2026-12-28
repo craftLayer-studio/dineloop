@@ -3,20 +3,20 @@
 import { useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { formatINR, parseRupees, type EntitlementKind } from "@/domain";
+import { CAFETERIA_STATUS_LABELS, formatINR, parseRupees, type EntitlementKind } from "@/domain";
 import { useLive } from "@/lib/live";
 import type { InstitutionReport } from "@/server/store";
+import service from "./service/service.module.css";
+import css from "./ui/app.module.css";
+import { Bento, Figure, Figures, Panel } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
-import styles from "./ui/dl.module.css";
 
 async function send(method: string, url: string, body: unknown) {
   const res = await fetch(url, {
@@ -59,245 +59,230 @@ function groupDraftFrom(group: InstitutionReport["groups"][number]): GroupDraft 
   };
 }
 
-export function InstitutionApp() {
-  const live = useLive<InstitutionReport>("/api/institution");
-  const data = live.data;
-  const { busy, run } = useRun(live.refresh);
-  const [groupDrafts, setGroupDrafts] = useState<Record<string, GroupDraft>>({});
-  const [memberDraft, setMemberDraft] = useState<MemberDraft>();
-  const member = memberDraft ?? emptyMember(data?.groups[0]?.id ?? "staff");
+type Run = ReturnType<typeof useRun>["run"];
+type Group = InstitutionReport["groups"][number];
 
-  const saveGroup = async (groupId: string) => {
-    const group = data?.groups.find((row) => row.id === groupId);
-    const draft = groupDrafts[groupId] ?? (group ? groupDraftFrom(group) : undefined);
-    if (!draft) return;
-    const percentCovered = Number(draft.percentCovered);
-    if (!Number.isInteger(percentCovered)) throw new Error("Percent covered must be a whole number from 0 to 100");
-    let dailyCapPaise: number | null = null;
-    if (draft.kind !== "none" && draft.dailyCap.trim()) {
-      const parsed = parseRupees(draft.dailyCap);
-      if (parsed === undefined) throw new Error("Daily cap must be in rupees, like 200 or 80.50");
-      dailyCapPaise = parsed;
-    }
-    await send("PATCH", `/api/institution/groups/${groupId}`, {
-      kind: draft.kind,
-      percentCovered: draft.kind === "full" ? 100 : draft.kind === "none" ? 0 : percentCovered,
-      dailyCapPaise,
+const RULE_OPTIONS = [
+  { value: "full", label: "Full subsidy" },
+  { value: "part", label: "Part subsidy" },
+  { value: "none", label: "Diner pays" },
+];
+
+/** The draft as the API takes it. Throws a message for the person when a field is wrong. */
+function groupPatch(draft: GroupDraft) {
+  const percentCovered = Number(draft.percentCovered);
+  if (!Number.isInteger(percentCovered)) throw new Error("Percent covered must be a whole number from 0 to 100");
+  const capped = draft.kind !== "none" && draft.dailyCap.trim() !== "";
+  const cap = capped ? parseRupees(draft.dailyCap) : null;
+  if (cap === undefined) throw new Error("Daily cap must be in rupees, like 200 or 80.50");
+  return { kind: draft.kind, percentCovered: draft.kind === "full" ? 100 : draft.kind === "none" ? 0 : percentCovered, dailyCapPaise: cap };
+}
+
+function MealRule({ group, busy, run }: { group: Group; busy: boolean; run: Run }) {
+  const [edited, setEdited] = useState<GroupDraft>();
+  const draft = edited ?? groupDraftFrom(group);
+  const change = (patch: Partial<GroupDraft>) => setEdited({ ...draft, ...patch });
+  const pickKind = (kind: EntitlementKind) =>
+    change({
+      kind,
+      percentCovered: kind === "full" ? "100" : kind === "none" ? "0" : draft.percentCovered,
+      dailyCap: kind === "none" ? "" : draft.dailyCap,
     });
-    setGroupDrafts((prev) => {
-      const next = { ...prev };
-      delete next[groupId];
-      return next;
-    });
+  const save = async () => {
+    const ok = await run(async () => send("PATCH", `/api/institution/groups/${group.id}`, groupPatch(draft)), `${group.name} saved.`);
+    if (ok) setEdited(undefined);
   };
-
   return (
-    <VStack gap={5}>
-      {live.error ? <Banner status="warning" title={live.error} /> : null}
-      <Text color="secondary">
-        Demo campus report since midnight IST. GMV is food value, not DineLoop revenue. Subsidy is what the institution
-        covers under the meal rules. Confirmed at counter is diner cash staff marked as received, not unpaid payables.
-        Day totals stay read-only; owners and managers can pause a counter, edit a meal group, or add a member below.
+    <VStack as="li" className={service.card}>
+      <Text color="inherit" type="large" weight="semibold">
+        {group.name}
       </Text>
-      <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
-        <VStack gap={1} className={styles.leadStat}>
-          <Text type="supporting">Institution subsidy today</Text>
-          <Text className={styles.leadValue}>{data ? formatINR(data.subsidyPaise) : "—"}</Text>
-          <Text type="supporting">{data ? `${data.orders} orders` : "Loading"}</Text>
-        </VStack>
-        <VStack gap={1} className={styles.leadStat}>
-          <Text type="supporting">Food value</Text>
-          <Text className={styles.leadValue}>{data ? formatINR(data.gmvPaise) : "—"}</Text>
-          <Text type="supporting">Confirmed at counter {data ? formatINR(data.dinerPaidPaise) : "—"}</Text>
-        </VStack>
+      <Grid columns={{ minWidth: 160 }} gap={3}>
+        <Selector label="Who pays" value={draft.kind} onChange={(v) => v && pickKind(v as EntitlementKind)} options={RULE_OPTIONS} />
+        <TextInput
+          label="Percent covered"
+          inputMode="numeric"
+          value={draft.percentCovered}
+          isDisabled={draft.kind !== "part"}
+          onChange={(v) => change({ percentCovered: v.replace(/\D/g, "").slice(0, 3) })}
+        />
+        <TextInput
+          label="Daily cap (₹)"
+          inputMode="decimal"
+          value={draft.dailyCap}
+          isDisabled={draft.kind === "none"}
+          onChange={(v) => change({ dailyCap: v })}
+        />
       </Grid>
-      <VStack gap={2}>
-        <Heading level={2}>Outlets</Heading>
-        <List>
-          {(data?.byOutlet ?? []).map((outlet) => (
-            <ListItem
-              key={outlet.outletId}
-              label={outlet.name}
-              description={`${outlet.orders} orders, ${formatINR(outlet.gmvPaise)}, subsidy ${formatINR(outlet.subsidyPaise)}${outlet.active ? "" : ", paused"}`}
-              endContent={
-                <Switch
-                  label={outlet.active ? "Open" : "Paused"}
-                  value={outlet.active}
-                  isDisabled={busy}
-                  onChange={(on) =>
-                    void run(
-                      () => send("PATCH", `/api/institution/outlets/${outlet.outletId}`, { active: on }),
-                      on ? `${outlet.name} is open.` : `${outlet.name} is paused.`,
-                    )
-                  }
-                />
-              }
-            />
-          ))}
-        </List>
-      </VStack>
-      <VStack gap={3}>
-        <Heading level={2}>Meal rules</Heading>
-        {(data?.groups ?? []).map((group) => {
-          const draft = groupDrafts[group.id] ?? groupDraftFrom(group);
-          return (
-            <Card key={group.id} padding={4}>
-              <VStack gap={3}>
-                <Text weight="bold">{group.name}</Text>
-                <Grid columns={{ minWidth: 160 }} gap={3}>
-                  <Selector
-                    label="Kind"
-                    value={draft.kind}
-                    onChange={(v) =>
-                      v &&
-                      setGroupDrafts((prev) => ({
-                        ...prev,
-                        [group.id]: {
-                          ...draft,
-                          kind: v as EntitlementKind,
-                          percentCovered: v === "full" ? "100" : v === "none" ? "0" : draft.percentCovered,
-                          dailyCap: v === "none" ? "" : draft.dailyCap,
-                        },
-                      }))
-                    }
-                    options={[
-                      { value: "full", label: "Full subsidy" },
-                      { value: "part", label: "Part subsidy" },
-                      { value: "none", label: "Diner pays" },
-                    ]}
-                  />
-                  <TextInput
-                    label="Percent covered"
-                    inputMode="numeric"
-                    value={draft.percentCovered}
-                    isDisabled={draft.kind !== "part"}
-                    onChange={(v) =>
-                      setGroupDrafts((prev) => ({
-                        ...prev,
-                        [group.id]: { ...draft, percentCovered: v.replace(/\D/g, "").slice(0, 3) },
-                      }))
-                    }
-                  />
-                  <TextInput
-                    label="Daily cap (₹)"
-                    inputMode="decimal"
-                    value={draft.dailyCap}
-                    isDisabled={draft.kind === "none"}
-                    onChange={(v) =>
-                      setGroupDrafts((prev) => ({
-                        ...prev,
-                        [group.id]: { ...draft, dailyCap: v },
-                      }))
-                    }
-                  />
-                </Grid>
-                <HStack>
-                  <Button
-                    label="Save meal rule"
-                    variant="secondary"
-                    isDisabled={busy}
-                    onClick={() => void run(() => saveGroup(group.id), `${group.name} saved.`)}
-                  />
-                </HStack>
-              </VStack>
-            </Card>
-          );
-        })}
-      </VStack>
-      <VStack gap={3}>
-        <Heading level={2}>Members</Heading>
-        <List>
-          {(data?.members ?? []).map((row) => (
-            <ListItem
-              key={row.code}
-              label={`${row.code}, ${row.name}${row.active ? "" : ", inactive"}`}
-              description={row.group}
-              endContent={
-                <Button
-                  label="Edit"
-                  variant="ghost"
-                  isDisabled={busy}
-                  onClick={() =>
-                    setMemberDraft({
-                      employeeCode: row.code,
-                      displayName: row.name,
-                      groupId: row.groupId,
-                      active: row.active,
-                    })
-                  }
-                />
-              }
-            />
-          ))}
-        </List>
-        <Card padding={4}>
-          <VStack gap={3}>
-            <Text weight="bold">{member.employeeCode ? "Update member" : "Add member"}</Text>
-            <Grid columns={{ minWidth: 160 }} gap={3}>
-              <TextInput
-                label="Employee code"
-                value={member.employeeCode}
-                onChange={(v) => setMemberDraft({ ...member, employeeCode: v.toUpperCase().slice(0, 20) })}
-              />
-              <TextInput
-                label="Name"
-                value={member.displayName}
-                onChange={(v) => setMemberDraft({ ...member, displayName: v.slice(0, 80) })}
-              />
-              <Selector
-                label="Meal group"
-                value={member.groupId}
-                onChange={(v) => v && setMemberDraft({ ...member, groupId: v })}
-                options={(data?.groups ?? []).map((group) => ({ value: group.id, label: group.name }))}
-              />
-            </Grid>
+      <HStack>
+        <Button
+          label="Save meal rule"
+          aria-label={`Save meal rule for ${group.name}`}
+          variant="secondary"
+          className={service.touch}
+          isDisabled={busy || !edited}
+          onClick={() => void save()}
+        />
+      </HStack>
+    </VStack>
+  );
+}
+
+function Counters({ data, busy, run }: { data: InstitutionReport; busy: boolean; run: Run }) {
+  return (
+    <Panel span={3} title="Counters">
+      <VStack as="ul" className={css.rows}>
+        {data.byOutlet.map((outlet) => (
+          <HStack as="li" key={outlet.outletId} className={css.row}>
+            <VStack gap={0}>
+              <Text color="inherit" weight="medium">
+                {outlet.name}
+              </Text>
+              <Text type="supporting" color="inherit" hasTabularNumbers>
+                {outlet.orders} orders, {formatINR(outlet.gmvPaise)}, subsidy {formatINR(outlet.subsidyPaise)}
+              </Text>
+            </VStack>
             <Switch
-              label={member.active ? "Active" : "Inactive"}
-              value={member.active}
-              onChange={(on) => setMemberDraft({ ...member, active: on })}
+              label={outlet.active ? "Open" : "Paused"}
+              aria-label={`${outlet.name} is ${outlet.active ? "open" : "paused"}`}
+              value={outlet.active}
+              isDisabled={busy}
+              onChange={(on) =>
+                void run(
+                  () => send("PATCH", `/api/institution/outlets/${outlet.outletId}`, { active: on }),
+                  on ? `${outlet.name} is open.` : `${outlet.name} is paused.`,
+                )
+              }
             />
-            <HStack gap={2} wrap="wrap">
+          </HStack>
+        ))}
+      </VStack>
+    </Panel>
+  );
+}
+
+function Members({ data, busy, run }: { data: InstitutionReport; busy: boolean; run: Run }) {
+  const [draft, setDraft] = useState<MemberDraft>();
+  const member = draft ?? emptyMember(data.groups[0]?.id ?? "");
+  const isKnown = data.members.some((m) => m.code === member.employeeCode);
+  const save = async () => {
+    const ok = await run(() => send("POST", "/api/institution/members", member), "Member saved.");
+    if (ok) setDraft(undefined);
+  };
+  return (
+    <>
+      <Panel span={3} title="Members">
+        {data.members.length === 0 ? <Text color="inherit">No members yet.</Text> : null}
+        <VStack as="ul" className={css.rows}>
+          {data.members.map((m) => (
+            <HStack as="li" key={m.code} className={css.row}>
+              <VStack gap={0}>
+                <Text color="inherit" weight="medium">
+                  {m.name}
+                  {m.active ? "" : ", inactive"}
+                </Text>
+                <Text type="supporting" color="inherit">
+                  {m.code}, {m.group}
+                </Text>
+              </VStack>
               <Button
-                label="Save member"
+                label="Edit"
+                aria-label={`Edit ${m.name}`}
+                variant="ghost"
+                className={service.touch}
                 isDisabled={busy}
-                onClick={() =>
-                  void run(async () => {
-                    await send("POST", "/api/institution/members", {
-                      employeeCode: member.employeeCode,
-                      displayName: member.displayName,
-                      groupId: member.groupId,
-                      active: member.active,
-                    });
-                    setMemberDraft(undefined);
-                  }, "Member saved.")
-                }
-              />
-              <Button
-                label="Clear"
-                variant="secondary"
-                isDisabled={busy}
-                onClick={() => setMemberDraft(undefined)}
+                onClick={() => setDraft({ employeeCode: m.code, displayName: m.name, groupId: m.groupId, active: m.active })}
               />
             </HStack>
-          </VStack>
-        </Card>
-      </VStack>
-      <VStack gap={2}>
-        <Heading level={2}>Recent orders</Heading>
-        {(data?.recent ?? []).length === 0 ? <Text color="secondary">No cafeteria orders yet today.</Text> : null}
-        <List>
-          {(data?.recent ?? []).map((order) => (
-            <ListItem
-              key={order.id}
-              label={`${order.pickupToken}, ${order.outletName}`}
-              description={`${order.memberCode}, subsidy ${formatINR(order.subsidyPaise)}, ${order.status}`}
-            />
           ))}
-        </List>
+        </VStack>
+      </Panel>
+      <Panel span={3} title={isKnown ? "Update member" : "Add member"}>
+        <VStack gap={4}>
+          <TextInput
+            label="Employee code"
+            value={member.employeeCode}
+            onChange={(v) => setDraft({ ...member, employeeCode: v.toUpperCase().slice(0, 20) })}
+          />
+          <TextInput label="Name" value={member.displayName} onChange={(v) => setDraft({ ...member, displayName: v.slice(0, 80) })} />
+          <Selector
+            label="Meal group"
+            value={member.groupId}
+            onChange={(v) => v && setDraft({ ...member, groupId: v })}
+            options={data.groups.map((group) => ({ value: group.id, label: group.name }))}
+          />
+          <Switch label={member.active ? "Active" : "Inactive"} value={member.active} onChange={(on) => setDraft({ ...member, active: on })} />
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          <Button label="Save member" variant="primary" className={service.touch} isDisabled={busy} onClick={() => void save()} />
+          {draft ? <Button label="Clear" variant="ghost" className={service.touch} isDisabled={busy} onClick={() => setDraft(undefined)} /> : null}
+        </HStack>
+      </Panel>
+    </>
+  );
+}
+
+/** Campus day: what was served, what the institution covers, and the rules behind it. */
+export function InstitutionApp() {
+  const live = useLive<InstitutionReport>("/api/institution");
+  const { busy, run } = useRun(live.refresh);
+  const data = live.data;
+  if (!data) {
+    return (
+      <VStack gap={4}>
+        {live.error ? <Banner status="warning" title={live.error} /> : null}
+        <Skeleton height={320} radius="rounded" />
       </VStack>
-      <HStack>
-        <Text type="supporting">{data?.site.name}</Text>
-      </HStack>
+    );
+  }
+  return (
+    <VStack gap={4}>
+      {live.error ? <Banner status="warning" title={live.error} /> : null}
+      <Bento>
+        <Panel tone="ink" span={2} title="Institution pays today">
+          <p className={css.figure}>{formatINR(data.subsidyPaise)}</p>
+          <Text className={css.soft}>Subsidy under the meal rules below.</Text>
+        </Panel>
+        <Panel span={4} title="Served today">
+          <Figures>
+            <Figure value={String(data.orders)} label={data.orders === 1 ? "order" : "orders"} />
+            <Figure value={formatINR(data.gmvPaise)} label="food value" />
+            <Figure value={formatINR(data.dinerPaidPaise)} label="received at the counter" note="Only what staff marked as received" />
+          </Figures>
+          <Text type="supporting" color="inherit" className={css.measure}>
+            Food value is what was ordered at menu prices. It is not what DineLoop earns.
+          </Text>
+        </Panel>
+        <Counters data={data} busy={busy} run={run} />
+        <Panel span={3} title="Latest orders">
+          {data.recent.length === 0 ? <Text color="inherit">No orders yet today.</Text> : null}
+          <VStack as="ul" className={css.rows}>
+            {data.recent.map((order) => (
+              <HStack as="li" key={order.id} className={css.row}>
+                <VStack gap={0}>
+                  <Text color="inherit" weight="semibold" hasTabularNumbers>
+                    {order.pickupToken}
+                  </Text>
+                  <Text type="supporting" color="inherit">
+                    {order.outletName}, {order.memberCode}, {CAFETERIA_STATUS_LABELS[order.status].toLowerCase()}
+                  </Text>
+                </VStack>
+                <Text color="inherit" hasTabularNumbers>
+                  {formatINR(order.subsidyPaise)} covered
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
+        </Panel>
+        <Panel title="Meal rules">
+          <VStack as="ul" className={service.cards}>
+            {data.groups.map((group) => (
+              <MealRule key={group.id} group={group} busy={busy} run={run} />
+            ))}
+          </VStack>
+        </Panel>
+        <Members data={data} busy={busy} run={run} />
+      </Bento>
     </VStack>
   );
 }

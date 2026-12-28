@@ -39,10 +39,10 @@ export function OrderSlip({
 }) {
   const big = size === "lg";
   return (
-    <Card className={styles.slip} padding={big ? 4 : 3} elevation="low">
+    <Card className={styles.slip} padding={big ? 4 : 3}>
       <VStack gap={big ? 3 : 2}>
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-          <Text type="large" weight="bold" size={big ? "xl" : "lg"}>
+          <Text type="large" weight="bold" size={big ? "xl" : "lg"} className={styles.wordmark}>
             {title}
           </Text>
           <HStack gap={1.5} vAlign="center">

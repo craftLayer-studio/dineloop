@@ -1,0 +1,338 @@
+/* Working screens: floor tiles, bills to collect, kitchen tickets, pickup tokens. Tokens only. */
+
+/* One-handed use on a phone: every action is at least 2.75rem tall. */
+.touch {
+  min-block-size: 2.75rem;
+}
+
+.grow {
+  flex: 1 1 8rem;
+}
+
+/* Table number as painted on the table tent. */
+.label {
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.labelBig {
+  font-size: 2.5rem;
+}
+
+/* Floor: one tile per table, coloured by state. The state is also written out on every tile. */
+.floor {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-block-size: 8.5rem;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container);
+  color: var(--color-text-primary);
+}
+
+.free {
+  background: var(--color-background-card);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-emphasized);
+}
+
+.ordering { background: var(--dl-sky); }
+.eating { background: var(--dl-mint); }
+.bill_requested { background: var(--dl-butter); }
+
+.needs_help {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+/* The same tables as a strip on the owner dashboard. */
+.strip {
+  display: grid;
+  gap: var(--spacing-2);
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripTable {
+  display: grid;
+  gap: var(--spacing-1);
+  padding: var(--spacing-3);
+  border-radius: var(--radius-element);
+  color: var(--color-text-primary);
+}
+
+.stripTable.needs_help {
+  color: var(--dl-on-ink);
+}
+
+.stripLabel {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Calls and bills: a list of cards inside a tile. */
+.cards {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.claimed {
+  background: var(--dl-butter);
+  color: var(--color-text-primary);
+}
+
+.amount {
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kitchen board -------------------------------------------------------------- */
+.board {
+  display: grid;
+  gap: var(--spacing-6) var(--spacing-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.stationName {
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.ticket {
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-emphasized);
+}
+
+/* Late is a thick frame, a warning sign and the word, not only a colour. */
+.late {
+  box-shadow: inset 0 0 0 0.25rem var(--color-error);
+}
+
+.lateBar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-5);
+  background: var(--color-error);
+  color: var(--color-on-error);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.lateBar svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.ticketBody {
+  display: grid;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
+}
+
+.ticketHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.ticketTable {
+  font-family: var(--font-family-heading);
+  font-size: clamp(3rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.ticketTime {
+  font-family: var(--font-family-heading);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeTrack {
+  block-size: 0.625rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+}
+
+.timeFill {
+  block-size: 100%;
+  border-start-end-radius: 0.25rem;
+  border-end-end-radius: 0.25rem;
+  background: currentcolor;
+}
+
+.late .timeFill {
+  background: var(--color-error);
+}
+
+.dishes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width) dashed color-mix(in srgb, currentcolor 32%, transparent);
+}
+
+.dishLine {
+  display: grid;
+  gap: var(--spacing-3);
+  padding-block: var(--spacing-4);
+}
+
+.dishLine + .dishLine {
+  border-block-start: var(--border-width) solid color-mix(in srgb, currentcolor 14%, transparent);
+}
+
+.dishName {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-3);
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.dishQty {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dishNote {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-warning);
+}
+
+.dishDone {
+  opacity: 0.72;
+}
+
+.itemButton {
+  min-block-size: 3.25rem;
+  flex: 1 1 7rem;
+  font-size: var(--font-size-lg);
+}
+
+.bump {
+  min-block-size: 4.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Campus pickup token: called out loud, so it is the largest thing on the card. */
+.tokens {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.token {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5);
+  border-radius: 1.75rem;
+  background: var(--dl-slip);
+  color: var(--color-text-primary);
+}
+
+.tokenNumber {
+  font-family: var(--font-family-heading);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tear {
+  inline-size: 100%;
+  block-size: 0;
+  border: 0;
+  border-block-start: var(--border-width) dashed var(--dl-slip-rule);
+}
+
+/* Stamp card */
+.stamps {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+.stamp {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: var(--radius-full);
+  border: 0.125rem dashed color-mix(in srgb, currentcolor 55%, transparent);
+}
+
+.stampOn {
+  border: 0;
+  background: var(--color-accent);
+}
+
+/* Message preview, as a guest would read it. */
+.message {
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container) var(--radius-container) var(--radius-container) var(--radius-inner);
+  background: var(--dl-mint);
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+}
+
+.scrollX {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}

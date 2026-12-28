@@ -3,134 +3,181 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { StarIcon } from "@heroicons/react/24/solid";
-import { formatINR, TABLE_STATE_LABELS } from "@/domain";
+import { can, formatINR, type StaffRole } from "@/domain";
 import { postJson, useLive } from "@/lib/live";
-import type { GrowthSummary, OwnerView } from "@/server/store";
-import { TABLE_BADGE } from "./ui/status";
+import type { DayTakings, GrowthSummary, OwnerView } from "@/server/store";
+import { demoDishPhoto } from "./service/dishes";
+import { FloorStrip } from "./service/FloorTiles";
+import service from "./service/service.module.css";
+import css from "./ui/app.module.css";
+import { Bento, Figure, Figures, Panel } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
-import styles from "./ui/dl.module.css";
+import { WeekBars } from "./ui/WeekBars";
 
-type Dashboard = OwnerView & { growth: GrowthSummary };
+type Dashboard = OwnerView & { growth: GrowthSummary; week: DayTakings[] };
 
-export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+const shortDate = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function Takings({ data }: { data: Dashboard }) {
+  const s = data.summary;
+  const yesterday = data.week.at(-2)?.collected ?? 0;
   return (
-    <VStack gap={1} className={styles.quietStat}>
-      <Text type="supporting">{label}</Text>
-      <Text type="large" size="xl" weight="bold" className={styles.num}>
-        {value}
-      </Text>
-      {note ? <Text type="supporting">{note}</Text> : null}
-    </VStack>
+    <Panel tone="ink" span={2} title="Collected today">
+      <VStack gap={2}>
+        <p className={css.figure}>{formatINR(s.collected)}</p>
+        <Text className={css.soft}>Yesterday, whole day: {formatINR(yesterday)}</Text>
+      </VStack>
+      <Figures>
+        <Figure value={String(s.orders)} label={s.orders === 1 ? "order" : "orders"} />
+        <Figure value={String(s.paidBills)} label={s.paidBills === 1 ? "paid bill" : "paid bills"} />
+        <Figure value={formatINR(s.tips)} label="tips" />
+      </Figures>
+      {s.cancelledOrders > 0 ? <Text className={css.soft}>{count(s.cancelledOrders, "cancelled order")}, not counted.</Text> : null}
+    </Panel>
   );
 }
 
-const shortDate = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-
-/** Owner's day: service numbers since midnight IST, then whether guests are coming back. */
-export function OwnerApp({ canReset }: { canReset: boolean }) {
-  const live = useLive<Dashboard>("/api/owner", 5000);
-  const router = useRouter();
-  const { busy, run } = useRun(live.refresh);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const data = live.data;
-  const s = data?.summary;
-
-  if (!data || !s) {
-    return (
-      <Grid columns={{ minWidth: 160 }} gap={3}>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} index={i} height={96} />
-        ))}
-      </Grid>
-    );
-  }
-  const g = data.growth;
-  const rate = g.repeatRate === undefined ? "–" : `${Math.round(g.repeatRate * 100)}%`;
-
+function TopDishes({ data }: { data: Dashboard }) {
+  const { topItems } = data.summary;
   return (
-    <VStack gap={6}>
-      {live.error ? <Banner status="warning" title={live.error} /> : null}
-      {data.restaurant.isDemo ? (
-        <Banner
-          status="info"
-          title="Demo figures"
-          description="Seeded meals and customers plus whatever you do in this demo. Every name and number is made up."
-          collapsible={false}
-          endContent={canReset ? <Button label="Reset demo" size="sm" variant="secondary" onClick={() => setConfirmReset(true)} /> : undefined}
-        />
-      ) : null}
+    <Panel span={3} title="Top dishes today">
+      {topItems.length === 0 ? (
+        <Text color="inherit">No orders yet today.</Text>
+      ) : (
+        <VStack as="ol" className={css.rows}>
+          {topItems.map((t) => {
+            const photo = data.restaurant.isDemo ? demoDishPhoto(t.name) : undefined;
+            return (
+              <HStack as="li" key={t.name} className={css.row}>
+                <HStack gap={3} vAlign="center">
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photo} alt="" className={css.dish} loading="lazy" />
+                  ) : null}
+                  <Text color="inherit" weight="medium">
+                    {t.name}
+                  </Text>
+                </HStack>
+                <Text color="inherit" weight="semibold" className={css.num}>
+                  {t.qty} sold
+                </Text>
+              </HStack>
+            );
+          })}
+        </VStack>
+      )}
+    </Panel>
+  );
+}
 
-      <VStack as="section" gap={3} aria-labelledby="today-h">
-        <Heading level={2} id="today-h">
-          Service today
-        </Heading>
-        <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
-          <VStack gap={1} className={styles.leadStat}>
-            <Text type="supporting">Collected</Text>
-            <Text className={styles.leadValue}>{formatINR(s.collected)}</Text>
-            <Text type="supporting">
-              {s.orders} order{s.orders === 1 ? "" : "s"}
-              {s.cancelledOrders > 0 ? `, ${s.cancelledOrders} cancelled and not counted` : ""}
-            </Text>
-          </VStack>
-          <VStack gap={1} className={styles.leadStat}>
-            <Text type="supporting">Tables in use</Text>
-            <Text className={styles.leadValue}>
-              {data.tablesInUse}/{data.tableCount}
-            </Text>
-            <Text type="supporting">
-              {s.itemsSold} items sold, tips {formatINR(s.tips)}
-              {s.averageRating !== undefined ? `, rating ${s.averageRating}` : ""}
-            </Text>
-          </VStack>
-        </Grid>
-        <Text type="supporting">
-          Rating {s.averageRating !== undefined ? `${s.averageRating} / 5` : "none yet"}, {s.reviews} review
-          {s.reviews === 1 ? "" : "s"}.
+function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
+  const g = data.growth;
+  return (
+    <Panel
+      tone="mint"
+      span={3}
+      title="Guests coming back"
+      action={can(role, "customers:view") ? <Button label="Customers" size="sm" variant="secondary" href="/owner/customers" /> : undefined}
+    >
+      <Figure
+        big
+        value={g.repeatRate === undefined ? "Not yet" : `${Math.round(g.repeatRate * 100)}%`}
+        label={g.repeatRate === undefined ? "No repeat rate before the first paid visit" : "of paying guests with a saved number came back"}
+      />
+      <Figures>
+        <Figure value={String(g.customers)} label="saved guests" note={g.capturedToday > 0 ? `${g.capturedToday} new today` : undefined} />
+        <Figure value={String(g.marketingOptIns)} label="said yes to offers" />
+        <Figure value={String(g.bySegment.lapsed)} label="not seen in 30 days" />
+      </Figures>
+    </Panel>
+  );
+}
+
+function Feedback({ data, canResolve, busy, onDone }: { data: Dashboard; canResolve: boolean; busy: boolean; onDone: (alertId: string) => void }) {
+  const { openAlerts } = data.growth;
+  return (
+    <Panel tone={openAlerts.length > 0 ? "blush" : "white"} span={3} title="Low ratings to follow up">
+      {openAlerts.length === 0 ? (
+        <Text color="inherit" className={css.measure}>
+          Nothing to follow up. A rating of 1 to 3 stars alerts you here, so you can call the guest. Every guest also gets your Google link.
         </Text>
-      </VStack>
-
-      <Grid columns={{ minWidth: 340, max: 2 }} gap={6}>
-        <VStack as="section" gap={3} aria-labelledby="growth-h">
-          <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-            <Heading level={2} id="growth-h">
-              Guests coming back
-            </Heading>
-            <HStack gap={2}>
-              <Button label="Customers" size="sm" variant="secondary" href="/owner/customers" />
-              <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" />
+      ) : (
+        <VStack as="ul" className={css.rows} aria-live="polite">
+          {openAlerts.map((a) => (
+            <HStack as="li" key={a.id} className={css.row}>
+              <VStack gap={0}>
+                <Text color="inherit" weight="medium">
+                  {a.message}
+                </Text>
+                <Text type="supporting" color="inherit">
+                  {shortDate(a.at)}
+                </Text>
+              </VStack>
+              {canResolve ? <Button label="Done" variant="secondary" className={service.touch} isDisabled={busy} onClick={() => onDone(a.id)} /> : null}
             </HStack>
-          </HStack>
-          <Grid columns={{ minWidth: 130 }} gap={3}>
-            <Stat label="Repeat rate" value={rate} />
-            <Stat label="Customers" value={String(g.customers)} note={g.capturedToday > 0 ? `${g.capturedToday} new today` : undefined} />
-            <Stat label="Offers opt-in" value={String(g.marketingOptIns)} />
-            <Stat label="Campaign revenue" value={formatINR(g.campaignRevenue)} note={`${g.campaignRedemptions} redeemed`} />
-          </Grid>
-          <Text type="supporting">
-            Repeat rate: customers with a paid visit who came back at least once. Segments: {g.bySegment.new} new,{" "}
-            {g.bySegment.regular} regular, {g.bySegment.lapsed} lapsed (no visit in 30 days).
-          </Text>
-          {g.campaigns.length > 0 ? (
-            <Table density="compact" aria-label="Recent campaigns">
+          ))}
+        </VStack>
+      )}
+    </Panel>
+  );
+}
+
+function Reviews({ data }: { data: Dashboard }) {
+  const s = data.summary;
+  return (
+    <Panel span={3} title="Latest reviews">
+      {data.recentReviews.length === 0 ? (
+        <Text color="inherit">No reviews yet.</Text>
+      ) : (
+        <>
+          {s.averageRating !== undefined ? <Figure value={`${s.averageRating} of 5`} label={`from ${count(s.reviews, "review")} today`} /> : null}
+          <VStack as="ul" className={css.rows}>
+            {data.recentReviews.map((r) => (
+              <HStack as="li" key={r.id} className={css.row}>
+                <Text color="inherit">{r.comment ?? "No comment"}</Text>
+                <HStack gap={0} role="img" aria-label={`${r.rating} out of 5 stars`}>
+                  {Array.from({ length: r.rating }, (_, i) => (
+                    <Icon key={i} icon={StarIcon} size="sm" color="accent" />
+                  ))}
+                </HStack>
+              </HStack>
+            ))}
+          </VStack>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function Campaigns({ data, role }: { data: Dashboard; role: StaffRole }) {
+  const g = data.growth;
+  const mayRun = can(role, "campaigns:send");
+  return (
+    <Panel title="Campaigns" action={mayRun ? <Button label="New campaign" size="sm" variant="primary" href="/owner/campaigns" /> : undefined}>
+      {g.campaigns.length === 0 ? (
+        <Text color="inherit">No campaigns yet. A win-back offer to guests you have not seen in 30 days is a good first one.</Text>
+      ) : (
+        <>
+          <Figures>
+            <Figure value={formatINR(g.campaignRevenue)} label="from bills with a campaign coupon" />
+            <Figure value={String(g.campaignRedemptions)} label="coupons used" />
+          </Figures>
+          <VStack className={service.scrollX}>
+            <Table density="balanced" aria-label="Recent campaigns">
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>Campaign</TableHeaderCell>
                   <TableHeaderCell>Sent</TableHeaderCell>
-                  <TableHeaderCell>Redeemed</TableHeaderCell>
+                  <TableHeaderCell>Used</TableHeaderCell>
                   <TableHeaderCell>Revenue</TableHeaderCell>
                 </TableRow>
               </TableHeader>
@@ -144,112 +191,105 @@ export function OwnerApp({ canReset }: { canReset: boolean }) {
                       </VStack>
                     </TableCell>
                     <TableCell>
-                      <Text className={styles.num}>{c.recipients}</Text>
+                      <Text className={css.num}>{c.recipients}</Text>
                     </TableCell>
                     <TableCell>
-                      <Text className={styles.num}>{c.redeemed}</Text>
+                      <Text className={css.num}>{c.redeemed}</Text>
                     </TableCell>
                     <TableCell>
-                      <Text className={styles.num}>{formatINR(c.revenue)}</Text>
+                      <Text className={css.num}>{formatINR(c.revenue)}</Text>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          ) : (
-            <Text color="secondary">No campaigns yet. Send a win-back offer to lapsed regulars from Campaigns.</Text>
-          )}
-          <Heading level={3}>Private feedback to follow up</Heading>
-          {g.openAlerts.length === 0 ? (
-            <Text color="secondary">Nothing to follow up. Reviews of 1 to 3 stars land here instead of on Google.</Text>
-          ) : (
-            <List hasDividers edge="flush" aria-live="polite">
-              {g.openAlerts.map((a) => (
-                <ListItem
-                  key={a.id}
-                  label={a.message}
-                  description={shortDate(a.at)}
-                  endContent={
-                    <Button label="Done" size="sm" variant="secondary" isDisabled={busy} onClick={() => run(() => postJson(`/api/owner/alerts/${a.id}/resolve`), "Marked as followed up.")} />
-                  }
-                />
-              ))}
-            </List>
-          )}
-        </VStack>
+          </VStack>
+        </>
+      )}
+    </Panel>
+  );
+}
 
-        <VStack gap={6}>
-          <VStack as="section" gap={2} aria-labelledby="top-h">
-            <Heading level={2} id="top-h">
-              Top dishes today
-            </Heading>
-            {s.topItems.length === 0 ? (
-              <Text color="secondary">No orders yet today.</Text>
-            ) : (
-              <List hasDividers listStyle="decimal" edge="flush">
-                {s.topItems.map((t) => (
-                  <ListItem key={t.name} label={t.name} endContent={<Text weight="semibold" className={styles.num}>{t.qty}</Text>} />
-                ))}
-              </List>
-            )}
-          </VStack>
-          <VStack as="section" gap={2} aria-labelledby="tables-h">
-            <HStack gap={2} hAlign="between" vAlign="center">
-              <Heading level={2} id="tables-h">
-                Tables now
-              </Heading>
-              <Button label="Floor" size="sm" variant="ghost" href="/staff" />
-            </HStack>
-            <Grid columns={{ minWidth: 150 }} gap={2}>
-              {data.floor.map((f) => (
-                <HStack key={f.table.id} gap={2} vAlign="center">
-                  <Text weight="bold">{f.table.label}</Text>
-                  <Badge label={TABLE_STATE_LABELS[f.state]} variant={TABLE_BADGE[f.state]} />
-                </HStack>
-              ))}
-            </Grid>
-          </VStack>
-          <VStack as="section" gap={2} aria-labelledby="rev-h">
-            <Heading level={2} id="rev-h">
-              Latest reviews
-            </Heading>
-            {data.recentReviews.length === 0 ? (
-              <Text color="secondary">No reviews yet today.</Text>
-            ) : (
-              <List hasDividers edge="flush">
-                {data.recentReviews.map((r) => (
-                  <ListItem
-                    key={r.id}
-                    startContent={
-                      <HStack gap={0} role="img" aria-label={`${r.rating} out of 5`}>
-                        {Array.from({ length: r.rating }, (_, i) => (
-                          <Icon key={i} icon={StarIcon} size="sm" color="accent" />
-                        ))}
-                      </HStack>
-                    }
-                    label={r.comment ?? "No comment"}
-                  />
-                ))}
-              </List>
-            )}
-          </VStack>
-        </VStack>
-      </Grid>
-
+function DemoNotice({ canReset }: { canReset: boolean }) {
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const { run } = useRun();
+  return (
+    <>
+      <Banner
+        status="info"
+        title="Demo figures"
+        description="Seeded meals and customers plus whatever visitors do in this demo. Every name and number is made up."
+        collapsible={false}
+        endContent={canReset ? <Button label="Reset demo" size="sm" variant="secondary" onClick={() => setAsking(true)} /> : undefined}
+      />
       <AlertDialog
-        isOpen={confirmReset}
-        onOpenChange={setConfirmReset}
+        isOpen={asking}
+        onOpenChange={setAsking}
         title="Reset the demo?"
-        description="This wipes every order, customer and campaign and seeds the demo restaurant again. You will be signed out."
+        description="This wipes every order, customer and campaign of the demo restaurant and seeds it again. You will be signed out."
         actionLabel="Reset demo"
         isActionLoading={resetting}
         onAction={async () => {
           setResetting(true);
-          await postJson("/api/demo/reset").catch(() => undefined);
+          const ok = await run(() => postJson("/api/demo/reset"));
+          setResetting(false);
+          if (!ok) return;
           router.push("/login");
           router.refresh();
         }}
       />
+    </>
+  );
+}
+
+/** Owner's day: takings since midnight IST, the floor, what sold, and whether guests are coming back. */
+export function OwnerApp({ role }: { role: StaffRole }) {
+  const live = useLive<Dashboard>("/api/owner", 5000);
+  const { busy, run } = useRun(live.refresh);
+  const data = live.data;
+
+  if (!data) {
+    return (
+      <VStack gap={4}>
+        {live.error ? <Banner status="warning" title={live.error} /> : null}
+        <Bento>
+          <VStack className={css.span2}>
+            <Skeleton height={300} radius="rounded" />
+          </VStack>
+          <VStack className={css.span4}>
+            <Skeleton height={300} radius="rounded" index={1} />
+          </VStack>
+          <VStack className={css.span6}>
+            <Skeleton height={160} radius="rounded" index={2} />
+          </VStack>
+        </Bento>
+      </VStack>
+    );
+  }
+
+  return (
+    <VStack gap={4}>
+      {live.error ? <Banner status="warning" title={live.error} /> : null}
+      {data.restaurant.isDemo ? <DemoNotice canReset={can(role, "demo:reset")} /> : null}
+      <Bento>
+        <Takings data={data} />
+        <Panel span={4} title="Last seven days" action={<Button label="All reports" size="sm" variant="secondary" href="/owner/reports" />}>
+          <WeekBars days={data.week} caption="Money received per day, last seven days" height={208} />
+        </Panel>
+        <Panel
+          title={`${data.tablesInUse} of ${count(data.tableCount, "table")} in use`}
+          action={can(role, "floor:view") ? <Button label="Open the floor" size="sm" variant="secondary" href="/staff" /> : undefined}
+        >
+          {data.floor.length > 0 ? <FloorStrip floor={data.floor} /> : <Text color="inherit">No tables yet. Add them under Tables and codes.</Text>}
+        </Panel>
+        <TopDishes data={data} />
+        <Returning data={data} role={role} />
+        <Feedback data={data} canResolve={can(role, "feedback:resolve")} busy={busy} onDone={(id) => void run(() => postJson(`/api/owner/alerts/${id}/resolve`), "Marked as followed up.")} />
+        <Reviews data={data} />
+        <Campaigns data={data} role={role} />
+      </Bento>
     </VStack>
   );
 }

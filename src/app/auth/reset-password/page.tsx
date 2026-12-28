@@ -8,7 +8,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/au
   const sp = await searchParams;
   const token = typeof sp.token === "string" ? sp.token : "";
   return (
-    <AuthShell title="Choose a new password" description="This page stays available while you are signed out.">
+    <AuthShell title="Choose a new password" description="You sign in with it on the next page.">
       <ResetPasswordForm token={token} />
     </AuthShell>
   );

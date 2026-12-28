@@ -1,7 +1,9 @@
 "use server";
 
-import { getAuth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
+import { getAuth } from "@/lib/auth/server";
+import { safeNext, withNext } from "@/lib/next-path";
+import { closeWorkspace, endSession } from "@/server/session";
 
 export async function signInWithEmail(_prev: { error: string } | null, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -16,10 +18,14 @@ export async function signInWithEmail(_prev: { error: string } | null, formData:
     }
     return { error: error.message || "Could not sign in. Try again." };
   }
-  redirect("/account");
+  // A demo sign-in on this device would otherwise win over the account that just signed in.
+  await endSession();
+  redirect(safeNext(formData.get("next")) ?? "/app");
 }
 
-export async function signOutAccount() {
+/** Sign out of the account here. With a `next` path, the sign-in page that follows leads back to it. */
+export async function signOutAccount(formData: FormData) {
   await getAuth().signOut();
-  redirect("/auth/sign-in");
+  await closeWorkspace();
+  redirect(withNext("/auth/sign-in", safeNext(formData.get("next"))));
 }

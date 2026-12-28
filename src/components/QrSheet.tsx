@@ -27,10 +27,10 @@ export function QrSheet({ restaurant, codes }: { restaurant: string; codes: QrCo
             {/* eslint-disable-next-line @next/next/no-img-element -- server-made SVG QR code as a data URI */}
             <img src={c.dataUri} alt={`QR code for table ${c.label}`} className={styles.qrImage} />
             <Heading level={2}>Table {c.label}</Heading>
-            <Text type="supporting">Scan to see the menu, order and pay</Text>
+            <Text color="secondary">Scan to see the menu, order and pay</Text>
             <Brand size="lg" />
             <VStack className={styles.noPrint}>
-              <Link href={c.url} type="supporting">
+              <Link href={c.url} color="primary">
                 Open table {c.label}
               </Link>
             </VStack>

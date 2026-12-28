@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "./globals.css";
+import { PLAN_IDS, PLANS } from "@/domain";
 import { Providers } from "./providers";
 
 const site = process.env.APP_URL || "https://dineloop.craftlayer.store";
 const title = "DineLoop: QR table ordering for Indian restaurants";
 const description =
-  "Scan the table QR, order from the phone, send the slip to the kitchen, and pay by UPI. Live demo with kitchen display, waiter floor, owner dashboard and campus cafeteria counters.";
+  "Guests scan the table code, order in the browser and pay by UPI. The kitchen, the floor and the owner work from the same slip. No commission, 14-day free trial.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -33,12 +34,14 @@ const jsonLd = {
       operatingSystem: "Web",
       url: site,
       description,
-      offers: {
+      offers: PLAN_IDS.map((id) => ({
         "@type": "Offer",
-        price: "999",
+        name: PLANS[id].name,
+        price: String(PLANS[id].monthly / 100),
         priceCurrency: "INR",
-        description: "Starter plan, billed monthly. The live demo is free to try.",
-      },
+        url: `${site}/pricing`,
+        description: `Billed monthly${PLANS[id].perOutlet ? " per outlet" : ""}, before GST.`,
+      })),
     },
   ],
 };
@@ -53,9 +56,9 @@ export const metadata: Metadata = {
     "table QR menu",
     "kitchen display system",
     "UPI pay at table",
-    "restaurant CRM India",
+    "restaurant software India",
+    "restaurant loyalty stamps",
     "campus cafeteria ordering",
-    "WhatsApp restaurant marketing",
   ],
   authors: [{ name: "CraftLayer Studio", url: "https://craftlayer.store" }],
   creator: "CraftLayer Studio",
@@ -83,7 +86,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#201A18",
+  themeColor: "#F6F2EB",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

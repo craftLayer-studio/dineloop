@@ -1,0 +1,636 @@
+/* Guest screens on a phone: paper canvas, ink order bar, one saffron action. Tokens only. */
+
+/* Phones get larger type and taller controls than staff screens. Everything inside, sheets included, inherits this. */
+.guest {
+  --size-element-sm: 2.75rem;
+  --size-element-md: 2.75rem;
+  --size-element-lg: 3.25rem;
+  --font-size-base: 1rem;
+  --font-size-sm: 0.875rem;
+  --text-body-size: 1rem;
+  --text-label-size: 1rem;
+  --text-supporting-size: 0.875rem;
+  min-block-size: 100dvh;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.guest :where(h1, h2, h3, p, dt, dd) {
+  color: inherit;
+}
+
+.guest :where(dialog) {
+  color: var(--color-text-primary);
+}
+
+.column {
+  inline-size: 100%;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-4);
+}
+
+/* Header --------------------------------------------------------------------- */
+.header {
+  padding-block: var(--spacing-5) var(--spacing-4);
+}
+
+.name {
+  font-family: var(--font-family-heading);
+  font-size: clamp(2.25rem, 11vw, 3.75rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The table number as it is printed on the stand. */
+.stand {
+  flex-shrink: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  padding: var(--spacing-2) var(--spacing-4) var(--spacing-3);
+  border-radius: var(--radius-container);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.standLabel {
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.quietLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  background: var(--color-background-body);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.main {
+  flex: 1;
+  padding-block: var(--spacing-5) var(--spacing-8);
+}
+
+/* Category pills ------------------------------------------------------------- */
+.pills {
+  position: relative;
+  display: flex;
+  gap: var(--spacing-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: var(--spacing-3) var(--spacing-4);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+
+.pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.pillOn {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.pill:focus-visible,
+.photoButton:focus-visible,
+.lead:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.125rem;
+}
+
+/* Lead dish: a photo that fades into ink, with its name set large. */
+.lead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  inline-size: 100%;
+  min-block-size: 21rem;
+  padding: var(--spacing-5);
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.leadPhoto {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: 78%;
+  object-fit: cover;
+  mask-image: linear-gradient(black 40%, transparent 92%);
+}
+
+.leadName {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.leadFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-5);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+/* Menu ----------------------------------------------------------------------- */
+.category {
+  scroll-margin-block-start: 8.5rem;
+}
+
+.categoryName {
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.dishes {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-4);
+  align-items: end;
+  padding: var(--spacing-4);
+  border-radius: 1.5rem;
+  background: var(--color-background-card);
+}
+
+.dishWithPhoto {
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: start;
+}
+
+.dishMiddle {
+  align-items: center;
+}
+
+.dishText {
+  display: grid;
+  gap: var(--spacing-2);
+  align-content: start;
+  align-self: start;
+  min-inline-size: 0;
+}
+
+.dishName {
+  font-family: var(--font-family-heading);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.dishGone .dishName,
+.dishGone .price {
+  color: var(--color-text-secondary);
+}
+
+.dishGone img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dishSide {
+  display: grid;
+  justify-items: stretch;
+}
+
+.photoButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 1.125rem;
+  background: none;
+  cursor: pointer;
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1.125rem;
+}
+
+/* Add sits on the lower edge of the photo, and on its own when there is none. */
+.add {
+  min-inline-size: 5.75rem;
+}
+
+.dishWithPhoto .add,
+.dishWithPhoto .gone {
+  justify-self: center;
+  margin-block-start: -1.375rem;
+  position: relative;
+}
+
+.dishWithPhoto .add {
+  background: var(--color-background-card);
+}
+
+.gone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius-full);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.inOrder {
+  color: var(--color-text-accent);
+  font-weight: 600;
+}
+
+/* Sheets --------------------------------------------------------------------- */
+.sheetPhoto {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1.25rem;
+}
+
+.sheetTitle {
+  font-family: var(--font-family-heading);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.sheetFoot {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  padding-block: var(--spacing-3) max(var(--spacing-2), env(safe-area-inset-bottom));
+  background: var(--color-background-popover);
+}
+
+.allergens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--spacing-2);
+}
+
+.allergens > * {
+  min-block-size: 2.75rem;
+}
+
+.lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  gap: var(--spacing-3);
+  padding-block: var(--spacing-4);
+}
+
+.line + .line {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-full);
+  background: var(--color-background-muted);
+}
+
+.stepValue {
+  min-inline-size: 2ch;
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The order bar -------------------------------------------------------------- */
+.dock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  padding-block: var(--spacing-2) max(var(--spacing-3), env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--color-background-body) 45%);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  min-block-size: 4.25rem;
+  padding: var(--spacing-2);
+  border-radius: 1.5rem;
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  box-shadow: var(--shadow-med);
+}
+
+.barText {
+  flex: 1;
+  min-inline-size: 0;
+  padding-inline: var(--spacing-2);
+}
+
+.barFigure {
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.onInk {
+  color: var(--dl-on-ink);
+  background: var(--dl-ink-raised);
+}
+
+.onInk:hover {
+  color: var(--dl-on-ink);
+  background: color-mix(in srgb, var(--dl-on-ink) 22%, var(--dl-ink));
+}
+
+.onInk:disabled,
+.onInk[aria-disabled="true"] {
+  color: var(--dl-on-ink-soft);
+  background: var(--dl-ink-raised);
+  opacity: 1;
+}
+
+.grow {
+  flex: 1;
+}
+
+.soft {
+  color: var(--dl-on-ink-soft);
+}
+
+/* Tiles ---------------------------------------------------------------------- */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-5);
+  border-radius: 1.75rem;
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+}
+
+.tileRow {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: var(--spacing-3);
+}
+
+.ink {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.butter { background: var(--dl-butter); }
+.mint { background: var(--dl-mint); }
+.lilac { background: var(--dl-lilac); }
+
+.tileTitle {
+  font-family: var(--font-family-heading);
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.figure {
+  font-family: var(--font-family-heading);
+  font-size: clamp(3rem, 15vw, 4.25rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Order progress: five cells, filled up to where the order is. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--spacing-1);
+}
+
+.step {
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+}
+
+.stepOn {
+  background: var(--color-accent);
+}
+
+.receipt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-2) var(--spacing-4);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt dd {
+  margin: 0;
+  text-align: end;
+}
+
+.receiptTotal {
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Choice buttons in one row that wraps, such as tip percents. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+/* Stamps --------------------------------------------------------------------- */
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 3.5rem));
+  gap: var(--spacing-2);
+}
+
+.stamp {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  border: 0.125rem dashed color-mix(in srgb, currentcolor 45%, transparent);
+}
+
+.stampOn {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The prize wheel: the current slice lights up while it spins. */
+.prizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prize {
+  display: grid;
+  place-items: center;
+  min-block-size: 4rem;
+  padding: var(--spacing-2);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-background-card) 70%, transparent);
+  font-weight: 600;
+  text-align: center;
+  transition: background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
+}
+
+.prizeOn {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.code {
+  align-self: start;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: 0.75rem;
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  font-family: var(--font-family-code);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+.stars {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+.token {
+  font-family: var(--font-family-heading);
+  font-size: clamp(4rem, 24vw, 7rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One message in the middle of the screen: loading, closed visit, opt-out. */
+.solo {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--spacing-5);
+  min-block-size: 100dvh;
+  padding: var(--spacing-4);
+}
+
+.soloCard {
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  padding: clamp(1.5rem, 7vw, 2.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize {
+    transition: none;
+  }
+}

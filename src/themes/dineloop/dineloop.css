@@ -170,7 +170,7 @@
     --_astryx-pre-tempo-duration-slow: 700ms;
     --_astryx-pre-tempo-duration-slow-max: 935ms;
     --_astryx-motion-tempo: 1;
-    --font-family-body: Mukta, system-ui, sans-serif;
+    --font-family-body: "Schibsted Grotesk", Mukta, system-ui, sans-serif;
     --font-family-heading: "Schibsted Grotesk", system-ui, sans-serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --color-syntax-keyword: light-dark(#6b187c, #efa8ff);
@@ -186,49 +186,49 @@
     --color-syntax-attribute: light-dark(#584400, #eec448);
     --color-syntax-property: light-dark(#005348, #90d7c8);
     --color-syntax-punctuation: light-dark(#525252, #b9b9b9);
-    --color-syntax-background: light-dark(#ffffff, #111111);
+    --color-syntax-background: light-dark(#ffffff, #0b0604);
     --color-syntax-added: color-mix(in srgb, var(--color-success-muted) 25%, transparent);
     --color-syntax-removed: color-mix(in srgb, var(--color-error-muted) 25%, transparent);
     --color-syntax-diff-header: transparent;
     --color-syntax-added-marker: var(--color-syntax-punctuation);
     --color-syntax-removed-marker: var(--color-syntax-punctuation);
-    --color-background-surface: light-dark(#ffffff, #2a2422);
-    --color-background-body: light-dark(#f2f0ef, #1f1a18);
-    --color-background-card: light-dark(#ffffff, #1f1a18);
-    --color-background-popover: light-dark(#ffffff, #1f1a18);
-    --color-background-muted: light-dark(#f2f0ef, #1f1a18);
-    --color-accent: light-dark(#b5470f, #f18d65);
-    --color-accent-muted: light-dark(#e9cec4, #7f2101);
+    --color-background-surface: light-dark(#ffffff, #1F1915);
+    --color-background-body: light-dark(#F6F2EB, #15110E);
+    --color-background-card: light-dark(#ffffff, #1F1915);
+    --color-background-popover: light-dark(#ffffff, #15110e);
+    --color-background-muted: light-dark(#EFE9DF, #15110e);
+    --color-accent: light-dark(#b5470f, #b5470f);
+    --color-accent-muted: light-dark(#e9cec4, #812200);
     --color-neutral: light-dark(#0000000F, #ffffff1A);
     --color-overlay: light-dark(#00000080, #000000CC);
     --color-overlay-hover: light-dark(#0000000d, #ffffff0d);
     --color-overlay-pressed: light-dark(#0000001a, #ffffff1a);
-    --color-text-primary: light-dark(#000000, #ffffff);
+    --color-text-primary: light-dark(#17120E, #ffffff);
     --color-text-secondary: light-dark(#4e4540, #a49a95);
     --color-text-disabled: light-dark(#968b85, #584e4a);
-    --color-text-accent: light-dark(#912f07, #f7b59b);
+    --color-text-accent: light-dark(#912f07, #fd9c76);
     --color-on-dark: light-dark(#ffffff, #ffffff);
     --color-on-light: light-dark(#14100e, #14100e);
-    --color-on-accent: light-dark(#ffffff, #14100e);
-    --color-on-success: light-dark(#ffffff, #14100e);
+    --color-on-accent: light-dark(#ffffff, #ffffff);
+    --color-on-success: light-dark(#ffffff, #ffffff);
     --color-on-error: light-dark(#ffffff, #14100e);
     --color-on-warning: light-dark(#14100e, #14100e);
-    --color-info: light-dark(#1f6f8b, #64b8d9);
+    --color-info: light-dark(#1f6f8b, #1f6f8b);
     --color-info-muted: light-dark(#afddf0, #77c5e53d);
-    --color-on-info: light-dark(#ffffff, #14100e);
-    --color-text-info: light-dark(#1a627c, #8ad2f0);
-    --color-text-success: light-dark(#166125, #a9d4ab);
+    --color-on-info: light-dark(#ffffff, #ffffff);
+    --color-text-info: light-dark(#1a627c, #64b8d9);
+    --color-text-success: light-dark(#166125, #85bb89);
     --color-text-warning: light-dark(#6c4c00, #ddaf5c);
     --color-text-error: light-dark(#b01421, #f4b4ae);
     --color-on-info-muted: light-dark(#024156, #8ad2f0);
     --color-on-success-muted: light-dark(#004913, #a9d4ab);
     --color-on-warning-muted: light-dark(#4f3600, #eabf73);
     --color-on-error-muted: light-dark(#75000d, #f4b4ae);
-    --color-icon-accent: light-dark(#912f07, #f7b59b);
+    --color-icon-accent: light-dark(#912f07, #fd9c76);
     --color-icon-primary: light-dark(#000000, #ffffff);
     --color-icon-secondary: light-dark(#6e645f, #a49a95);
     --color-icon-disabled: light-dark(#968b85, #584e4a);
-    --color-success: light-dark(#2f7a3a, #85bb89);
+    --color-success: light-dark(#2f7a3a, #2f7a3a);
     --color-warning: light-dark(#b58200, #b58200);
     --color-error: light-dark(#c0262d, #f8847d);
     --color-success-muted: light-dark(#b7e2b9, #97c79a3d);
@@ -236,7 +236,7 @@
     --color-warning-muted: light-dark(#fbcd7b, #ddaf5c3d);
     --color-border: light-dark(#00000014, #ffffff1a);
     --color-border-emphasized: light-dark(#d8d3d1, #584e4a);
-    --color-skeleton: light-dark(#d8d3d1, #584e4a);
+    --color-skeleton: light-dark(#d8d3d1, #4a433f);
     --color-shadow: light-dark(#0000001A, #0000004D);
     --color-tint-hover: light-dark(#000000, #ffffff);
     --color-background-red: light-dark(#ffc4be, #5b2b28);
@@ -280,10 +280,10 @@
     --color-icon-gray: light-dark(#474747, #9e9e9e);
     --color-text-gray: light-dark(#1b1b1b, #d4d4d4);
     --radius-none: 0px;
-    --radius-inner: 4px;
-    --radius-element: 6px;
-    --radius-container: 7px;
-    --radius-page: 17px;
+    --radius-inner: 7px;
+    --radius-element: 12px;
+    --radius-container: 20px;
+    --radius-page: 34px;
     --radius-chat: var(--radius-container);
     --radius-full: 9999px;
     --shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
@@ -294,16 +294,16 @@
     --shadow-inset-success: inset 0px 0px 0px 2px #2f7d334D;
     --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4D;
     --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
-    --color-background-inverted: light-dark(#201a18, #f2f0ef);
-    --focus-outline-color: light-dark(#b5470f, #f18d65);
-    --color-icon-success: light-dark(#166125, #a9d4ab);
-    --color-border-success: light-dark(#a4d6a7, #74af79);
+    --color-background-inverted: light-dark(#17120E, #f2f0ef);
+    --focus-outline-color: light-dark(#b5470f, #b5470f);
+    --color-icon-success: light-dark(#166125, #85bb89);
+    --color-border-success: light-dark(#a4d6a7, #73af78);
     --color-icon-warning: light-dark(#6c4c00, #ddaf5c);
     --color-border-warning: light-dark(#f0bd5e, #c29028);
     --color-icon-error: light-dark(#b01421, #f4b4ae);
     --color-border-error: light-dark(#e7bab5, #ec756e);
-    --color-icon-info: light-dark(#1a627c, #8ad2f0);
-    --color-border-info: light-dark(#7dd4f7, #52aacc);
+    --color-icon-info: light-dark(#1a627c, #64b8d9);
+    --color-border-info: light-dark(#7dd4f7, #53a9cb);
     --duration-exit: var(--duration-fast);
     --astryx-theme-neutral-color-status-fill-accent: light-dark(#0074e2, #6d9cfe);
     --dl-turmeric: light-dark(#F2B33D, #3A2C12);
@@ -313,6 +313,15 @@
     --dl-nonveg: light-dark(#8C2A12, #F18D65);
     --dl-slip: light-dark(#FFFDF8, #221B17);
     --dl-slip-rule: light-dark(#2A1A0C40, #F7E2B540);
+    --dl-ink: light-dark(#17120E, #0E0B09);
+    --dl-ink-raised: light-dark(#2A231D, #241D18);
+    --dl-on-ink: light-dark(#F8F3EA, #F8F3EA);
+    --dl-on-ink-soft: light-dark(#C9BFB2, #C9BFB2);
+    --dl-butter: light-dark(#F9E3A0, #4A3B14);
+    --dl-sky: light-dark(#CFE1F4, #1F3446);
+    --dl-mint: light-dark(#CDE7D5, #20392A);
+    --dl-blush: light-dark(#F9D6C6, #4B2A1C);
+    --dl-lilac: light-dark(#E3DAF2, #352B49);
   }
 
   :scope {
@@ -446,6 +455,10 @@
   .astryx-button[data-variant="destructive"] {
     background-color: var(--color-error-muted);
     color: var(--color-on-error-muted);
+  }
+
+  .astryx-button {
+    --radius-element: 9999px;
   }
 
   .astryx-badge[data-variant="neutral"] {
@@ -714,7 +727,7 @@
     --text-display-3-size: var(--font-size-3xl);
     --text-display-3-weight: var(--font-weight-normal);
     --text-display-3-leading: 1.4667;
-    --font-family-body: Mukta, system-ui, sans-serif;
+    --font-family-body: "Schibsted Grotesk", Mukta, system-ui, sans-serif;
     --font-family-heading: "Schibsted Grotesk", system-ui, sans-serif;
     --font-family-code: ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
