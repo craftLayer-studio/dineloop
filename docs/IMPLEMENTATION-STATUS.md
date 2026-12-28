@@ -18,7 +18,7 @@ Each item has exactly one of these statuses.
 
 **The version on this page is live since the evening of 28 December 2026.** `https://dineloop.craftlayer.store/api/health` answers `{"ok":true,"migrations":8}`, and the public pages, the demo, sign-up and sign-in open. A status still says **Tested** where only automated tests or staging prove the item. On production only opening the pages and the demo reset were checked, not a full visit by hand.
 
-**Test run:** 320 tests in 40 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
+**Test run:** 335 tests in 41 files passed on 28 December 2026. That run has no browser test. The same day `scripts/e2e.mjs` ran against the staging site: 95 of 95 checks passed. Test paths below are inside `src/`.
 
 ## Summary
 
@@ -39,7 +39,7 @@ Each item has exactly one of these statuses.
 | Item | Status | Evidence | Missing |
 | --- | --- | --- | --- |
 | Inspect the repository | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |
-| Run the existing checks | Implemented | 320 tests pass | |
+| Run the existing checks | Implemented | 335 tests pass | |
 | Inspect the deployed demo | In progress | Addresses checked by request only | No click-through of the live pages in a browser |
 | Map features to code | Implemented | This page | |
 | Find incomplete and insecure parts | Implemented | [SAAS-AUDIT.md](SAAS-AUDIT.md) | |

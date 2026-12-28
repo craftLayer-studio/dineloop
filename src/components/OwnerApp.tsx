@@ -18,6 +18,7 @@ import { FloorStrip } from "./service/FloorTiles";
 import service from "./service/service.module.css";
 import css from "./ui/app.module.css";
 import { Ring } from "./ui/Dials";
+import dials from "./ui/dials.module.css";
 import { ArrowLink, Bento, Figure, Figures, Panel, TileSkeleton } from "./ui/Panel";
 import { useRun } from "./ui/useRun";
 
@@ -34,7 +35,7 @@ function Returning({ data, role }: { data: Dashboard; role: StaffRole }) {
       icon={ArrowPathRoundedSquareIcon}
       action={can(role, "customers:view") ? <ArrowLink href="/owner/customers" label="Open customers" /> : undefined}
     >
-      <HStack gap={5} vAlign="center">
+      <HStack gap={5} vAlign="center" wrap="wrap" className={dials.ringRow}>
         <Ring share={g.repeatRate ?? 0} value={g.repeatRate === undefined ? "None" : `${Math.round(g.repeatRate * 100)}%`} />
         <Text color="inherit" type="large" weight="medium">
           {g.repeatRate === undefined ? "No repeat rate before the first paid visit." : "of paying guests with a saved number came back."}

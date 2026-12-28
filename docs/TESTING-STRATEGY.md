@@ -20,7 +20,7 @@ Tests never use a real database. `dbMode()` picks an in-memory PGlite whenever V
 
 ## What is covered
 
-Result of a full run on 2026-12-28: **320 tests in 40 files, all passed.**
+Result of a full run on 2026-12-28: **335 tests in 41 files, all passed.**
 
 | Area | Tests | What they prove |
 |---|---|---|

@@ -138,6 +138,11 @@
 }
 
 /* Ring ----------------------------------------------------------------------- */
+/* The sentence goes under the ring when less than seven rem are left beside it. */
+.ringRow > :last-child {
+  flex: 1 1 7rem;
+}
+
 .ring {
   position: relative;
   flex-shrink: 0;
