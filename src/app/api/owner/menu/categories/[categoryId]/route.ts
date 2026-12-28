@@ -1,5 +1,5 @@
 import { handle, int, optStr, readBody } from "@/server/http";
-import { requireStaff } from "@/server/session";
+import { asStaff } from "@/server/session";
 import { deleteCategory, updateCategory } from "@/server/store";
 
 type Ctx = RouteContext<"/api/owner/menu/categories/[categoryId]">;
@@ -7,11 +7,14 @@ type Ctx = RouteContext<"/api/owner/menu/categories/[categoryId]">;
 export async function PATCH(request: Request, ctx: Ctx) {
   const { categoryId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("menu:edit");
     const body = await readBody(request);
-    await updateCategory(staff.restaurantId, categoryId, {
+    const patch = {
       name: optStr(body, "name", 60),
       sortOrder: body.sortOrder === undefined ? undefined : int(body, "sortOrder"),
+    };
+    await asStaff("menu:edit", (staff) => updateCategory(staff.restaurantId, categoryId, patch), {
+      action: "menu.category_changed",
+      target: patch.name ?? categoryId,
     });
     return { ok: true };
   });
@@ -20,8 +23,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export async function DELETE(_request: Request, ctx: Ctx) {
   const { categoryId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("menu:edit");
-    await deleteCategory(staff.restaurantId, categoryId);
+    await asStaff("menu:edit", (staff) => deleteCategory(staff.restaurantId, categoryId), { action: "menu.category_deleted", target: categoryId });
     return { ok: true };
   });
 }

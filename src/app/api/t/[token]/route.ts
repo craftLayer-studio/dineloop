@@ -1,18 +1,17 @@
 import type { NextRequest } from "next/server";
 import { BadRequest, handle } from "@/server/http";
-import { guestView, tableForToken, freshRead } from "@/server/store";
+import { guestView } from "@/server/store";
+import { guestTable } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
 /** Everything the guest page shows for one visit. The QR token picks the table; the session id is the capability. */
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/t/[token]">) {
   const { token } = await ctx.params;
-  return handle(() =>
-    freshRead(async () => {
-      const sessionId = request.nextUrl.searchParams.get("session");
-      if (!sessionId) throw new BadRequest("session is required");
-      const { tableId } = await tableForToken(token);
-      return guestView(tableId, sessionId);
-    }),
-  );
+  return handle(async () => {
+    const sessionId = request.nextUrl.searchParams.get("session");
+    if (!sessionId) throw new BadRequest("session is required");
+    const { tableId } = await guestTable(token);
+    return guestView(tableId, sessionId);
+  });
 }

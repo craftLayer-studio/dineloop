@@ -1,6 +1,6 @@
 import { BadRequest, handle, readBody } from "@/server/http";
 import { parseMenuItemInput } from "@/server/parse";
-import { requireStaff } from "@/server/session";
+import { asStaff } from "@/server/session";
 import { deleteMenuItem, setItemAvailable, updateMenuItem } from "@/server/store";
 
 type Ctx = RouteContext<"/api/owner/menu/items/[itemId]">;
@@ -9,8 +9,12 @@ type Ctx = RouteContext<"/api/owner/menu/items/[itemId]">;
 export async function PUT(request: Request, ctx: Ctx) {
   const { itemId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("menu:edit");
-    return updateMenuItem(staff.restaurantId, itemId, parseMenuItemInput(await readBody(request)));
+    const input = parseMenuItemInput(await readBody(request));
+    return asStaff("menu:edit", (staff) => updateMenuItem(staff.restaurantId, itemId, input), {
+      action: "menu.dish_changed",
+      target: input.name,
+      detail: { price: input.variants[0]?.price ?? null },
+    });
   });
 }
 
@@ -18,10 +22,12 @@ export async function PUT(request: Request, ctx: Ctx) {
 export async function PATCH(request: Request, ctx: Ctx) {
   const { itemId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("menu:edit");
-    const body = await readBody(request);
-    if (typeof body.available !== "boolean") throw new BadRequest("available must be true or false");
-    await setItemAvailable(staff.restaurantId, itemId, body.available);
+    const { available } = await readBody(request);
+    if (typeof available !== "boolean") throw new BadRequest("available must be true or false");
+    await asStaff("menu:edit", (staff) => setItemAvailable(staff.restaurantId, itemId, available), {
+      action: available ? "menu.dish_available" : "menu.dish_sold_out",
+      target: itemId,
+    });
     return { ok: true };
   });
 }
@@ -29,8 +35,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export async function DELETE(_request: Request, ctx: Ctx) {
   const { itemId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("menu:edit");
-    await deleteMenuItem(staff.restaurantId, itemId);
+    await asStaff("menu:edit", (staff) => deleteMenuItem(staff.restaurantId, itemId), { action: "menu.dish_deleted", target: itemId });
     return { ok: true };
   });
 }

@@ -6,7 +6,7 @@ import { collectCash } from "@/server/store";
 export async function POST(request: Request, ctx: RouteContext<"/api/staff/tables/[tableId]/cash">) {
   const { tableId } = await ctx.params;
   return handle(async () => {
-    const staff = await requireStaff("floor:view");
+    const staff = await requireStaff("payments:collect");
     const body = await readBody(request);
     return collectCash(staff.restaurantId, tableId, str(body, "sessionId"), int(body, "partIndex"), Date.now(), staff.id);
   });

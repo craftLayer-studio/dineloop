@@ -5,7 +5,7 @@ import { optOutByToken } from "@/server/store";
 export async function POST(request: Request, ctx: RouteContext<"/api/u/[token]">) {
   const { token } = await ctx.params;
   return handle(async () => {
-    limit(request, "customer", "optout");
+    await limit(request, "customer", "optout");
     return optOutByToken(token);
   });
 }

@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   return handle(async () => {
     const body = await readBody(request);
     const phone = str(body, "phone", 20);
-    limit(request, "otp", phone);
+    await limit(request, "otp", phone);
     const { demoCode } = await requestOtp(phone);
     return { sent: true, demoCode };
   });

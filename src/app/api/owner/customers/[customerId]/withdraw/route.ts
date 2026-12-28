@@ -1,14 +1,17 @@
 import { handle, oneOf, readBody } from "@/server/http";
-import { requireStaff } from "@/server/session";
+import { asStaff } from "@/server/session";
 import { withdrawConsent } from "@/server/store";
 
 /** Record that a customer withdrew consent (replied STOP, asked staff). */
 export async function POST(request: Request, ctx: RouteContext<"/api/owner/customers/[customerId]/withdraw">) {
   const { customerId } = await ctx.params;
   return handle(async () => {
-    const { restaurantId } = await requireStaff("customers:view");
-    const body = await readBody(request);
-    await withdrawConsent(restaurantId, customerId, oneOf(body, "purpose", ["service", "marketing"] as const), "whatsapp");
+    const purpose = oneOf(await readBody(request), "purpose", ["service", "marketing"] as const);
+    await asStaff("customers:view", (staff) => withdrawConsent(staff.restaurantId, customerId, purpose, "whatsapp"), {
+      action: "customer.consent_withdrawn",
+      target: customerId,
+      detail: { purpose },
+    });
     return { ok: true };
   });
 }

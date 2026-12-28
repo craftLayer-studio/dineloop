@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   return handle(async () => {
     const body = await readBody(request);
     const phone = str(body, "phone", 20);
-    limit(request, "otp", `verify:${phone}`);
+    await limit(request, "otp", `verify:${phone}`);
     const staff = await verifyOtp(phone, str(body, "code", 6));
     await startSession(staff.id);
     return { name: staff.name, role: staff.role, home: homeFor(staff.role) };

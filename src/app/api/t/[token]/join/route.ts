@@ -1,11 +1,12 @@
 import { handle, limit } from "@/server/http";
-import { joinTable, tableForToken } from "@/server/store";
+import { joinTable } from "@/server/store";
+import { guestTable } from "@/server/session";
 
 export async function POST(request: Request, ctx: RouteContext<"/api/t/[token]/join">) {
   const { token } = await ctx.params;
   return handle(async () => {
-    limit(request, "join", token);
-    const { tableId } = await tableForToken(token);
+    const { tableId } = await guestTable(token);
+    await limit(request, "join", token);
     return { sessionId: (await joinTable(tableId)).id };
   });
 }
