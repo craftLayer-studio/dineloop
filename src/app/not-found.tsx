@@ -12,10 +12,10 @@ export default function NotFound() {
         <VStack gap={4}>
           <Brand />
           <Heading level={1}>Page not found</Heading>
-          <Text color="secondary">This table or page does not exist. If you scanned a QR code, ask your server for a fresh one, or try the demo.</Text>
+          <Text color="secondary">There is nothing at this address. If you scanned a table code, it may have been replaced: ask your waiter for the current one.</Text>
           <HStack gap={2} wrap="wrap">
-            <Button label="Try the demo" variant="primary" href="/" />
-            <Button label="Staff sign in" variant="secondary" href="/login" />
+            <Button label="DineLoop home" variant="primary" href="/" />
+            <Button label="Staff sign in" variant="secondary" href="/auth/sign-in" />
           </HStack>
         </VStack>
       </Card>

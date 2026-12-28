@@ -1,0 +1,411 @@
+/* Inner public pages. Each has its own layout; colours and type come from site.module.css. Tokens only. */
+
+/* Product: one chapter per person, copy beside the real screen parts ------------------------------------ */
+.chapters {
+  display: grid;
+  gap: var(--spacing-4);
+  padding-inline: var(--spacing-3);
+}
+
+.chapter {
+  display: grid;
+  gap: var(--spacing-8);
+  inline-size: 100%;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  border-radius: var(--radius-page);
+  scroll-margin-block-start: 6rem;
+}
+
+@media (min-width: 62rem) {
+  .chapter {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--spacing-12);
+  }
+  .chapterFlip > :first-child {
+    order: 2;
+  }
+}
+
+.chapterArt {
+  display: grid;
+  gap: var(--spacing-4);
+  justify-items: center;
+  min-inline-size: 0;
+}
+
+.chapterArt > * {
+  inline-size: 100%;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.jumpLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-5);
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.jumpLink:hover {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.floor {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+.floorTable {
+  display: grid;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+
+.floorLabel {
+  font-family: var(--font-family-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Two lists side by side, ruled like a ledger ------------------------------------------------------------- */
+.ledger {
+  display: grid;
+  gap: var(--spacing-10) var(--spacing-12);
+}
+
+@media (min-width: 52rem) {
+  .ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ledgerList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledgerList > li {
+  padding-block: var(--spacing-4);
+  border-block-start: var(--border-width) solid color-mix(in srgb, currentcolor 22%, transparent);
+}
+
+/* Solutions ------------------------------------------------------------------------------------------------ */
+.split {
+  display: grid;
+  gap: var(--spacing-8);
+}
+
+@media (min-width: 60rem) {
+  .split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--spacing-12);
+  }
+}
+
+.splitPhoto {
+  inline-size: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-page);
+  display: block;
+}
+
+.numbered {
+  display: grid;
+  gap: var(--spacing-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.numbered > li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--spacing-4);
+  counter-increment: step;
+}
+
+.numbered > li::before {
+  content: counter(step);
+  font-family: var(--font-family-heading);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.band {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  scroll-margin-block-start: 5rem;
+}
+
+.anchor {
+  scroll-margin-block-start: 5rem;
+}
+
+.token {
+  font-family: var(--font-family-heading);
+  font-size: clamp(5rem, 16vw, 9rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-2) var(--spacing-4);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.amounts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Pricing table: four columns that still fit a phone ------------------------------------------------------- */
+.compare {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare col:first-child {
+  inline-size: 43%;
+}
+
+.compare th,
+.compare td {
+  padding: var(--spacing-3) var(--spacing-1);
+  border-block-end: var(--border-width) solid var(--color-border-emphasized);
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+
+.compare th[scope="row"] {
+  text-align: start;
+  overflow-wrap: normal;
+}
+
+.compare thead th {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  border-block-end-width: 0.125rem;
+  border-block-end-color: var(--color-text-primary);
+}
+
+.compare svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline: auto;
+  display: block;
+}
+
+.compareGroup th {
+  padding-block-start: var(--spacing-8);
+  text-align: start;
+  font-weight: 650;
+}
+
+@media (max-width: 34rem) {
+  .compare {
+    font-size: var(--font-size-sm);
+  }
+  .compare thead th {
+    font-size: var(--font-size-base);
+  }
+}
+
+.none {
+  color: var(--color-text-secondary);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Security: a question on the left, what the product does about it on the right ----------------------------- */
+.answers {
+  display: grid;
+  margin: 0;
+}
+
+.answerRow {
+  display: grid;
+  gap: var(--spacing-3);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  border-block-start: var(--border-width) solid var(--color-border-emphasized);
+}
+
+.answerRow dd {
+  margin: 0;
+}
+
+@media (min-width: 56rem) {
+  .answerRow {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--spacing-10);
+  }
+}
+
+/* Contact: the address is the page ------------------------------------------------------------------------- */
+.address {
+  display: inline-block;
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.5rem, 5.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+  overflow-wrap: anywhere;
+}
+
+/* Demo: rows you open, one per person ----------------------------------------------------------------------- */
+.roles {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-2) var(--spacing-4);
+  align-items: center;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  border-block-start: var(--border-width) solid var(--color-border-emphasized);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.roles > li:last-child .role {
+  border-block-end: var(--border-width) solid var(--color-border-emphasized);
+}
+
+@media (min-width: 56rem) {
+  .role {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+  }
+}
+
+.roleText {
+  grid-column: 1;
+}
+
+@media (min-width: 56rem) {
+  .roleText {
+    grid-column: auto;
+  }
+}
+
+.roleArrow {
+  display: grid;
+  place-items: center;
+  grid-row: 1;
+  grid-column: -2;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  transition: background-color var(--duration-fast) ease-out;
+}
+
+.role:hover .roleArrow {
+  background: var(--color-accent);
+}
+
+/* Legal --------------------------------------------------------------------------------------------------------- */
+.legal {
+  display: grid;
+  gap: var(--spacing-8);
+}
+
+@media (min-width: 62rem) {
+  .legal {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    column-gap: var(--spacing-12);
+    align-items: start;
+  }
+  .contents {
+    position: sticky;
+    inset-block-start: 7rem;
+  }
+}
+
+.contentsLink {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.contentsLink:hover {
+  color: var(--color-text-accent);
+}
+
+.draft {
+  padding: var(--spacing-5);
+  border-radius: var(--radius-container);
+  background: var(--dl-butter);
+}
+
+.jumpLink:focus-visible,
+.role:focus-visible,
+.contentsLink:focus-visible,
+.address:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.1875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roleArrow {
+    transition: none;
+  }
+}
+
+.ledgerPlain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

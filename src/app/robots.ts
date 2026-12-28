@@ -6,8 +6,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/cafeteria", "/login", "/auth/sign-in"],
-      disallow: ["/api/", "/owner", "/staff", "/kitchen", "/account", "/institution", "/cafeteria/queue", "/cafeteria/qr"],
+      allow: "/",
+      // Signed-in screens, and links that carry a table, invitation or opt-out token.
+      disallow: ["/api/", "/app", "/owner", "/staff", "/kitchen", "/account", "/institution", "/cafeteria/queue", "/cafeteria/qr", "/invite/", "/t/", "/c/", "/u/"],
     },
     sitemap: `${base}/sitemap.xml`,
     host: base,

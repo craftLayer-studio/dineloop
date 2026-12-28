@@ -1,0 +1,658 @@
+/* Public site: paper canvas, ink stage, big type. Tokens only. */
+.page {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  overflow-x: clip;
+}
+
+/* Headings and text take the colour of the surface they sit on. */
+.page :where(h1, h2, h3, p, summary, dt, dd, figcaption) {
+  color: inherit;
+}
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-5);
+}
+
+.section {
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.sectionTight {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Header ------------------------------------------------------------------ */
+.header {
+  position: sticky;
+  inset-block-start: var(--spacing-3);
+  z-index: 20;
+  padding-inline: var(--spacing-3);
+}
+
+.headerBar {
+  max-inline-size: 78rem;
+  margin-inline: auto;
+  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-5);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background-card) 88%, transparent);
+  backdrop-filter: blur(1rem) saturate(1.4);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border), var(--shadow-low);
+}
+
+.headerLink {
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-3);
+  border-radius: var(--radius-full);
+}
+
+.headerLink:hover {
+  background: var(--color-background-muted);
+}
+
+.headerNav {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .headerNav {
+    display: flex;
+  }
+  .menuButton {
+    display: none;
+  }
+}
+
+@media (max-width: 34rem) {
+  .headerSignIn {
+    display: none;
+  }
+}
+
+/* Buttons that carry the page */
+.cta {
+  min-block-size: 3.25rem;
+  padding-inline: var(--spacing-6);
+  font-size: var(--font-size-lg);
+}
+
+.ctaInk {
+  min-block-size: 2.75rem;
+  padding-inline: var(--spacing-5);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.ctaInk:hover {
+  background: var(--dl-ink-raised);
+}
+
+/* Type ---------------------------------------------------------------------- */
+.display {
+  font-family: var(--font-family-heading);
+  font-size: clamp(3rem, 8.4vw, 7rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.h2 {
+  font-family: var(--font-family-heading);
+  font-size: clamp(2.125rem, 4.8vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  max-inline-size: 18ch;
+}
+
+.h3 {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.5;
+  max-inline-size: 46ch;
+  text-wrap: pretty;
+}
+
+.measure {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
+}
+
+/* Hero ---------------------------------------------------------------------- */
+.hero {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(2rem, 4vw, 3rem);
+}
+
+.heroGrid {
+  display: grid;
+  gap: var(--spacing-8);
+  align-items: end;
+}
+
+@media (min-width: 62rem) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+
+.stageWrap {
+  padding-inline: var(--spacing-3);
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  border-radius: var(--radius-page);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  padding: var(--spacing-5);
+}
+
+/* The dish floats out of the ink: its own dark background fades into the panel. */
+.stageDish {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -8%;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: min(56rem, 170vw);
+  aspect-ratio: 1;
+  object-fit: cover;
+  mask-image: radial-gradient(closest-side, black 62%, transparent 98%);
+}
+
+.stageGrid {
+  display: grid;
+  gap: var(--spacing-5);
+  justify-items: center;
+  padding-block-start: min(62vw, 24rem);
+}
+
+.stageSide {
+  display: grid;
+  gap: var(--spacing-4);
+  inline-size: 100%;
+  max-inline-size: 23rem;
+}
+
+@media (min-width: 62rem) {
+  .stage {
+    padding: var(--spacing-8);
+  }
+  .stageDish {
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    inline-size: 52rem;
+  }
+  .stageGrid {
+    grid-template-columns: 20rem 1fr 21rem;
+    align-items: center;
+    justify-items: stretch;
+    min-block-size: 40rem;
+    padding-block-start: 0;
+  }
+  .stageSide {
+    grid-column: 3;
+  }
+}
+
+/* Phone */
+.phone {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  padding: var(--spacing-2);
+  border-radius: 2.75rem;
+  background: #0b0907;
+  box-shadow: 0 0 0 var(--border-width) color-mix(in srgb, var(--dl-on-ink) 26%, transparent), 0 2rem 4rem -1rem rgb(0 0 0 / 0.6);
+}
+
+.phoneScreen {
+  overflow: hidden;
+  border-radius: 2.25rem;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.phoneDish {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  gap: var(--spacing-3);
+  align-items: center;
+  padding-block: var(--spacing-2);
+}
+
+.thumb {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-element);
+  display: block;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border-emphasized);
+}
+
+/* The order bar: ink pill with one saffron action. Used on the phone in the hero and in the guest app. */
+.orderBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+}
+
+.orderBarGo {
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-element);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+/* Tiles --------------------------------------------------------------------- */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: var(--radius-page);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  min-inline-size: 0;
+}
+
+.white { background: var(--color-background-card); }
+.butter { background: var(--dl-butter); }
+.sky { background: var(--dl-sky); }
+.mint { background: var(--dl-mint); }
+.blush { background: var(--dl-blush); }
+.lilac { background: var(--dl-lilac); }
+.ink { background: var(--dl-ink); color: var(--dl-on-ink); }
+
+.onInk {
+  color: var(--dl-on-ink);
+}
+
+.onInkSoft {
+  color: var(--dl-on-ink-soft);
+}
+
+.bento {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+@media (min-width: 56rem) {
+  .bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .span4 { grid-column: span 4; }
+  .span6 { grid-column: span 6; }
+}
+
+/* A tile you can open: the arrow disc moves, nothing else does. */
+.openTile {
+  position: relative;
+  min-block-size: 17rem;
+  justify-content: space-between;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  transition: transform var(--duration-fast) ease-out;
+}
+
+.openTile:hover .arrow {
+  transform: translate(0.25rem, -0.25rem);
+}
+
+.openTile:focus-visible,
+.tent:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.1875rem;
+}
+
+/* The order's path: four stops on one line. */
+.path {
+  display: grid;
+  gap: var(--spacing-8) var(--spacing-5);
+}
+
+@media (min-width: 44rem) {
+  .path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 68rem) {
+  .path {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stop {
+  border-block-start: 0.1875rem solid var(--color-text-primary);
+  padding-block-start: var(--spacing-4);
+}
+
+.stopArt {
+  min-block-size: 12rem;
+  border-radius: var(--radius-container);
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  padding: var(--spacing-4);
+}
+
+/* Photos */
+.photos {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 56rem) {
+  .photos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .photoBig {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-container);
+  aspect-ratio: 1;
+  color: var(--dl-on-ink);
+  background: var(--dl-ink);
+}
+
+.photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoLabel {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: var(--spacing-10) var(--spacing-4) var(--spacing-4);
+  background: linear-gradient(transparent, rgb(14 11 9 / 0.86));
+}
+
+/* Table tents */
+.tents {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.tent {
+  display: grid;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: var(--dl-ink-raised);
+  color: var(--dl-on-ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) ease-out;
+}
+
+.tent:hover {
+  background: var(--color-accent);
+}
+
+.tentLabel {
+  font-family: var(--font-family-heading);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Pricing */
+.price {
+  font-family: var(--font-family-heading);
+  font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticks {
+  display: grid;
+  gap: var(--spacing-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tick {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: var(--spacing-2);
+  align-items: start;
+}
+
+.tick svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.125rem;
+}
+
+/* Questions */
+.faq {
+  border-block-start: var(--border-width) solid var(--color-border-emphasized);
+}
+
+.faq details {
+  border-block-end: var(--border-width) solid var(--color-border-emphasized);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding-block: var(--spacing-5);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex-shrink: 0;
+  transition: rotate var(--duration-fast) ease-out;
+}
+
+.faq details[open] summary svg {
+  rotate: 45deg;
+}
+
+.answer {
+  padding-block-end: var(--spacing-5);
+}
+
+/* Footer */
+.footer {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
+  border-start-start-radius: var(--radius-page);
+  border-start-end-radius: var(--radius-page);
+}
+
+.footerGrid {
+  display: grid;
+  gap: var(--spacing-8);
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.footerLink {
+  color: var(--dl-on-ink-soft);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.footerLink:hover {
+  color: var(--dl-on-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Long text: legal pages */
+.prose {
+  max-inline-size: 68ch;
+}
+
+.prose section {
+  scroll-margin-block-start: 6rem;
+}
+
+.prose section + section {
+  margin-block-start: var(--spacing-10);
+}
+
+.prose h2 {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  margin-block-end: var(--spacing-3);
+}
+
+.prose p,
+.prose li {
+  line-height: 1.65;
+  margin-block-end: var(--spacing-3);
+}
+
+.prose ul {
+  padding-inline-start: var(--spacing-5);
+  list-style: disc;
+}
+
+.prose a {
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .tent,
+  .faq summary svg {
+    transition: none;
+  }
+}
+
+/* Closing panel: the one place saffron fills a surface. */
+.accentPanel {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+
+.ctaPaper {
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+}
+
+.ctaPaper:hover {
+  background: var(--color-background-muted);
+}
+
+.ctaOutline {
+  color: inherit;
+  box-shadow: inset 0 0 0 0.0938rem color-mix(in srgb, currentcolor 60%, transparent);
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--spacing-2);
+}
+
+.stamp {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  border: 0.125rem dashed color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+.stampOn {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.receipt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-1) var(--spacing-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.receiptTotal {
+  border-block-start: var(--border-width) dashed var(--dl-slip-rule);
+  padding-block-start: var(--spacing-2);
+  font-weight: 700;
+}

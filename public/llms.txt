@@ -1,16 +1,36 @@
 # DineLoop
 
-> QR table ordering for Indian restaurants, cafes and campus cafeterias. Live demo: https://dineloop.craftlayer.store
+> QR table ordering for Indian restaurants, cafes and campus cafeterias. Site and live demo: https://dineloop.craftlayer.store
 
-DineLoop lets a guest scan a table or counter QR, order in the browser, and pay by UPI. The kitchen sees the slip, staff close the ticket, and a paid visit can become a consented regular through loyalty and WhatsApp offers.
+A guest scans the code on the table, orders in the browser and pays the restaurant's own UPI ID or counter. A waiter confirms the order, the kitchen cooks from the same slip by station, and staff confirm the payment. Owners edit the menu, print table codes, invite staff with roles, and read sales reports.
+
+## Pages
+
+- What it does, and what it does not do yet: https://dineloop.craftlayer.store/features
+- Restaurants, cafes, campuses: https://dineloop.craftlayer.store/solutions
+- Pricing: https://dineloop.craftlayer.store/pricing
+- Live demo: https://dineloop.craftlayer.store/demo
+- Security: https://dineloop.craftlayer.store/security
+- Contact: https://dineloop.craftlayer.store/contact
+- Privacy (draft): https://dineloop.craftlayer.store/privacy
+- Terms (draft): https://dineloop.craftlayer.store/terms
+- Refunds (draft): https://dineloop.craftlayer.store/refunds
+
+## Price
+
+Starter ₹999, Growth ₹2,499, Pro ₹4,999 a month per outlet, before GST. No commission. 14-day free trial. Plans cannot be bought online yet.
 
 ## Demo
 
-- Landing and table QRs: https://dineloop.craftlayer.store/
-- Cafeteria counters: https://dineloop.craftlayer.store/cafeteria
-- Staff sign-in (demo OTP on screen): https://dineloop.craftlayer.store/login
+- A table of the demo restaurant: https://dineloop.craftlayer.store/demo/T1
+- Campus counters: https://dineloop.craftlayer.store/cafeteria
+- Demo staff sign-in, code shown on screen: https://dineloop.craftlayer.store/login
 
-Juniper Kitchen in Pune and North Campus Canteen are made-up demo sites. Payments and WhatsApp messages are simulated.
+Juniper Kitchen in Pune and North Campus Canteen are made-up demo sites. Payments and WhatsApp messages there are simulated.
+
+## Not available yet
+
+WhatsApp messages to real guests, a card or UPI payment gateway, POS and printer links, inventory, and online plan checkout.
 
 ## Contact
 

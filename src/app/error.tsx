@@ -26,11 +26,11 @@ export default function ErrorPage({
           <Brand />
           <Heading level={1}>Something went wrong</Heading>
           <Text color="secondary">
-            This page could not be loaded. Try again, or go back to the demo home page.
+            This page could not be loaded. Try again. If you were placing an order, check the Orders tab before you send it twice.
           </Text>
           <HStack gap={2} wrap="wrap">
             <Button label="Try again" variant="primary" onClick={reset} />
-            <Button label="Back to demo" variant="secondary" href="/" />
+            <Button label="DineLoop home" variant="secondary" href="/" />
           </HStack>
         </VStack>
       </Card>
