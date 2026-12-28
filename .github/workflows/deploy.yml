@@ -55,6 +55,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check that the database has the migrations of this build
+        run: node scripts/check-migrations.mjs https://dineloop.craftlayer.store
+
       - name: Build for Cloudflare
         run: pnpm exec opennextjs-cloudflare build
         env:
