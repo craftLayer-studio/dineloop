@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
-import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
+import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
@@ -111,16 +111,7 @@ export function StaffShell({ name, role, restaurant, isDemo, current, title, des
         />
       }
       sideNav={
-        <SideNav
-          header={
-            <SideNavHeading
-              icon={<Icon icon={LoopMark} size="md" color="accent" />}
-              heading="DineLoop"
-              subheading={restaurant}
-              headingHref={home}
-            />
-          }
-        >
+        <SideNav>
           {GROUPS.map((group) => {
             const items = links.filter((l) => l.group === group);
             if (items.length === 0) return null;

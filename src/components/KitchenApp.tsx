@@ -102,7 +102,7 @@ export function KitchenApp() {
                         return (
                           <HStack key={item.id ?? i} gap={2} vAlign="center" wrap="wrap">
                             <Text size="sm">
-                              {item.qty}× {item.name}: {ITEM_KITCHEN_STATUS_LABELS[itemStatus]}
+                              {item.name}: {ITEM_KITCHEN_STATUS_LABELS[itemStatus]}
                             </Text>
                             {canAct && itemStatus === "queued" ? (
                               <Button
@@ -143,9 +143,6 @@ export function KitchenApp() {
       {data && quiet.length > 0 && kitchenOrders.length > 0 ? (
         <Text type="supporting">Clear: {quiet.map((s) => STATION_LABELS[s.station]).join(", ")}.</Text>
       ) : null}
-      <Text type="supporting">
-        Mark each item cooking or ready. The ticket is ready when every item on it is ready.
-      </Text>
     </VStack>
   );
 }

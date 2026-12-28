@@ -7,6 +7,7 @@ import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -342,8 +343,7 @@ function MenuSection({
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Switch label="Veg only" value={vegOnly} onChange={setVegOnly} />
         </HStack>
-        <VStack gap={1}>
-          <Text type="label">Leave out dishes with</Text>
+        <Collapsible trigger={avoid.length > 0 ? `Leave out dishes with (${avoid.length})` : "Leave out dishes with"} defaultIsOpen={false}>
           <HStack className={styles.scrollX} paddingBlockEnd={1}>
             <ToggleButtonGroup label="Leave out dishes with" type="multiple" value={avoid} onChange={(v) => setAvoid((v as string[]) ?? [])}>
               {FILTER_ALLERGENS.map((a) => (
@@ -351,7 +351,7 @@ function MenuSection({
               ))}
             </ToggleButtonGroup>
           </HStack>
-        </VStack>
+        </Collapsible>
       </VStack>
 
       {groups.map(({ category, items }) => {

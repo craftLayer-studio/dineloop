@@ -36,11 +36,21 @@
   color: var(--dl-on-turmeric);
 }
 
+.fieldLink {
+  color: var(--dl-on-turmeric);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .tableTent {
+  display: block;
   background: var(--color-background-card);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-container);
   padding: var(--spacing-3);
+  text-decoration: none;
+  color: inherit;
+  min-block-size: 44px;
 }
 
 .leadStat {

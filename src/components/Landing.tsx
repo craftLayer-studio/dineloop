@@ -84,13 +84,13 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                     />
                   ) : null}
                   <HStack gap={3} wrap="wrap">
-                    <Link href="/login?as=kitchen&next=/kitchen" color="inherit">
+                    <Link href="/login?as=kitchen&next=/kitchen" color="inherit" className={styles.fieldLink}>
                       Kitchen display
                     </Link>
-                    <Link href="/login?as=owner&next=/owner" color="inherit">
+                    <Link href="/login?as=owner&next=/owner" color="inherit" className={styles.fieldLink}>
                       Owner dashboard
                     </Link>
-                    <Link href="/cafeteria" color="inherit">
+                    <Link href="/cafeteria" color="inherit" className={styles.fieldLink}>
                       Cafeteria demo
                     </Link>
                   </HStack>
@@ -136,13 +136,12 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
               </VStack>
               <Grid columns={{ minWidth: 140 }} gap={3}>
                 {tables.map((t) => (
-                  <VStack key={t.href} gap={2} className={styles.tableTent} hAlign="center">
-                    <Text className={styles.tableChip} aria-hidden>
-                      {t.label}
-                    </Text>
-                    <Text type="supporting">{t.seats} seats</Text>
-                    <Button label={`Open table ${t.label}`} variant="secondary" size="sm" href={t.href} width="100%" />
-                  </VStack>
+                  <Link key={t.href} href={t.href} className={styles.tableTent} color="primary">
+                    <VStack gap={2} hAlign="center">
+                      <Text className={styles.tableChip}>{t.label}</Text>
+                      <Text type="supporting">{t.seats} seats</Text>
+                    </VStack>
+                  </Link>
                 ))}
               </Grid>
             </VStack>
@@ -156,11 +155,8 @@ export function Landing({ tables, restaurant }: { tables: LandingTable[]; restau
                 One visit, start to finish, and the next one
               </Heading>
               <Grid role="list" aria-label="How DineLoop works" columns={{ minWidth: 200 }} gap={6}>
-                {LOOP.map((step, i) => (
+                {LOOP.map((step) => (
                   <VStack role="listitem" key={step.title} gap={2}>
-                    <Text type="display-3" weight="bold" color="accent" className={styles.num}>
-                      {i + 1}
-                    </Text>
                     <Heading level={3}>{step.title}</Heading>
                     <Text color="secondary">{step.text}</Text>
                   </VStack>

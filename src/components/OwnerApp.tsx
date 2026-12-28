@@ -97,16 +97,10 @@ export function OwnerApp({ canReset }: { canReset: boolean }) {
             </Text>
           </VStack>
         </Grid>
-        <Grid columns={{ minWidth: 140 }} gap={3}>
-          <Stat label="Orders" value={String(s.orders)} />
-          <Stat label="Items sold" value={String(s.itemsSold)} />
-          <Stat label="Tips" value={formatINR(s.tips)} />
-          <Stat
-            label="Rating"
-            value={s.averageRating !== undefined ? `${s.averageRating} / 5` : "–"}
-            note={`${s.reviews} review${s.reviews === 1 ? "" : "s"}`}
-          />
-        </Grid>
+        <Text type="supporting">
+          Rating {s.averageRating !== undefined ? `${s.averageRating} / 5` : "none yet"}, {s.reviews} review
+          {s.reviews === 1 ? "" : "s"}.
+        </Text>
       </VStack>
 
       <Grid columns={{ minWidth: 340, max: 2 }} gap={6}>
