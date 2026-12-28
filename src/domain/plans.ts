@@ -63,6 +63,8 @@ export function subscriptionState(sub: Subscription, now: number): SubscriptionS
   if (sub.status === "trialing") return sub.trialEndsAt !== undefined && sub.trialEndsAt > now ? "trialing" : "trial_ended";
   // A cancelled plan stays usable until the period that was paid for runs out.
   if (sub.status === "cancelled" && sub.currentPeriodEnd !== undefined && sub.currentPeriodEnd > now) return "active";
+  // Plans are switched on by hand with the date they are paid until, so nothing else ends them.
+  if (sub.status === "active" && sub.currentPeriodEnd !== undefined && sub.currentPeriodEnd <= now) return "past_due";
   return sub.status;
 }
 

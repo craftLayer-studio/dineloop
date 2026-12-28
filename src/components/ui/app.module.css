@@ -80,6 +80,12 @@
   color: var(--dl-on-ink-soft);
 }
 
+/* A quiet button on an ink panel. */
+.onInkButton {
+  background: var(--dl-ink-raised);
+  color: var(--dl-on-ink);
+}
+
 .panelTitle {
   font-family: var(--font-family-heading);
   font-size: var(--font-size-lg);
@@ -95,7 +101,6 @@
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
 }
 
 .figureSmall {
@@ -104,7 +109,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
 }
 
 .figures {
@@ -121,8 +125,10 @@
   list-style: none;
 }
 
+/* `VStack` is a column, so a class that lays it out as a row has to say so. */
 .row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-3);
@@ -130,12 +136,15 @@
   padding-block: var(--spacing-3);
 }
 
+.row > :where(button, a) {
+  flex-shrink: 0;
+}
+
 .row + .row {
   border-block-start: var(--border-width) solid color-mix(in srgb, currentcolor 14%, transparent);
 }
 
 .num {
-  font-variant-numeric: tabular-nums;
 }
 
 .measure {

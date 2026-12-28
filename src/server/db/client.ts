@@ -9,12 +9,13 @@ import { scopedDb, withScope, type Scope } from "./scope";
  *   (Hyperdrive does the pooling; a client is never shared across requests). No migrations or seeding
  *   at runtime there: run `pnpm db:migrate` and `pnpm db:seed` against the database before deploying.
  *   Query caching must stay off on the Hyperdrive config: sign-in and access checks need current rows.
- * - `DATABASE_URL` set: node-postgres pool against a real Postgres.
+ * - `DATABASE_URL` set: node-postgres pool against a real Postgres. The app never migrates or seeds it: only
+ *   `pnpm db:migrate` does (it sets `DINELOOP_MIGRATE=1`), so a dev server cannot change a shared database.
  * - tests (`VITEST`): in-memory PGlite, fresh per test worker.
  * - otherwise (dev, demo): PGlite file database at `./.data/pglite`.
  *
- * Off Workers, migrations from `./drizzle` run on first use, and an empty database is seeded with the
- * demo restaurant. Both drivers share Drizzle's Postgres query API, so the store is written once against `Db`.
+ * PGlite databases get the migrations from `./drizzle` on first use, and an empty one is seeded with the demo
+ * restaurant. Both drivers share Drizzle's Postgres query API, so the store is written once against `Db`.
  */
 export type Db = PgliteDatabase<typeof schema>;
 /** A database handle or an open transaction; store helpers accept either. */
@@ -54,9 +55,15 @@ async function postgres(connectionString: string, max: number) {
   return { pool, db: drizzle(pool, { schema }) as unknown as Db };
 }
 
+const mayMigrate = () => process.env.DINELOOP_MIGRATE === "1";
+
 async function connect(mode: Exclude<Mode, "workers">): Promise<Connection> {
   if (mode === "postgres") {
     const appUrl = process.env.DATABASE_URL!;
+    if (!mayMigrate()) {
+      const { pool, db } = await postgres(appUrl, 10);
+      return { db, close: () => pool.end() };
+    }
     const migrateUrl = migrationUrl();
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
     if (migrateUrl !== appUrl) {
@@ -108,8 +115,7 @@ const holder = globalThis as unknown as { __tabletapDb?: Holder };
 holder.__tabletapDb ??= {};
 
 /**
- * The unscoped connection: per request on Workers; elsewhere shared, connected, migrated and (if empty) seeded
- * on first call. It is not limited to a tenant, so only sign-in, token lookups and provisioning may use it.
+ * The unscoped connection: per request on Workers; elsewhere one shared connection. It is not limited to a tenant, so only sign-in, token lookups and provisioning may use it.
  */
 export async function rootDb(): Promise<Db> {
   const mode = dbMode();
@@ -118,7 +124,7 @@ export async function rootDb(): Promise<Db> {
   if (!h.promise) {
     h.promise = (async () => {
       const conn = await connect(mode);
-      if (mode !== "memory") {
+      if (mode === "file" || (mode === "postgres" && mayMigrate())) {
         const { seedIfEmpty } = await import("../seed-db");
         await seedIfEmpty(conn.db);
       }

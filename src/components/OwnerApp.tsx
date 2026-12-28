@@ -272,7 +272,6 @@ export function OwnerApp({ role }: { role: StaffRole }) {
   return (
     <VStack gap={4}>
       {live.error ? <Banner status="warning" title={live.error} /> : null}
-      {data.restaurant.isDemo ? <DemoNotice canReset={can(role, "demo:reset")} /> : null}
       <Bento>
         <Takings data={data} />
         <Panel span={4} title="Last seven days" action={<Button label="All reports" size="sm" variant="secondary" href="/owner/reports" />}>
@@ -290,6 +289,7 @@ export function OwnerApp({ role }: { role: StaffRole }) {
         <Reviews data={data} />
         <Campaigns data={data} role={role} />
       </Bento>
+      {data.restaurant.isDemo ? <DemoNotice canReset={can(role, "demo:reset")} /> : null}
     </VStack>
   );
 }

@@ -6,11 +6,11 @@
  * one outlet, table or campus. Add new tenant functions through `outlet`, `atTable` or `campus`; anything exported
  * without a wrapper is listed in `isolation.test.ts` with the reason.
  */
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { DEMO_CAFETERIA } from "../cafeteria-seed";
-import { rootDb, schema as s, withTenant } from "../db/client";
+import { rootDb, schema as s, withTenant, type DbOrTx, type Tx } from "../db/client";
 import { currentSiteId } from "../db/scope";
-import { seedDemo, wipeDemo } from "../seed-db";
+import { demoCodes, lastDemoOrderAt, seedDemo, wipeDemo } from "../seed-db";
 import * as admin from "./admin";
 import * as auth from "./auth";
 import * as cafeteria from "./cafeteria";
@@ -58,13 +58,33 @@ function atCounter<A extends unknown[], R>(fn: (token: string, ...rest: A) => Pr
   };
 }
 
-/** Delete the demo restaurant and campus and seed them again. No other organization is touched. */
-export async function resetDemo(now = Date.now()): Promise<void> {
+const DEMO_IDLE_MS = 3 * 3_600_000;
+const DEMO_LOCK = 72_001;
+
+async function restartDemo(now: number, when: (tx: Tx) => Promise<boolean> = async () => true): Promise<void> {
   const db = await rootDb();
   await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${DEMO_LOCK})`);
+    if (!(await when(tx))) return;
+    const codes = await demoCodes(tx);
     await wipeDemo(tx);
-    await seedDemo(tx, now);
+    await seedDemo(tx, now, codes);
   });
+}
+
+/** Delete the demo restaurant and campus and seed them again. No other organization is touched. */
+export const resetDemo = (now = Date.now()): Promise<void> => restartDemo(now);
+
+/**
+ * Start the shared demo over when nobody has ordered in it for three hours, so a visitor never meets tickets that
+ * are a day late. Does nothing in a database without the demo.
+ */
+export async function refreshIdleDemo(now = Date.now()): Promise<void> {
+  const isIdle = async (db: DbOrTx) => {
+    const at = await lastDemoOrderAt(db);
+    return at !== undefined && now - at > DEMO_IDLE_MS;
+  };
+  if (await isIdle(await rootDb())) await restartDemo(now, isIdle);
 }
 
 // Table service

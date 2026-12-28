@@ -58,7 +58,21 @@ export function Tile({ tone, title, children, span = "", art }: { tone: Tone; ti
  * A large tile that opens a page. Next's own link, because Astryx's `Link` wraps its content in one inline text
  * element, so a grid or flex layout on it would not reach the parts inside.
  */
-export function OpenTile({ tone, title, text, href, action }: { tone: Tone; title: string; text: string; href: string; action: string }) {
+export function OpenTile({
+  tone,
+  title,
+  text,
+  href,
+  action,
+  art,
+}: {
+  tone: Tone;
+  title: string;
+  text: string;
+  href: string;
+  action: string;
+  art?: ReactNode;
+}) {
   return (
     <NextLink href={href} prefetch={false} className={`${css.tile} ${css[tone]} ${css.openTile}`}>
       <HStack hAlign="between" vAlign="start" gap={3}>
@@ -67,6 +81,7 @@ export function OpenTile({ tone, title, text, href, action }: { tone: Tone; titl
           <Icon icon={ArrowUpRightIcon} />
         </span>
       </HStack>
+      {art}
       <VStack gap={2}>
         <Text color="inherit">{text}</Text>
         <Text color="inherit" weight="semibold">

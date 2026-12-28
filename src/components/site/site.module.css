@@ -34,6 +34,7 @@
 }
 
 .headerBar {
+  inline-size: 100%;
   max-inline-size: 78rem;
   margin-inline: auto;
   padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-5);
@@ -161,6 +162,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  inline-size: 100%;
   max-inline-size: 90rem;
   margin-inline: auto;
   border-radius: var(--radius-page);
@@ -263,6 +265,7 @@
 /* The order bar: ink pill with one saffron action. Used on the phone in the hero and in the guest app. */
 .orderBar {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-3);
@@ -326,7 +329,7 @@
 /* A tile you can open: the arrow disc moves, nothing else does. */
 .openTile {
   position: relative;
-  min-block-size: 17rem;
+  min-block-size: 11rem;
   justify-content: space-between;
 }
 
@@ -340,6 +343,83 @@
   background: var(--dl-ink);
   color: var(--dl-on-ink);
   transition: transform var(--duration-fast) ease-out;
+}
+
+/* What waits behind the tile, drawn small from the real screens. */
+.seatArt {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-block: var(--spacing-3);
+}
+
+.seatDishes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.seatDish {
+  display: grid;
+  gap: var(--spacing-1);
+  font-weight: 600;
+}
+
+.seatDish img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-container);
+}
+
+.seatTicket {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: var(--spacing-1) var(--spacing-3);
+  align-items: baseline;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: var(--dl-ink-raised);
+}
+
+.seatTicket strong {
+  font-family: var(--font-family-heading);
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+
+.seatBar {
+  grid-column: 1 / -1;
+  block-size: 0.3125rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--dl-on-ink) 16%, transparent);
+  overflow: hidden;
+}
+
+.seatBar i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+
+.seatTables {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.seatTable {
+  display: grid;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-container);
+  background: color-mix(in srgb, var(--color-background-card) 62%, transparent);
+}
+
+.seatTable strong {
+  font-family: var(--font-family-heading);
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+}
+
+.seatTableOn {
+  background: var(--dl-ink);
+  color: var(--dl-on-ink);
 }
 
 .openTile:hover .arrow {
@@ -462,7 +542,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
 }
 
 .ticks {
@@ -648,7 +727,6 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--spacing-1) var(--spacing-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .receiptTotal {

@@ -8,6 +8,7 @@ import { LandingFilm } from "./LandingFilm";
 import { HeroStage } from "./site/HeroStage";
 import { OrderPath } from "./site/OrderPath";
 import { ClosingPanel, OpenTile, PlanCards, Questions, Section, StartButtons, Tile } from "./site/parts";
+import { FloorArt, GuestArt, KitchenArt, OwnerArt } from "./site/SeatArt";
 import { DISHES, SAMPLE_WEEK } from "./site/sample";
 import { SiteShell } from "./site/SiteShell";
 import css from "./site/site.module.css";
@@ -65,16 +66,16 @@ export function Landing() {
       >
         <VStack className={css.bento}>
           <VStack className={css.span3}>
-            <OpenTile tone="blush" title="Sit down as a guest" text="Table T1. Order, call a waiter, split the bill." href="/demo/T1" action="Order at table T1" />
+            <OpenTile tone="blush" title="Sit down as a guest" text="Table T1. Order, call a waiter, split the bill." href="/demo/T1" action="Order at table T1" art={<GuestArt />} />
           </VStack>
           <VStack className={css.span3}>
-            <OpenTile tone="ink" title="Stand at the pass" text="Tickets by station, with timers and a late flag." href="/login?as=kitchen&next=/kitchen" action="Open the kitchen" />
+            <OpenTile tone="ink" title="Stand at the pass" text="Tickets by station, with timers and a late flag." href="/login?as=kitchen&next=/kitchen" action="Open the kitchen" art={<KitchenArt />} />
           </VStack>
           <VStack className={css.span3}>
-            <OpenTile tone="sky" title="Walk the floor" text="Confirm orders, answer calls, check payments." href="/login?as=waiter&next=/staff" action="Open the waiter floor" />
+            <OpenTile tone="sky" title="Walk the floor" text="Confirm orders, answer calls, check payments." href="/login?as=waiter&next=/staff" action="Open the waiter floor" art={<FloorArt />} />
           </VStack>
           <VStack className={css.span3}>
-            <OpenTile tone="butter" title="Own the place" text="Today's takings, the menu, customers, campaigns." href="/login?as=owner&next=/owner" action="Open the owner dashboard" />
+            <OpenTile tone="butter" title="Own the place" text="Today's takings, the menu, customers, campaigns." href="/login?as=owner&next=/owner" action="Open the owner dashboard" art={<OwnerArt />} />
           </VStack>
         </VStack>
       </Section>

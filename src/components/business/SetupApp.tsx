@@ -69,7 +69,7 @@ export function SetupApp({
               : "Publish opens once the required steps are done. Until then only your team can see the menu."}
         </Text>
         {isReadOnly ? null : published ? (
-          <Button label="Take back to draft" variant="secondary" isDisabled={busy} onClick={() => setClosing(true)} />
+          <Button label="Take back to draft" variant="secondary" className={app.onInkButton} isDisabled={busy} onClick={() => setClosing(true)} />
         ) : (
           <Button
             label="Publish"

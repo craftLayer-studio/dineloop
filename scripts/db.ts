@@ -8,6 +8,8 @@
 import { closeDb, rootDb } from "../src/server/db/client";
 import { seedDemo, seedIfEmpty, wipeDemo } from "../src/server/seed-db";
 
+process.env.DINELOOP_MIGRATE = "1"; // the only place that may change a database's schema
+
 async function main() {
   const cmd = process.argv[2];
   const db = await rootDb(); // connects, migrates and seeds an empty database

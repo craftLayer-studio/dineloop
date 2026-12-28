@@ -32,7 +32,7 @@ export function FloorTiles({ floor, now, actions }: { floor: FloorTable[]; now: 
             <Text color="inherit" weight="semibold">
               {TABLE_STATE_LABELS[t.state]}
             </Text>
-            <Text type="supporting" color="inherit" hasTabularNumbers>
+            <Text type="supporting" color="inherit">
               {detail(t, now)}
             </Text>
           </VStack>

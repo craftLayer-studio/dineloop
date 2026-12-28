@@ -172,6 +172,9 @@ export async function captureCustomer(
       .onConflictDoNothing()
       .returning({ customerId: s.customerVisits.customerId });
     const isFirstSave = linked.length > 0;
+    const saved = await tx.select({ id: s.customerVisits.customerId }).from(s.customerVisits).where(eq(s.customerVisits.sessionId, sessionId));
+    // Every saved number earns a stamp for the visit, so there can be no more of them than seats.
+    if (saved.length > table.seats) throw new StoreError(409, "Everyone at this table has already saved a number.");
     const before = await consentState(tx, customer.id);
     const wanted: Record<ConsentPurpose, boolean> = { service: input.consentService, marketing: input.consentMarketing };
     for (const purpose of ["service", "marketing"] as const) {

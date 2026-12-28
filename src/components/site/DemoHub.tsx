@@ -32,7 +32,7 @@ const REAL = [
 const SIMULATED = [
   "Payments. A tap marks the share as paid. Please do not send real money.",
   "WhatsApp messages. They go to a list the owner can read, never to a phone.",
-  "The sign-in code. It is shown on the screen instead of sent by SMS.",
+  "Staff sign-in. One tap opens a role here; a real team signs in with email and a password.",
   "The restaurant, its staff, its past guests and its figures.",
 ];
 
@@ -78,7 +78,7 @@ export function DemoHub({ tables }: { tables: readonly DemoTable[] }) {
         </VStack>
       </VStack>
 
-      <Section id="staff" title="Then watch it from the other side" lead="Made-up staff, one tap each. The code fills itself in.">
+      <Section id="staff" title="Then watch it from the other side" lead="Made-up staff, one tap each. No password.">
         <ul className={page.roles}>
           {ROLES.map((r) => (
             <li key={r.title}>

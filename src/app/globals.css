@@ -10,6 +10,13 @@ body {
   overflow-x: clip;
 }
 
+/* The brand font widens commas, dots and colons together with its tabular figures ("₹2 ,499"), so they stay off. */
+*,
+*::before,
+*::after {
+  font-variant-numeric: normal;
+}
+
 ::selection {
   background: var(--dl-turmeric);
   color: var(--dl-on-turmeric);

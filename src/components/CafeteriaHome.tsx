@@ -14,7 +14,7 @@ import css from "./site/site.module.css";
 const COUNTER_TONES: readonly Tone[] = ["butter", "mint", "sky", "blush"];
 
 const STAFF_SCREENS = [
-  { label: "Counter queue", href: "/login?as=kitchen&next=/cafeteria/queue" },
+  { label: "Counter queue", href: "/login?as=waiter&next=/cafeteria/queue" },
   { label: "Institution report", href: "/login?as=owner&next=/institution" },
   { label: "Counter codes", href: "/login?as=owner&next=/cafeteria/qr" },
 ];
@@ -41,13 +41,13 @@ export function CafeteriaHome() {
         <VStack className={css.bento}>
           {data
             ? data.outlets.map((outlet, i) => (
-                <VStack key={outlet.id} className={css.span3}>
+                <VStack key={outlet.id} className={css.span2}>
                   <OpenTile tone={COUNTER_TONES[i % COUNTER_TONES.length]} title={outlet.name} text={outlet.vendorName} href={outlet.href} action="Order here" />
                 </VStack>
               ))
-            : [0, 1].map((i) => (
-                <VStack key={i} className={css.span3}>
-                  <Skeleton index={i} height={272} />
+            : [0, 1, 2].map((i) => (
+                <VStack key={i} className={css.span2}>
+                  <Skeleton index={i} height={176} />
                 </VStack>
               ))}
         </VStack>

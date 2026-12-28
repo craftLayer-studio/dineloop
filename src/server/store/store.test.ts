@@ -57,6 +57,7 @@ describe("store (Postgres via PGlite)", () => {
   });
 
   it("runs a full table visit from scan to review", async () => {
+    const before = (await ownerView(RID, NOW)).summary;
     const { id: sessionId } = await joinTable("t6", NOW);
     expect((await joinTable("t6", NOW + 1)).id).toBe(sessionId);
     expect(await floorState("t6")).toBe("ordering");
@@ -104,8 +105,8 @@ describe("store (Postgres via PGlite)", () => {
     await expect(addReview("t6", sessionId, { rating: 5 })).rejects.toThrow(/already/);
 
     const owner = await ownerView(RID, NOW + 9000);
-    expect(owner.summary.paidBills).toBe(3);
-    expect(owner.summary.reviews).toBe(3);
+    expect(owner.summary.paidBills).toBe(before.paidBills + 1);
+    expect(owner.summary.reviews).toBe(before.reviews + 1);
 
     expect((await joinTable("t6", NOW + 10_000)).id).not.toBe(sessionId);
   });

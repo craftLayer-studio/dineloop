@@ -113,7 +113,7 @@ export function GuestScreen({
           {count > 0 ? (
             <>
               <IconButton
-                label={asked("waiter") ? "Waiter on the way" : "Call waiter"}
+                label={asked("waiter") ? "Waiter called" : "Call waiter"}
                 variant="ghost"
                 size="lg"
                 className={css.onInk}
@@ -127,7 +127,7 @@ export function GuestScreen({
           ) : (
             <>
               <Button
-                label={asked("waiter") ? "Waiter on the way" : "Call waiter"}
+                label={asked("waiter") ? "Waiter called" : "Call waiter"}
                 variant="ghost"
                 size="lg"
                 className={`${css.onInk} ${css.grow}`}

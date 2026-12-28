@@ -16,7 +16,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
 }
 
 .labelBig {
@@ -102,7 +101,7 @@
   gap: var(--spacing-3);
   padding: var(--spacing-4);
   border-radius: var(--radius-container);
-  background: color-mix(in srgb, currentcolor 8%, transparent);
+  background: var(--color-background-body);
 }
 
 .claimed {
@@ -116,7 +115,6 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Kitchen board -------------------------------------------------------------- */
@@ -193,7 +191,6 @@
   line-height: 0.95;
   letter-spacing: -0.04em;
   text-align: end;
-  font-variant-numeric: tabular-nums;
 }
 
 .timeTrack {
@@ -244,7 +241,6 @@
 
 .dishQty {
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 .dishNote {
@@ -295,7 +291,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
 }
 
 .tear {
@@ -332,7 +327,12 @@
   white-space: pre-wrap;
 }
 
+/* A wide table scrolls inside its panel on a phone; its cells never break a name or a phone number. */
 .scrollX {
   overflow-x: auto;
   scrollbar-width: thin;
+}
+
+.scrollX :where(td, th) {
+  white-space: nowrap;
 }

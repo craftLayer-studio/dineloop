@@ -45,7 +45,7 @@ function Calls({ data, now, busy, run, labelOf }: { data: StaffView; now: number
                     {labelOf(r.tableId)}: {SERVICE_REQUEST_LABELS[r.kind]}
                   </Text>
                   {/* The clock ticks every second; only new calls should be read out. */}
-                  <Text type="supporting" color="inherit" hasTabularNumbers aria-live="off">
+                  <Text type="supporting" color="inherit" aria-live="off">
                     {formatElapsed(r.createdAt, now)} ago
                   </Text>
                 </VStack>
@@ -76,7 +76,7 @@ function Bills({ data, busy, run }: { data: StaffView; busy: boolean; run: Run }
       title="Bills to collect"
       action={
         due.length > 0 ? (
-          <Text color="inherit" weight="semibold" hasTabularNumbers>
+          <Text color="inherit" weight="semibold">
             {formatINR(total)}
           </Text>
         ) : undefined
@@ -90,7 +90,7 @@ function Bills({ data, busy, run }: { data: StaffView; busy: boolean; run: Run }
             <VStack key={t.table.id} gap={3}>
               <HStack hAlign="between" vAlign="end" gap={3}>
                 <span className={service.label}>{t.table.label}</span>
-                <Text color="inherit" hasTabularNumbers>
+                <Text color="inherit">
                   {formatINR(t.billDue ?? 0)} due
                 </Text>
               </HStack>

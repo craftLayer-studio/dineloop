@@ -36,7 +36,7 @@ export async function dailyTakings(restaurantId: string, days: number, now = Dat
   const since = startOfDay(now) - (days - 1) * DAY_MS;
   const day = sql<string>`to_char(${s.payments.createdAt} at time zone 'Asia/Kolkata', 'YYYY-MM-DD')`;
   const rows = await db
-    .select({ day, collected: sql<number>`sum(${s.payments.amount})::int` })
+    .select({ day, collected: sql`sum(${s.payments.amount})`.mapWith(Number) })
     .from(s.payments)
     .where(and(eq(s.payments.restaurantId, restaurantId), eq(s.payments.status, "succeeded"), gte(s.payments.createdAt, toDate(since))))
     .groupBy(day);
@@ -52,7 +52,7 @@ export async function salesReport(restaurantId: string, days: ReportRange, now =
   const since = toDate(startOfDay(now) - (days - 1) * DAY_MS);
   const daily = await dailyTakings(restaurantId, days, now);
   const byMethod = await db
-    .select({ method: s.payments.method, amount: sql<number>`sum(${s.payments.amount})::int`, payments: sql<number>`count(*)::int` })
+    .select({ method: s.payments.method, amount: sql`sum(${s.payments.amount})`.mapWith(Number), payments: sql<number>`count(*)::int` })
     .from(s.payments)
     .where(and(eq(s.payments.restaurantId, restaurantId), eq(s.payments.status, "succeeded"), gte(s.payments.createdAt, since)))
     .groupBy(s.payments.method)
@@ -60,10 +60,10 @@ export async function salesReport(restaurantId: string, days: ReportRange, now =
   const [paid] = await db
     .select({
       bills: sql<number>`count(*)::int`,
-      total: sql<number>`coalesce(sum(${s.bills.total}), 0)::int`,
-      gst: sql<number>`coalesce(sum(${s.bills.tax}), 0)::int`,
-      tips: sql<number>`coalesce(sum(${s.bills.tip}), 0)::int`,
-      discounts: sql<number>`coalesce(sum(${s.bills.discount}), 0)::int`,
+      total: sql`coalesce(sum(${s.bills.total}), 0)`.mapWith(Number),
+      gst: sql`coalesce(sum(${s.bills.tax}), 0)`.mapWith(Number),
+      tips: sql`coalesce(sum(${s.bills.tip}), 0)`.mapWith(Number),
+      discounts: sql`coalesce(sum(${s.bills.discount}), 0)`.mapWith(Number),
     })
     .from(s.bills)
     .where(
@@ -79,7 +79,7 @@ export async function salesReport(restaurantId: string, days: ReportRange, now =
     .select({
       name: s.orderItems.nameSnapshot,
       qty: sql<number>`sum(${s.orderItems.qty})::int`,
-      sales: sql<number>`sum(${s.orderItems.qty} * ${s.orderItems.unitPricePaise})::int`,
+      sales: sql`sum(${s.orderItems.qty} * ${s.orderItems.unitPricePaise})`.mapWith(Number),
     })
     .from(s.orderItems)
     .innerJoin(s.orders, eq(s.orders.id, s.orderItems.orderId))

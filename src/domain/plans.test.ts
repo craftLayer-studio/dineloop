@@ -31,6 +31,14 @@ describe("plans", () => {
     expect(subscriptionState(sub, NOW + 2 * DAY)).toBe("cancelled");
   });
 
+  it("treats a plan as past due once the paid period is over, and keeps its features", () => {
+    const paid = { plan: "growth", status: "active", currentPeriodEnd: NOW + DAY } as const;
+    expect(subscriptionState(paid, NOW)).toBe("active");
+    expect(subscriptionState(paid, NOW + 2 * DAY)).toBe("past_due");
+    expect(hasFeature(paid, "loyalty", NOW + 2 * DAY)).toBe(true);
+    expect(subscriptionState({ plan: "pro", status: "active" }, NOW)).toBe("active");
+  });
+
   it("limits outlets by plan", () => {
     expect(outletLimit(trial, NOW)).toBe(1);
     expect(canAddOutlet({ plan: "pro", status: "active" }, 40, NOW)).toBe(true);

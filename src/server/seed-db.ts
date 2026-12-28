@@ -2,7 +2,7 @@
  * Writes the demo restaurant into the database: restaurant, tables with random QR tokens, menu, and a few
  * visits in progress so the staff, kitchen and owner screens have something to show.
  */
-import { eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import {
   buildOrderItems,
   CAMPAIGN_TEMPLATES,
@@ -59,6 +59,29 @@ export async function wipeDemo(db: DbOrTx): Promise<void> {
   await db.delete(s.otpChallenges).where(inArray(s.otpChallenges.phone, DEMO_STAFF.map((u) => u.phone)));
 }
 
+/** QR codes of the demo by table or counter id. A reset keeps them, so a printed demo code goes on working. */
+export type DemoCodes = ReadonlyMap<string, string>;
+
+export async function demoCodes(db: DbOrTx): Promise<DemoCodes> {
+  const tables = await db.select({ id: s.tables.id, code: s.tables.qrToken }).from(s.tables).where(eq(s.tables.restaurantId, DEMO_RESTAURANT.id));
+  const counters = await db
+    .select({ id: s.cafeteriaOutlets.id, code: s.cafeteriaOutlets.qrToken })
+    .from(s.cafeteriaOutlets)
+    .where(eq(s.cafeteriaOutlets.siteId, DEMO_CAFETERIA.id));
+  return new Map([...tables, ...counters].map((r) => [r.id, r.code]));
+}
+
+/** When someone last ordered in the demo restaurant, or undefined when there is no demo here. */
+export async function lastDemoOrderAt(db: DbOrTx): Promise<number | undefined> {
+  const [last] = await db
+    .select({ at: s.orders.createdAt })
+    .from(s.orders)
+    .where(eq(s.orders.restaurantId, DEMO_RESTAURANT.id))
+    .orderBy(desc(s.orders.createdAt))
+    .limit(1);
+  return last?.at.getTime();
+}
+
 /** The organization that owns the demo restaurant and campus. Always on Pro so every screen can be shown. */
 async function ensureDemoOrganization(db: DbOrTx): Promise<void> {
   const id = DEMO_ORGANIZATION_ID;
@@ -84,7 +107,7 @@ export async function seedIfEmpty(db: Db, now = Date.now()): Promise<boolean> {
   return true;
 }
 
-export async function seedCafeteria(db: DbOrTx): Promise<void> {
+export async function seedCafeteria(db: DbOrTx, codes: DemoCodes = new Map()): Promise<void> {
   const site = DEMO_CAFETERIA;
   await ensureDemoOrganization(db);
   await db.insert(s.cafeteriaSites).values({
@@ -120,7 +143,7 @@ export async function seedCafeteria(db: DbOrTx): Promise<void> {
       siteId: site.id,
       name: outlet.name,
       vendorName: outlet.vendorName,
-      qrToken: newToken(),
+      qrToken: codes.get(outlet.id) ?? newToken(),
       active: true,
       sortOrder: i,
     });
@@ -147,13 +170,13 @@ export async function insertMenu(db: DbOrTx, restaurantId: string, menu: Menu): 
   for (const [i, item] of menu.items.entries()) await insertMenuItem(db, restaurantId, item, i);
 }
 
-export async function seedDemo(db: DbOrTx, now = Date.now()): Promise<void> {
-  await seedCafeteria(db);
-  await seedRestaurantDemo(db, now);
+export async function seedDemo(db: DbOrTx, now = Date.now(), codes: DemoCodes = new Map()): Promise<void> {
+  await seedCafeteria(db, codes);
+  await seedRestaurantDemo(db, now, codes);
 }
 
 /** Insert the demo restaurant, tables, menu, staff and in-progress visits. */
-async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
+async function seedRestaurantDemo(db: DbOrTx, now = Date.now(), codes: DemoCodes = new Map()): Promise<void> {
   const r = DEMO_RESTAURANT;
   await ensureDemoOrganization(db);
   await db.insert(s.restaurants).values({
@@ -170,7 +193,7 @@ async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
     googleReviewUrl: DEMO_GOOGLE_REVIEW_URL,
   });
   await db.insert(s.tables).values(
-    DEMO_TABLES.map((t, i) => ({ id: t.id, restaurantId: r.id, label: t.label, seats: t.seats, qrToken: newToken(), sortOrder: i })),
+    DEMO_TABLES.map((t, i) => ({ id: t.id, restaurantId: r.id, label: t.label, seats: t.seats, qrToken: codes.get(t.id) ?? newToken(), sortOrder: i })),
   );
   await insertMenu(db, r.id, DEMO_MENU);
   await db.insert(s.staffUsers).values(DEMO_STAFF.map((u) => ({ ...u, restaurantId: r.id })));
@@ -202,6 +225,7 @@ async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
   };
 
   await seedCustomers(db, now, order);
+  await seedWeek(db, now, order);
 
   // Two finished meals earlier today, so the owner view has something to show.
   for (const [tableId, minutesAgo, rating] of [
@@ -282,6 +306,71 @@ async function seedRestaurantDemo(db: DbOrTx, now = Date.now()): Promise<void> {
 type SeedOrder = (tableId: string, sessionId: string, cart: Cart, at: number, path: OrderStatus[]) => Promise<Order>;
 
 const DAY = 86_400_000;
+
+const WEEK_CARTS: readonly Cart[] = [
+  [
+    { itemId: "paneer-tikka", variantId: "full", qty: 1 },
+    { itemId: "dal-makhani", variantId: "full", qty: 1 },
+    { itemId: "butter-naan", variantId: "regular", qty: 4 },
+    { itemId: "gulab-jamun", variantId: "regular", qty: 2 },
+  ],
+  [
+    { itemId: "veg-biryani", variantId: "full", qty: 2 },
+    { itemId: "fresh-lime-soda", variantId: "regular", qty: 2 },
+  ],
+  [
+    { itemId: "chicken-65", variantId: "full", qty: 1 },
+    { itemId: "butter-chicken", variantId: "full", qty: 1 },
+    { itemId: "jeera-rice", variantId: "regular", qty: 1 },
+    { itemId: "butter-naan", variantId: "regular", qty: 4 },
+  ],
+  [
+    { itemId: "masala-peanuts", variantId: "regular", qty: 1 },
+    { itemId: "masala-chai", variantId: "regular", qty: 2 },
+  ],
+];
+
+/** Which carts were ordered on each of the last six days, and earlier today: a quiet Monday, a full weekend. */
+const WEEK: readonly { daysAgo: number; carts: readonly number[] }[] = [
+  { daysAgo: 6, carts: [3, 0, 1] },
+  { daysAgo: 5, carts: [0, 2] },
+  { daysAgo: 4, carts: [1, 3, 0, 2] },
+  { daysAgo: 3, carts: [2, 0, 1, 2] },
+  { daysAgo: 2, carts: [0, 2, 1, 2, 0] },
+  { daysAgo: 1, carts: [1, 2, 0, 2] },
+  { daysAgo: 0, carts: [2, 1] },
+];
+const WEEK_METHODS: readonly PaymentMethod[] = ["upi", "upi", "cash", "upi", "card"];
+const WEEK_RATINGS: readonly number[] = [5, 4, 5, 5, 4];
+
+/** Paid visits by guests who left no number, so the week and the reports of the demo look like a week. */
+async function seedWeek(db: DbOrTx, now: number, order: SeedOrder): Promise<void> {
+  const r = DEMO_RESTAURANT;
+  const today = startOfDay(now);
+  const visits = WEEK.flatMap(({ daysAgo, carts }) =>
+    carts.map((cart, i) => ({
+      cart: WEEK_CARTS[cart],
+      // Past days fill the evening from 6 pm; today ends well before now.
+      opened: daysAgo === 0 ? Math.max(today + MIN, now - (330 - i * 75) * MIN) : today - daysAgo * DAY + (18 * 60 + i * 45) * MIN,
+    })),
+  );
+  for (const [i, { cart, opened }] of visits.entries()) {
+    const sessionId = newId("ses");
+    const tableId = DEMO_TABLES[i % DEMO_TABLES.length].id;
+    const paidAt = opened + 50 * MIN;
+    await db.insert(s.tableSessions).values({ id: sessionId, restaurantId: r.id, tableId, openedAt: toDate(opened), closedAt: toDate(paidAt) });
+    const o = await order(tableId, sessionId, cart, opened + 3 * MIN, ["confirmed", "cooking", "ready", "served"]);
+    const summary = computeBill([o], { taxPercent: r.taxPercent, tipPercent: i % 3 === 0 ? 10 : 0 });
+    const method = WEEK_METHODS[i % WEEK_METHODS.length];
+    const bill = createBill({ id: newId("bill"), sessionId, summary, splitCount: 1, at: opened + 45 * MIN });
+    await saveBill(db, r.id, bill);
+    await insertPayment(db, r.id, payPart(bill, 0, method, paidAt), 0, method, paidAt);
+    if (i % 4 === 0) {
+      const rating = WEEK_RATINGS[(i / 4) % WEEK_RATINGS.length];
+      await db.insert(s.reviews).values({ id: newId("rev"), restaurantId: r.id, sessionId, tableId, rating, createdAt: toDate(paidAt + MIN) });
+    }
+  }
+}
 
 /** Past visits by demo customers, with consent records, stamps, one campaign and one private low-rating alert. */
 async function seedCustomers(db: DbOrTx, now: number, order: SeedOrder): Promise<void> {

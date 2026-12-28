@@ -60,7 +60,7 @@ function Token({ order, canCollect, busy, run }: { order: QueueOrder; canCollect
       <VStack as="ul" gap={1}>
         {order.lines.map((line, i) => (
           <li key={i}>
-            <Text color="inherit" type="large" weight="semibold" hasTabularNumbers>
+            <Text color="inherit" type="large" weight="semibold">
               {line.qty}× {line.name}
             </Text>
           </li>

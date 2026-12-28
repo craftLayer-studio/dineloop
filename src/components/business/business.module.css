@@ -171,7 +171,6 @@
   block-size: 2.5rem;
   border-radius: var(--radius-full);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
   box-shadow: inset 0 0 0 var(--border-width) var(--color-border-emphasized);
 }
 
@@ -183,6 +182,7 @@
 /* A person, an outlet: text on the left, what you can do on the right, stacked on a phone. */
 .person {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -246,7 +246,6 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

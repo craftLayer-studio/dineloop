@@ -138,7 +138,7 @@ function Counters({ data, busy, run }: { data: InstitutionReport; busy: boolean;
               <Text color="inherit" weight="medium">
                 {outlet.name}
               </Text>
-              <Text type="supporting" color="inherit" hasTabularNumbers>
+              <Text type="supporting" color="inherit">
                 {outlet.orders} orders, {formatINR(outlet.gmvPaise)}, subsidy {formatINR(outlet.subsidyPaise)}
               </Text>
             </VStack>
@@ -260,14 +260,14 @@ export function InstitutionApp() {
             {data.recent.map((order) => (
               <HStack as="li" key={order.id} className={css.row}>
                 <VStack gap={0}>
-                  <Text color="inherit" weight="semibold" hasTabularNumbers>
+                  <Text color="inherit" weight="semibold">
                     {order.pickupToken}
                   </Text>
                   <Text type="supporting" color="inherit">
                     {order.outletName}, {order.memberCode}, {CAFETERIA_STATUS_LABELS[order.status].toLowerCase()}
                   </Text>
                 </VStack>
-                <Text color="inherit" hasTabularNumbers>
+                <Text color="inherit">
                   {formatINR(order.subsidyPaise)} covered
                 </Text>
               </HStack>

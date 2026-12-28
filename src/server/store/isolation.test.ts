@@ -169,6 +169,12 @@ describe("tenant isolation", () => {
     expect((await store.ownerMenu(b.rid)).items).toHaveLength(1);
   });
 
+  it("refuses the old way of resetting the demo, which emptied the outlets of everyone", async () => {
+    const refused = await (await rootDb()).execute(sql`truncate table restaurants cascade`).catch((e: { cause?: Error }) => String(e.cause));
+    expect(refused).toContain("truncate is not allowed on restaurants");
+    expect((await store.staffView(a.rid, NOW)).floor.length).toBeGreaterThan(0);
+  });
+
   it("gives an outlet only to accounts with a membership in its business", async () => {
     expect(await store.memberStaff(asha, a.rid)).toMatchObject({ role: "owner", organizationId: a.organizationId });
     expect(await store.memberStaff(asha, b.rid)).toBeUndefined();
@@ -194,6 +200,7 @@ describe("tenant isolation", () => {
       optOutByToken: "token names the customer, then opens that outlet's scope",
       outletByToken: "token lookup",
       readSession: "cookie check, no database",
+      refreshIdleDemo: "deletes and seeds demo rows only",
       requestOtp: "demo sign-in",
       resetDemo: "deletes and seeds demo rows only",
       revokeSessions: "acts on the signed-in staff id",

@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { eq, ne } from "drizzle-orm";
+import { rootDb, schema } from "../db/client";
 import { DEMO_RESTAURANT } from "../seed";
 import { dailyTakings, ownerView, resetDemo, salesReport } from ".";
 
@@ -27,5 +29,18 @@ describe("sales reports", () => {
     expect(r.byMethod.reduce((sum, m) => sum + m.amount, 0)).toBe(r.collected);
     expect(r.paidBills).toBeGreaterThan(0);
     expect(r.topDishes[0].sales).toBeGreaterThanOrEqual(r.topDishes[1].sales);
+  });
+
+  it("shows money on each of the last seven demo days", async () => {
+    expect((await dailyTakings(RID, 7, NOW)).every((d) => d.collected > 0)).toBe(true);
+  });
+
+  it("adds up sales above two crore rupees", async () => {
+    const db = await rootDb();
+    const [{ id }] = await db.select({ id: schema.payments.id }).from(schema.payments).limit(1);
+    await db.update(schema.payments).set({ amount: 2_000_000_000 }).where(eq(schema.payments.id, id));
+    const [other] = await db.select({ id: schema.payments.id }).from(schema.payments).where(ne(schema.payments.id, id)).limit(1);
+    await db.update(schema.payments).set({ amount: 2_000_000_000 }).where(eq(schema.payments.id, other.id));
+    expect((await salesReport(RID, 90, NOW)).collected).toBeGreaterThan(4_000_000_000);
   });
 });

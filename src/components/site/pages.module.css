@@ -171,7 +171,6 @@
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
 }
 
 .amounts {
@@ -179,7 +178,6 @@
   grid-template-columns: 1fr auto;
   gap: var(--spacing-2) var(--spacing-4);
   margin: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .amounts dd {
@@ -192,7 +190,6 @@
   inline-size: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 
 .compare col:first-child {
